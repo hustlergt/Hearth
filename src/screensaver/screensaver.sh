@@ -152,8 +152,11 @@ build_qml () {
     care=$(num "$(setting care)" 1); [ "$care" -gt 1 ] && care=1
     fill=$(num "$(setting fill)" 0); [ "$fill" -gt 1 ] && fill=1
     dimlevel=$(num "$(setting dimlevel)" 40); [ "$dimlevel" -lt 10 ] && dimlevel=10; [ "$dimlevel" -gt 80 ] && dimlevel=80
+    # the photo caption: only when a folder of the user's own photos plays (not the bundled photos, which also stand in for an empty folder)
+    caption=0
+    case "$(setting source)" in /*) grep -q -F "$LAUNCHER/wallpapers/" "$list" || caption=1 ;; esac
     # the settings first (one sed), then the photo list in place of its marker line (no program started per line)
-    sed -e "s/__INTERVAL__/$interval/" -e "s/__SHUFFLE__/$shuffle/" -e "s/__DIM__/$dim/" -e "s/__CARE__/$care/" -e "s/__FILL__/$fill/" -e "s/__DIMLEVEL__/$dimlevel/" \
+    sed -e "s/__INTERVAL__/$interval/" -e "s/__SHUFFLE__/$shuffle/" -e "s/__DIM__/$dim/" -e "s/__CARE__/$care/" -e "s/__FILL__/$fill/" -e "s/__CAPTION__/$caption/" -e "s/__DIMLEVEL__/$dimlevel/" \
         -e "s/__AERIAL_ON__/$aerial/" -e "s|__AERIAL_BASE__|$abase|" -e "s/__AERIAL_SOURCES__/$alist/" -e "s/__AERIAL_QUALITY__/$aq/" \
         -e "s/__AERIAL_TEXT__/$atext/" -e "s/__AERIAL_LANG__/$alang/" "$TEMPLATE" > "$QML.tmp" || return 1
     : > "$QML.new"
