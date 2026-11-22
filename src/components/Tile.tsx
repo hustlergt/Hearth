@@ -80,6 +80,7 @@ export class Tile extends Component<Props> {
 								? <Glyph name={model.glyph} />
 								: model.pending ? null : <div class="tile__monogram">{model.label.charAt(0).toUpperCase()}</div>}
 					{checked && <div class="tile__badge"><CheckMark /></div>}
+					<div class="tile__sheen" />
 				</div>
 				<div class="tile__ring" />
 				{arrows && <svg class={`tile__arrow tile__arrow--left${arrows.left ? '' : ' tile__arrow--off'}`} viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20 Z" /></svg>}

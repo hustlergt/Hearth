@@ -1,6 +1,6 @@
 import {useLayoutEffect, useRef} from 'preact/hooks';
 import {LAYOUT} from '../theme/tokens';
-import {clamp} from '../hooks/useKeys';
+import {trackOffset} from '../lib/rows';
 import {Tile, type TileModel} from './Tile';
 import {hoverMayselect} from '../lib/pointer';
 import {t as tt} from '../i18n';
@@ -13,7 +13,8 @@ interface Props {
 	emptyText?: string;
 	onSelect: (index: number) => void;
 	onActivate: (index: number) => void;
-	/** tile size and gap in px, and the width the row has to fit in; the CSS must use the same sizes */
+	/** tile width and gap in px (a tile is square, or 16:10 with the card shape: only the width matters along the row), and the
+	 *  width the row has to fit in; the CSS must use the same sizes (--layout-tile-size is the width) */
 	tileSize?: number;
 	tileGap?: number;
 	viewportWidth?: number;
@@ -39,9 +40,8 @@ function shiftNow (el: HTMLElement): number {
  *  the selected tile in the middle (clamped at the ends). */
 export function Row ({label, items, focused, selected, emptyText, onSelect, onActivate, tileSize = LAYOUT.tileSize, tileGap = LAYOUT.tileGap, viewportWidth = LAYOUT.screenWidth - 2 * LAYOUT.edgePadding, sideMargin, liftedKey, arrows}: Props) {
 	const step = tileSize + tileGap;
-	const total = items.length * step - tileGap;
-	const fits = total <= viewportWidth;
-	const offset = fits ? 0 : clamp(selected * step + tileSize / 2 - viewportWidth / 2, 0, total - viewportWidth);
+	const fits = items.length * step - tileGap <= viewportWidth;
+	const offset = trackOffset(items.length, selected, tileSize, tileGap, viewportWidth);
 
 	// Steps that follow each other quickly (a held arrow key) glide with a short linear move instead of
 	// restarting the usual ease-out curve every time.

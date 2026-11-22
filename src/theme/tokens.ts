@@ -159,6 +159,10 @@ export const LAYOUT = {
 	tileSize: 144,          // app / source tiles are square at 100% icon size
 	tileGap: 28,
 	tileRadius: 24,
+	cardWidth: 250,         // the 16:10 card shape (tvOS look) at 100% icon size: 6 cards + 5 gaps fill 1740 px (90 px side margins)
+	cardHeight: 156,
+	cardGap: 48,
+	cardRadius: 22,
 	rowLabelGap: 14,        // gap between a row's subheader and its tiles
 	rowGap: 28,             // vertical space between rows
 	gridTileSize: 112,      // tiles in the Settings grid (Apps, Sources): smaller than on the home row so more fit
@@ -173,14 +177,25 @@ export const MOTION = {
 	unfocusedRowOpacity: 0.55
 } as const;
 
+/** tvOS look (P1): the focused tile's lift, press and the one shadow and sheen it gets. Written onto :root as --tvos-*
+ *  (applyTokens), so the legacy bundle can substitute them too; the CSS under `.look-tvos` reads them. */
+export const TVOS = {
+	focusScale: 1.12,
+	pressScale: 1.04,
+	focusMs: 200,
+	pressMs: 120,
+	shadow: '0 18px 32px rgba(0, 0, 0, 0.5)',
+	sheen: 'linear-gradient(150deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 38%, rgba(255, 255, 255, 0) 55%)'
+} as const;
+
 /** The scrim is not drawn at all when all three of its strengths are 0: nothing to paint or blend. */
 function scrimDisplay (c: {scrimTop: string; scrimMid: string; scrimBottom: string}): string {
 	return Number(c.scrimTop) === 0 && Number(c.scrimMid) === 0 && Number(c.scrimBottom) === 0 ? 'none' : 'block';
 }
 
-/** Writes every token onto :root as --color-*, --font-*, --layout-*, --motion-*. */
+/** Writes every token onto :root as --color-*, --font-*, --layout-*, --motion-*, --tvos-*. */
 export function applyTokens (theme: ThemeName = 'black'): void {
-	const groups: Record<string, object> = {color: THEMES[theme], font: FONT, layout: LAYOUT, motion: MOTION};
+	const groups: Record<string, object> = {color: THEMES[theme], font: FONT, layout: LAYOUT, motion: MOTION, tvos: TVOS};
 	const vars: Record<string, string> = {};
 	for (const group in groups) {
 		const values = groups[group] as Record<string, string | number>;

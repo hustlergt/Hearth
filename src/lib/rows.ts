@@ -16,6 +16,15 @@ export function rowOffsets (sizes: number[]): number[] {
 	return sizes.map((size) => { const start = sum; sum += size; return start; });
 }
 
+/** How far a row's track is slid left (px) so the tile at `selected` shows: 0 when every tile fits (the row is centred),
+ *  else the selected tile in the middle, clamped at the ends. `width` is a tile's width (the 16:10 card is wider than tall). */
+export function trackOffset (count: number, selected: number, width: number, gap: number, viewport: number): number {
+	const step = width + gap;
+	const total = count * step - gap;
+	if (total <= viewport) return 0;
+	return Math.min(Math.max(selected * step + width / 2 - viewport / 2, 0), total - viewport);
+}
+
 /** Which row has the highlight, and the column last highlighted in each row. */
 export interface RowsPosition {
 	row: number;

@@ -47,7 +47,7 @@ export function debugPages (s: DebugSnapshot): DebugPage[] {
 		s.appList ? `App list: ${s.appList.count} apps from the ${s.appList.source === 'homebrew' ? 'live Homebrew list' : s.appList.source === 'tv' ? "TV's remote-control service (experimental)" : 'built-in list'} (${s.appList.ago})` : 'App list: not read yet',
 		`Weather: ${s.weather}`,
 		'',
-		`Theme ${c.theme}, background ${c.background}, icons ${c.iconScale}%, ${c.rows} row${c.rows === 1 ? '' : 's'}, labels ${yn(c.showLabels)}, minimal ${yn(c.minimal)}`,
+		`Theme ${c.theme}, background ${c.background}, icons ${c.iconScale}%, ${c.rows} row${c.rows === 1 ? '' : 's'}, labels ${c.labelMode}, minimal ${yn(c.minimal)}, look ${c.look}`,
 		`Wallpaper ${c.wallpaper.mode}${c.wallpaper.path ? ' ' + c.wallpaper.path : ''}`,
 		`Close LG Home ${c.closeHome ? 'on' : 'switched off (it kept coming back)'}, helper ${yn(c.replaceHome)}`,
 		`Hidden apps ${c.hiddenIds ? c.hiddenIds.length : '?'}, sources shown ${c.sourceIds.length}, edited sources ${Object.keys(c.sourceEdits).length}`,

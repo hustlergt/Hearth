@@ -11,9 +11,10 @@ import {clampPosition, favouriteSizes, favouriteSplit, initialPosition, movePosi
 import {labelColorValue} from '../lib/clockcolor';
 import {fontFamily, type ClockFont} from '../lib/clockfont';
 import {initialStepState, stepDecision, type ScrollSpeed} from '../lib/scrollspeed';
-import type {ClockConfig} from '../lib/storage';
+import type {ClockConfig, LabelMode, LookPreset} from '../lib/storage';
+import {tileBox} from '../lib/tileshape';
 import type {WeatherView} from '../lib/weather';
-import {FONT, LAYOUT} from '../theme/tokens';
+import {FONT, LAYOUT, TVOS} from '../theme/tokens';
 import {varScope} from '../lib/cssvars';
 import {moveGroup, movesFor} from '../lib/tileorder';
 import {createPointerGuard} from '../lib/pointerguard';
@@ -53,7 +54,10 @@ export interface Appearance {
 	/** margins of the favourites row (used while favourites exist) */
 	favSideMargin: number;
 	favBottomMargin: number;
-	showLabels: boolean;
+	/** app names: all, the focused tile's only (the others keep their space), or none */
+	labelMode: LabelMode;
+	/** the look preset (tvOS: the OK press-down on the focused tile, see pressTile) */
+	look: LookPreset;
 	/** 1 or 2 rows of apps */
 	rows: number;
 	clock: ClockConfig;
@@ -345,6 +349,25 @@ export function Home ({items: allItems, favourites, timeFormat, appearance, acti
 		return true;            // OK is handled by useOkPress below (press vs hold)
 	}, [sizeKey, onBack]);
 
+	// tvOS look: OK presses the focused tile down for a moment (`.tile--pressed`, CSS under `.look-tvos`). Set on the element
+	// directly: a press must not redraw the rows.
+	const rowsRef = useRef<HTMLDivElement>(null);
+	const pressTimer = useRef(0);
+	const lookRef = useRef(appearance.look);
+	lookRef.current = appearance.look;
+	const pressTile = () => {
+		const box = rowsRef.current;
+		if (lookRef.current !== 'tvos' || !box) return;
+		const old = box.querySelector('.tile--pressed');
+		if (old) old.classList.remove('tile--pressed');
+		const el = box.querySelector('.row--focused .tile--focused');
+		if (!el) return;
+		el.classList.add('tile--pressed');
+		window.clearTimeout(pressTimer.current);
+		pressTimer.current = window.setTimeout(() => el.classList.remove('tile--pressed'), TVOS.pressMs);
+	};
+	useEffect(() => () => window.clearTimeout(pressTimer.current), []);
+
 	useKeys(handleKey, active);
 	useOkPress({
 		onPress: () => {
@@ -358,21 +381,25 @@ export function Home ({items: allItems, favourites, timeFormat, appearance, acti
 				else if (tileKeysRef.current && tileKeysRef.current.indexOf(selectedItem.key) !== -1) cb.onMovePick(selectedItem.key);
 				return;
 			}
+			pressTile();
 			onActivate(selectedItem);
 		},
 		onLongPress: () => { if (selectedItem && onLongPress && !quietRef.current && !moveRef.current && !boardRef.current) onLongPress(selectedItem); }
 	}, active);
 
 	// The row's sizes are set on the row itself (not on :root), so the Settings grid keeps its own.
+	// --layout-tile-size is the tile's width, --layout-tile-height its height (they differ only for the 16:10 card)
 	const scale = appearance.iconScale / 100;
-	const tileSize = Math.round(LAYOUT.tileSize * scale);
-	const tileGap = Math.round(LAYOUT.tileGap * scale * appearance.iconGap / 100);
+	const box = tileBox(appearance.tileShape, appearance.iconScale, appearance.iconGap);
+	const tileSize = box.width;
+	const tileGap = box.gap;
 	const rowVars = varScope('rows', {
 		'--icon-opacity': String(appearance.iconOpacity / 100),
 		'--label-color': labelColorValue(appearance.labelColor) || undefined,
 		'--layout-tile-size': `${tileSize}px`,
+		'--layout-tile-height': `${box.height}px`,
 		'--layout-tile-gap': `${tileGap}px`,
-		'--layout-tile-radius': `${Math.round(LAYOUT.tileRadius * scale)}px`,
+		'--layout-tile-radius': `${box.radius}px`,
 		'--font-tile-label': `${Math.min(30, Math.max(13, Math.round(FONT.tileLabel * scale * appearance.labelSize / 100)))}px`,
 		'--label-font': appearance.labelFont === 'default' ? undefined : fontFamily(appearance.labelFont as ClockFont),
 		'--label-weight': appearance.labelWeight === 400 ? undefined : String(appearance.labelWeight)
@@ -386,14 +413,14 @@ export function Home ({items: allItems, favourites, timeFormat, appearance, acti
 	const pickedMoves = picked && tileKeys ? movesFor(moveGroup(tileKeys, favList, picked), picked) : null;
 	const pickedArrows = pickedMoves ? {left: pickedMoves.left, right: pickedMoves.right} : undefined;
 	const shiftVars = varScope('shift', shift ? {'--shift-x': `${shift.x}px`, '--shift-y': `${shift.y}px`} : {});
-	const classes = [rowVars.cls, 'rows', !appearance.showLabels && 'rows--no-labels', sizes.length > 1 && 'rows--multi', favN > 0 && 'rows--fav', favN > 0 && open && 'rows--fav-open', favN > 0 && !open && everOpen.current && 'rows--fav-shut', appearance.iconOpacity < 100 && 'rows--dim', quiet && 'rows--quiet', labelColorValue(appearance.labelColor) && 'rows--label-color', appearance.labelFont !== 'default' && 'rows--label-font', appearance.labelWeight !== 400 && 'rows--label-weight', appearance.tileShape !== 'rounded' && `rows--shape-${appearance.tileShape}`].filter(Boolean).join(' ');
+	const classes = [rowVars.cls, 'rows', appearance.labelMode === 'off' && 'rows--no-labels', appearance.labelMode === 'focused' && 'rows--labels-focused', sizes.length > 1 && 'rows--multi', favN > 0 && 'rows--fav', favN > 0 && open && 'rows--fav-open', favN > 0 && !open && everOpen.current && 'rows--fav-shut', appearance.iconOpacity < 100 && 'rows--dim', quiet && 'rows--quiet', labelColorValue(appearance.labelColor) && 'rows--label-color', appearance.labelFont !== 'default' && 'rows--label-font', appearance.labelWeight !== 400 && 'rows--label-weight', appearance.tileShape !== 'rounded' && `rows--shape-${appearance.tileShape}`].filter(Boolean).join(' ');
 
 	return (
 		<div class={`screen${active ? '' : ' screen--away'}${shift ? ' screen--shift' : ''}${shiftVars.cls ? ' ' + shiftVars.cls : ''}`} style={shiftVars.css || undefined}>
 			{moveMode && <div class="movehint"><div class="movehint__main">{tt('move.hint')}</div><div class="movehint__sub">{tt('move.hintBack')}</div></div>}
 			{appearance.clock.show && !moveMode && <Clock now={now} format={timeFormat} config={appearance.clock} weather={weather} />}
 			{TRANSIT_ENABLED && transit && !moveMode && onTransitStation && <TransitWidget config={transit} clock={appearance.clock} theme={theme || 'black'} paused={paused} covered={covered} shift={shift} onStation={onTransitStation} focused={boardFocus && switchable && active} toggle={boardToggle} onPointerOver={switchable && active ? boardPointerOver : undefined} onPointerPress={switchable && active ? boardPointerPress : undefined} />}
-			<div class={classes} style={rowStyle}>
+			<div ref={rowsRef} class={classes} style={rowStyle}>
 				{sizes.map((size, r) => {
 					const start = offsets[r];
 					return (

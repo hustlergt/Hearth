@@ -11,7 +11,8 @@ import {
 	DEFAULT_CLOCK, DEFAULT_CONFIG, DEFAULT_WALLPAPER, DEFAULT_WEATHER, INTERVAL_VALUES, RANGES, rangeValues, stepValue,
 	type ClockAlign, type ClockFormat, type ClockWeight, type RangeName, type UserConfig
 } from './storage';
-import {LABEL_WEIGHTS, LABEL_SIZES, isMonoStyle, effectiveIconStyle, hasLightTile, hasPrefsBackup} from './storage';
+import {LABEL_WEIGHTS, LABEL_SIZES, LABEL_MODES, isMonoStyle, effectiveIconStyle, hasLightTile, hasPrefsBackup} from './storage';
+import {LOOK_PRESETS, applyLookPreset} from './lookpreset';
 import {CLOCK_FONT_IDS, LABEL_FONT_IDS, fontLabel, type ClockFont} from './clockfont';
 import {activeSlug, activeTheme, savedIndex, userThemeList} from './themelist';
 import {SCROLL_SPEED_IDS, scrollSpeedText} from './scrollspeed';
@@ -231,7 +232,9 @@ export function resetLook (c: UserConfig): UserConfig {
 		labelSize: 100,
 		labelWeight: 400,
 		scrollSpeed: 'medium',
-		showLabels: true,
+		labelMode: 'all',
+		look: 'classic',
+		lookBackup: null,
 		minimal: false,
 		rows: 1,
 		sideMargin: RANGES.sideMargin.def,
@@ -351,6 +354,9 @@ const isAerial = (c: UserConfig): boolean => c.screensaver && c.screensaverSourc
 
 const BASE_PREFS: PrefDef[] = [
 	// ----- Look -----
+	// tvOS look (P1): one row switches the preset; tvOS sets its values at once, Classic puts the earlier ones back (lib/lookpreset.ts)
+	choice('look', 'look',
+		LOOK_PRESETS, (c) => c.look, (c, v) => applyLookPreset(c, v), (v) => td(`look.${v}`)),
 	{
 		id: 'theme', tab: 'look', kind: 'choice',
 		text: (c) => { const t = c.themeSel ? userThemeList().filter((x) => x.slug === c.themeSel)[0] : undefined; return t ? t.name : themeText(c.theme); },
@@ -404,8 +410,9 @@ const BASE_PREFS: PrefDef[] = [
 		visible: (c) => isMonoStyle(effectiveIconStyle(c.iconStyle, c.theme))},
 	choice('rows', 'look',
 		[1, 2] as const, (c) => c.rows, (c, v) => ({...c, rows: v}), (v) => (v === 1 ? td('pref.row1') : td('pref.rows2'))),
-	toggle('showLabels', 'look',
-		(c) => c.showLabels, (c, v) => ({...c, showLabels: v})),
+	// the row keeps its id (and its translated name) from when it was an on/off switch; it now sets labelMode
+	choice('showLabels', 'look',
+		LABEL_MODES, (c) => c.labelMode, (c, v) => ({...c, labelMode: v}), (v) => td(`labelMode.${v}`)),
 	choice('labelColor', 'look',
 		LABEL_COLOR_IDS, (c) => c.labelColor, (c, v) => ({...c, labelColor: v}), labelColorText),
 	choice('labelFont', 'look',
@@ -629,7 +636,7 @@ const BASE_PREFS: PrefDef[] = [
 
 /** Where every row lives, in order: tab, group ('' = no group, always shown), row ids. */
 const LAYOUT: [PrefTab, string, string[]][] = [
-	['look', '', ['restoreLook']],
+	['look', '', ['look', 'restoreLook']],
 	['look', 'Theme', ['theme', 'themeExport', 'themeSave', 'themeRemove']],
 	['look', 'Icons', ['iconScale', 'tileShape', 'iconStyle', 'iconLight', 'iconColor', 'iconGap', 'iconOpacity']],
 	['look', 'Home row', ['rows', 'scrollSpeed', 'homeFocus', 'sideMargin', 'bottomMargin', 'inputStatus', 'showLgHome', 'showSystem', 'hideSettings']],

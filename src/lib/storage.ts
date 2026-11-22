@@ -23,6 +23,7 @@ import {DEFAULT_CITY} from './cities';
 import {validCoords, type City, type TempUnit} from './weather';
 import {DEFAULT_LANGUAGE, languageId} from './languages';
 import {cleanTransit, DEFAULT_TRANSIT, type TransitConfig} from './transitconfig';
+import {PRESET_CLOCK_KEYS, PRESET_KEYS} from './lookpreset';
 
 export type WallpaperMode = 'gradient' | 'image' | 'folder';
 export type ClockFormat = 'tv' | '12h' | '24h';
@@ -65,6 +66,12 @@ export function rangeValues (name: RangeName): number[] {
 
 export type ClockAlign = 'left' | 'center' | 'right';
 
+/** Settings → Look → Preset (tvOS look P1): 'tvos' puts the `look-tvos` class on <html> and sets the preset values (lib/lookpreset.ts). */
+export type LookPreset = 'classic' | 'tvos';
+/** App names on the home row: under every icon, under the focused icon only (the others keep their space), or none. */
+export type LabelMode = 'all' | 'focused' | 'off';
+export const LABEL_MODES: readonly LabelMode[] = ['all', 'focused', 'off'];
+
 
 export interface ClockConfig {
 	size: number;
@@ -93,6 +100,12 @@ export interface ClockConfig {
 	showPeriod: boolean;
 	/** which side of its position the clock, date and weather line up on */
 	align: ClockAlign;
+}
+
+/** The values the tvOS preset replaced, kept so Classic can put them back (only the preset's fields; see lib/lookpreset.ts). */
+export interface LookBackup {
+	values: Partial<UserConfig>;
+	clock: Partial<ClockConfig>;
 }
 
 export interface WeatherConfig {
@@ -251,8 +264,12 @@ export interface UserConfig {
 	scrollSpeed: ScrollSpeed;
 	/** where the highlight lands when Hearth comes back to the front (Home): the first tile, or the app or input opened last (PR #20) */
 	homeFocus: HomeFocus;
-	/** show each app's name under its icon on the home row */
-	showLabels: boolean;
+	/** app names on the home row: all, the focused tile's only, or off (replaces the older `showLabels` switch: false reads as 'off') */
+	labelMode: LabelMode;
+	/** Settings → Look → Preset: the classic look or the tvOS look */
+	look: LookPreset;
+	/** the values the tvOS preset replaced (null when Classic is in use or nothing was kept) */
+	lookBackup: LookBackup | null;
 	/** minimalist look: no borders around icons or on the selected one; the selected icon is simply larger */
 	minimal: boolean;
 	/** the LG Home and System Settings tiles at the end of the row (Hearth's own Settings tile is always there) */
@@ -393,7 +410,9 @@ export const DEFAULT_CONFIG: UserConfig = {
 	labelWeight: 400,
 	scrollSpeed: 'medium',
 	homeFocus: 'last',                // P41c
-	showLabels: true,
+	labelMode: 'all',
+	look: 'classic',
+	lookBackup: null,
 	minimal: false,
 	showLgHome: false,                // P41c: hidden on a fresh install (saved settings keep theirs)
 	inputStatus: true,
@@ -496,6 +515,47 @@ export function dropPrefsBackup (): void {
 	backupSeen = false;
 }
 
+/** Checks for the fields a look backup may hold: a value is kept only when loadConfig would keep it as it is. */
+const BACKUP_CHECKS: Record<string, (v: unknown) => boolean> = {
+	tileShape: (v) => TILE_SHAPE_IDS.indexOf(v as string) !== -1,
+	iconStyle: (v) => ICON_STYLE_IDS.indexOf(v as string) !== -1,
+	minimal: (v) => typeof v === 'boolean',
+	iconScale: (v) => ranged(v, 'iconScale') === v,
+	iconGap: (v) => ranged(v, 'iconGap') === v,
+	rows: (v) => v === 1 || v === 2,
+	labelMode: (v) => LABEL_MODES.indexOf(v as LabelMode) !== -1,
+	labelSize: (v) => LABEL_SIZES.indexOf(v as number) !== -1,
+	labelWeight: (v) => LABEL_WEIGHTS.indexOf(v as number) !== -1,
+	quietSec: (v) => ranged(v, 'quietSec') === v,
+	sideMargin: (v) => ranged(v, 'sideMargin') === v,
+	fadeStrength: (v) => ranged(v, 'fadeStrength') === v,
+	fadeHeight: (v) => ranged(v, 'fadeHeight') === v
+};
+const BACKUP_CLOCK_CHECKS: Record<string, (v: unknown) => boolean> = {
+	top: (v) => ranged(v, 'clockTop') === v,
+	left: (v) => ranged(v, 'clockLeft') === v,
+	align: (v) => v === 'left' || v === 'center' || v === 'right',
+	font: (v) => CLOCK_FONT_IDS.indexOf(v as ClockFont) !== -1,
+	weight: (v) => v === 300 || v === 400 || v === 500 || v === 600 || v === 700,
+	size: (v) => ranged(v, 'clockSize') === v
+};
+
+function checked (raw: unknown, keys: readonly string[], checks: Record<string, (v: unknown) => boolean>): Record<string, unknown> {
+	const src = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
+	const out: Record<string, unknown> = {};
+	keys.forEach((k) => { if (checks[k] && checks[k](src[k])) out[k] = src[k]; });
+	return out;
+}
+
+/** A saved look backup with every unknown or invalid value left out; null when nothing usable is left. */
+export function cleanLookBackup (raw: unknown): LookBackup | null {
+	if (!raw || typeof raw !== 'object') return null;
+	const r = raw as {values?: unknown; clock?: unknown};
+	const values = checked(r.values, PRESET_KEYS, BACKUP_CHECKS);
+	const clock = checked(r.clock, PRESET_CLOCK_KEYS, BACKUP_CLOCK_CHECKS);
+	return Object.keys(values).length || Object.keys(clock).length ? {values: values as Partial<UserConfig>, clock: clock as Partial<ClockConfig>} : null;
+}
+
 const RESCUE_KEY = 'hearth-config-rescue-v1';
 
 export function loadConfig (): UserConfig {
@@ -578,7 +638,9 @@ export function loadConfig (): UserConfig {
 			labelWeight: LABEL_WEIGHTS.indexOf(parsed.labelWeight as number) !== -1 ? (parsed.labelWeight as number) : 400,
 			homeFocus: parsed.homeFocus === 'first' ? 'first' : 'last',
 			scrollSpeed: SCROLL_SPEED_IDS.indexOf(parsed.scrollSpeed as ScrollSpeed) !== -1 ? (parsed.scrollSpeed as ScrollSpeed) : 'medium',
-			showLabels: parsed.showLabels !== false,
+			labelMode: LABEL_MODES.indexOf(parsed.labelMode as LabelMode) !== -1 ? (parsed.labelMode as LabelMode) : (parsed as {showLabels?: unknown}).showLabels === false ? 'off' : 'all',
+			look: parsed.look === 'tvos' ? 'tvos' : 'classic',
+			lookBackup: parsed.look === 'tvos' ? cleanLookBackup(parsed.lookBackup) : null,
 			minimal: parsed.minimal === true,
 			showLgHome: parsed.showLgHome !== false,
 			inputStatus: parsed.inputStatus !== false,   // P41c: a saved setting without the field (updaters) reads as On; an explicit Off stays

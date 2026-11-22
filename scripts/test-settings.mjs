@@ -54,10 +54,10 @@ eq(s.loadConfig().hiddenIds, [], 'older settings that showed every app: nothing 
 store[KEY] = JSON.stringify({defaultsV: 1, appIds: ['a'], hiddenIds: ['x']});
 eq(s.loadConfig().hiddenIds, ['x'], 'a saved hide-list is kept');
 store[KEY] = JSON.stringify({defaultsV: 1, rows: 3, showLabels: false});
-eq([s.loadConfig().rows, s.loadConfig().showLabels], [1, false], 'rows are 1 or 2 only; the app-names switch is read');
+eq([s.loadConfig().rows, s.loadConfig().labelMode], [1, 'off'], 'rows are 1 or 2 only; the old app-names switch (off) reads as names Off');
 store[KEY] = JSON.stringify({defaultsV: 1, rows: 2});
-eq([s.loadConfig().rows, s.loadConfig().showLabels], [2, true], 'two rows are kept; app names default to shown');
-eq([s.DEFAULT_CONFIG.hiddenIds, s.DEFAULT_CONFIG.rows, s.DEFAULT_CONFIG.showLabels], [[], 1, true], 'defaults: nothing hidden, one row, names shown');
+eq([s.loadConfig().rows, s.loadConfig().labelMode], [2, 'all'], 'two rows are kept; app names default to all');
+eq([s.DEFAULT_CONFIG.hiddenIds, s.DEFAULT_CONFIG.rows, s.DEFAULT_CONFIG.labelMode], [[], 1, 'all'], 'defaults: nothing hidden, one row, names shown');
 store[KEY] = '{not json';
 
 // ---- stepping ----
@@ -95,10 +95,10 @@ for (const tab of ['look', 'clock', 'wallpaper', 'system']) {
   eq(list.length >= 1 && list.length <= 30, true, `${tab} tab has ${list.length} options (a long list scrolls)`);
 }
 const look = p.optionsFor('look', c0);
-eq(look.map((o) => o.id).join(','), 'theme,iconScale,tileShape,iconStyle,iconGap,iconOpacity,rows,scrollSpeed,homeFocus,sideMargin,bottomMargin,inputStatus,showLgHome,showSystem,hideSettings,showLabels,labelColor,labelFont,labelSize,labelWeight,quietSec,quietDimSec,quietDimLevel,oledShift,recentsSize,resetLook', 'P35b: the Look tab lists its rows in group order');
+eq(look.map((o) => o.id).join(','), 'look,theme,iconScale,tileShape,iconStyle,iconGap,iconOpacity,rows,scrollSpeed,homeFocus,sideMargin,bottomMargin,inputStatus,showLgHome,showSystem,hideSettings,showLabels,labelColor,labelFont,labelSize,labelWeight,quietSec,quietDimSec,quietDimLevel,oledShift,recentsSize,resetLook', 'P35b: the Look tab lists its rows in group order');
 eq(p.applyPref(c0, 'rows', 'ok').rows, 2, 'Rows of apps: 1 -> 2');
 eq(p.applyPref(p.applyPref(c0, 'rows', 'ok'), 'rows', 'ok').rows, 1, 'and 2 -> 1');
-eq(p.applyPref(c0, 'showLabels', 'ok').showLabels, false, 'Show app names switches off');
+eq([p.applyPref(c0, 'showLabels', 'ok').labelMode, p.applyPref(p.applyPref(c0, 'showLabels', 'ok'), 'showLabels', 'ok').labelMode, p.applyPref(c0, 'showLabels', 'left').labelMode], ['focused', 'off', 'all'], 'Show app names: All -> Focused app only -> Off; left stops at All');
 eq([p.applyPref(c0, 'iconStyle', 'ok').minimal, p.applyPref(c0, 'iconStyle', 'ok').iconStyle], [true, 'original'], 'P35c: Icon style Original -> Minimal sets the minimal flag');
 eq([p.applyPref(p.applyPref(c0, 'iconStyle', 'ok'), 'iconStyle', 'ok').iconStyle, p.applyPref(p.applyPref(c0, 'iconStyle', 'ok'), 'iconStyle', 'ok').minimal], ['glyph', false], 'then Glyph clears it (2.0.3 Y1: Glyph follows Minimal)');
 eq(p.optionsFor('look', {...c0, minimal: true}).find((o) => o.id === 'iconStyle').valueText, 'Minimal', 'a saved minimal setting reads as Minimal');
@@ -179,7 +179,7 @@ eq(p.resetLook({...c0, clock: {...c0.clock, font: 'serif'}}).clock.font, 'outfit
 
 
 // P15 defaults: weather on for Delhi, city shown, high/low hidden; reset restores them
-eq([c0.weather.on, c0.weather.city && c0.weather.city.name, c0.weather.showCity, c0.weather.showRange, c0.showLabels, c0.iconOpacity, c0.clock.color, c0.clock.opacity, c0.clock.font, c0.clock.showDate], [false, 'Delhi', true, false, true, 100, 'theme', 100, 'outfit', true], 'P15/P41c defaults: weather off (Delhi when turned on) with city, no high/low, labels, widget Follow theme (P77)');
+eq([c0.weather.on, c0.weather.city && c0.weather.city.name, c0.weather.showCity, c0.weather.showRange, c0.labelMode === 'all', c0.iconOpacity, c0.clock.color, c0.clock.opacity, c0.clock.font, c0.clock.showDate], [false, 'Delhi', true, false, true, 100, 'theme', 100, 'outfit', true], 'P15/P41c defaults: weather off (Delhi when turned on) with city, no high/low, labels, widget Follow theme (P77)');
 const mess2 = p.resetLook({...c0, iconOpacity: 40, weather: {...c0.weather, on: false, city: null, showRange: true}});
 eq([mess2.weather.on, mess2.weather.city.name, mess2.weather.showRange, mess2.iconOpacity], [false, 'Delhi', false, 100], 'reset also restores the weather (off since P41c) and the icon opacity');
 // widget colour, opacity, ranges, reset row

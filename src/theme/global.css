@@ -414,7 +414,7 @@ html, body {
 .tile__frame {
 	position: relative;
 	width: var(--layout-tile-size);
-	height: var(--layout-tile-size);
+	height: var(--layout-tile-height, var(--layout-tile-size));   /* the home rows set a height for the 16:10 card; elsewhere tiles are square */
 	transform: scale(1);
 	transition: transform var(--motion-focus-ms) ease-out;
 }
@@ -975,3 +975,40 @@ html, body {
 .upd__fill { height: 100%; border-radius: 7px; background: var(--color-text-primary); transition: width 0.4s linear; }
 .upd__step { font-size: var(--font-option-description); color: var(--color-text-muted); }
 .upd__line::before { content: ''; position: absolute; left: 4px; top: 0.55em; width: 9px; height: 9px; border-radius: 50%; background: var(--color-text-secondary); }
+
+/* ==================== tvOS: P1 foundation ==================== */
+/* The card shape and "names on the focused tile only" work in any look; everything else here sits under `.look-tvos`
+   (class on <html>, Settings → Look → Preset). Values come from TVOS in tokens.ts (--tvos-*). GPU budget: only transform
+   and opacity animate; the focused tile's one shadow and its sheen are separate layers faded in with opacity. */
+
+/* Card shape (16:10): square art is never cropped to the wide tile; it sits centred at the tile's height (Tinted: 70 %, like the square tile) */
+.rows--shape-card .tile__image:not(.tile__image--glyph) { left: 21.875%; width: 56.25%; }
+.tinted .rows--shape-card .tile__image:not(.tile__image--glyph) { left: 28.125%; top: 15%; width: 43.75%; height: 70%; }
+.rows--shape-card .tile__mono { -webkit-mask-size: contain; mask-size: contain; }
+
+/* Look → Show app names: focused app only. The other names keep their space (no jump), they are only transparent. */
+.rows--labels-focused .tile__label { opacity: 0; -webkit-transition: opacity var(--motion-focus-ms) ease-out; transition: opacity var(--motion-focus-ms) ease-out; }
+.rows--labels-focused .tile--focused .tile__label, .rows--labels-focused .tile--lifted .tile__label { opacity: 1; }
+
+/* The sheen layer exists in every tile (inside .tile__box, so the tile's shape clips it); only the tvOS look shows it. */
+.tile__sheen { display: none; }
+
+/* No resting border or ring; the focused tile grows to 1.12 in 200 ms */
+.look-tvos .rows .tile__box { box-shadow: none; }
+.look-tvos .rows .tile__frame { -webkit-transition: -webkit-transform var(--tvos-focus-ms) ease-out; transition: transform var(--tvos-focus-ms) ease-out; }
+.look-tvos .rows .tile--focused .tile__frame { -webkit-transform: scale(var(--tvos-focus-scale)); transform: scale(var(--tvos-focus-scale)); }
+/* OK: pressed down to 1.04 for 120 ms (Home.tsx adds .tile--pressed), then back to 1.12 */
+.look-tvos .rows .tile--focused.tile--pressed .tile__frame { -webkit-transform: scale(var(--tvos-press-scale)); transform: scale(var(--tvos-press-scale)); -webkit-transition-duration: var(--tvos-press-ms); transition-duration: var(--tvos-press-ms); }
+/* The one shadow: drawn by .tile__ring (it has the tile's shape; an outer shadow never paints over the tile itself), faded in with the
+   ring's opacity. The picked-up tile in move mode keeps its own ring. */
+.look-tvos .rows .tile:not(.tile--lifted) .tile__ring { display: block; box-shadow: var(--tvos-shadow); -webkit-transition: opacity var(--tvos-focus-ms) ease-out; transition: opacity var(--tvos-focus-ms) ease-out; }
+/* The sheen: one fixed gradient over the focused tile, faded in */
+.look-tvos .rows .tile__sheen { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: var(--tvos-sheen); opacity: 0; -webkit-transition: opacity var(--tvos-focus-ms) ease-out; transition: opacity var(--tvos-focus-ms) ease-out; pointer-events: none; }
+.look-tvos .rows .tile--focused .tile__sheen { opacity: 1; }
+/* The focused name: a soft shadow keeps it readable on any wallpaper (not animated) */
+.look-tvos .rows .tile--focused .tile__label { text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
+/* Two rows: the row without the highlight is dimmed (one opacity per row) */
+.look-tvos .rows--multi .row:not(.row--focused) .row__viewport { opacity: var(--motion-unfocused-row-opacity); }
+/* More room round the row so the lifted card and its shadow are not clipped (move mode has its own, larger room) */
+.look-tvos body:not(.hearth-move) .rows .row__viewport { padding: 24px 40px 48px; margin: -24px -40px -48px; }
+/* ==================== end tvOS: P1 ==================== */
