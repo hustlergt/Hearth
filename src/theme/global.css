@@ -1012,3 +1012,55 @@ html, body {
 /* More room round the row so the lifted card and its shadow are not clipped (move mode has its own, larger room) */
 .look-tvos body:not(.hearth-move) .rows .row__viewport { padding: 24px 40px 48px; margin: -24px -40px -48px; }
 /* ==================== end tvOS: P1 ==================== */
+
+/* ==================== tvOS: P3 switcher and banner ==================== */
+/* Recent apps as the app switcher: home under one flat dim layer, a row of 16:10 cards, the highlighted one centred (760x428) with the
+   P1 sheen and one shadow, the others scaled to 654 wide (x0.8605) at opacity .6 and partly off screen. The track slides with one
+   transform (Recents.tsx); the highlight changes only transform and opacity. No custom properties are declared here. */
+.look-tvos .screen--switcher { padding: 0; background: rgba(0, 0, 0, 0.66); overflow: hidden; }
+.switcher__title { position: absolute; left: 90px; top: 64px; margin: 0; font-size: 36px; font-weight: 600; color: rgba(235, 235, 245, 0.72); }
+.switcher__closeall { position: absolute; right: 90px; top: 58px; white-space: nowrap; }
+.switcher__status { position: absolute; left: 0; right: 0; top: 500px; text-align: center; font-size: 32px; font-weight: 500; color: rgba(235, 235, 245, 0.72); }
+.switcher { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.switcher__track {
+	position: absolute; left: 0; top: 290px;
+	display: -webkit-flex; display: flex; -webkit-flex-direction: row; flex-direction: row;
+	-webkit-transition: -webkit-transform 300ms ease-out; transition: transform 300ms ease-out;
+	will-change: transform;
+}
+.switcher__card {
+	-webkit-flex: none; flex: none; width: 760px; height: 428px; margin-right: 10px;
+	-webkit-transform: scale(0.8605); transform: scale(0.8605); opacity: 0.6;
+	-webkit-transition: -webkit-transform 300ms ease-out, opacity 300ms ease-out; transition: transform 300ms ease-out, opacity 300ms ease-out;
+}
+.switcher__card--on { -webkit-transform: scale(1); transform: scale(1); opacity: 1; }
+/* The card is a normal Tile; its own focus grow, label and border are switched off, the sheen and the one shadow are drawn as on the home row */
+.look-tvos .switcher .tile { margin-right: 0; }
+.look-tvos .switcher .tile__frame, .look-tvos .switcher .tile--focused .tile__frame { -webkit-transform: none; transform: none; -webkit-transition: none; transition: none; }
+.look-tvos .switcher .tile__box { box-shadow: none; }
+.look-tvos .switcher .tile__label { display: none; }
+.look-tvos .switcher .tile__ring { display: block; box-shadow: var(--tvos-shadow); }
+.look-tvos .switcher .tile__sheen { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: var(--tvos-sheen); opacity: 0; pointer-events: none; }
+.look-tvos .switcher .tile--focused .tile__sheen { opacity: 1; }
+.switcher__name { position: absolute; left: 0; right: 0; top: 760px; padding: 0 200px; text-align: center; font-size: 36px; font-weight: 600; line-height: 44px; color: #F5F5F7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
+.switcher__dots { position: absolute; left: 0; right: 0; top: 832px; text-align: center; font-size: 0; line-height: 0; }
+.switcher__dot { display: inline-block; width: 12px; height: 12px; margin: 0 7px; border-radius: 6px; background: rgba(245, 245, 247, 0.4); }
+.switcher__dot--on { background: #F5F5F7; }
+.switcher__hint { position: absolute; left: 0; right: 0; bottom: 64px; margin: 0; text-align: center; font-size: 24px; color: rgba(235, 235, 245, 0.6); }
+
+/* Banner: dark card, top centre; it fades and slides 16 px (opacity + translateY only). Toast.tsx keeps it mounted 200 ms for the exit. */
+.look-tvos .toast--tv {
+	display: -webkit-flex; display: flex; -webkit-flex-direction: row; flex-direction: row; -webkit-align-items: center; align-items: center;
+	box-sizing: border-box; top: 64px; max-width: 640px; padding: 22px 28px; border-radius: 26px;
+	background: rgba(28, 28, 30, 0.94); box-shadow: none; color: #F5F5F7; font-size: 26px; line-height: 32px; white-space: normal;
+	opacity: 0; -webkit-transform: translate3d(-50%, -16px, 0); transform: translate3d(-50%, -16px, 0);
+	-webkit-transition: opacity 200ms ease-out, -webkit-transform 200ms ease-out; transition: opacity 200ms ease-out, transform 200ms ease-out;
+}
+.look-tvos .toast--tv.toast--in { opacity: 1; -webkit-transform: translate3d(-50%, 0, 0); transform: translate3d(-50%, 0, 0); }
+.look-tvos .toast--tv.toast--error { color: #F5F5F7; }
+.toast__icon { -webkit-flex: none; flex: none; width: 34px; height: 34px; margin-right: 18px; fill: #FF9F0A; }
+.toast__icon .toast__mark { fill: #1C1C1E; }
+.toast__body { min-width: 0; }
+.toast__title { font-size: 28px; font-weight: 600; line-height: 34px; margin-bottom: 2px; }
+.toast__text { font-weight: 500; }
+/* ==================== end tvOS: P3 ==================== */

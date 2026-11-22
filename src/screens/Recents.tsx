@@ -1,7 +1,7 @@
 import {useCallback, useEffect, useRef, useState} from 'preact/hooks';
 import {varScope} from '../lib/cssvars';
 import {Row} from '../components/Row';
-import type {TileModel} from '../components/Tile';
+import {Tile, type TileModel} from '../components/Tile';
 import {useKeys, clamp, type NavKey} from '../hooks/useKeys';
 import {useOkPress} from '../hooks/useOkPress';
 import {launchApp} from '../lib/launch';
@@ -31,11 +31,16 @@ interface Props {
 	/** an app is being opened from the panel (noted for Settings -> Look -> When Home is pressed) */
 	onOpen?: (id: string) => void;
 	onToast: (text: string, kind?: 'error') => void;
+	/** tvOS look: the panel is the app switcher, a row of large cards (the sizes above are not used) */
+	tvos?: boolean;
 }
+
+/** Switcher geometry (1920 px stage): card slot 760 + 10 margin; the track is moved so the highlighted card is centred. */
+const SWITCHER = {pitch: 770, centre: 580};
 
 /** The panel Back opens on the home screen: the TV's recent apps along the bottom. OK opens one, holding OK closes it,
  *  Up reaches "Close all", Back closes the panel. */
-export function Recents ({icons, edits, inputs, sourceEdits, width, height, onClose, onOpen, onToast}: Props) {
+export function Recents ({icons, edits, inputs, sourceEdits, width, height, onClose, onOpen, onToast, tvos}: Props) {
 	const [apps, setApps] = useState<RecentApp[] | null>(() => cachedRecents());       // L1b: the last list draws at once, the fresh one replaces it
 	const opened = useRef(performance.now());
 	const [error, setError] = useState('');
@@ -104,6 +109,38 @@ export function Recents ({icons, edits, inputs, sourceEdits, width, height, onCl
 		'--layout-tile-size': `${tileSize}px`, '--layout-tile-gap': `${tileGap}px`,
 		'--layout-tile-radius': `${Math.round(tileSize * 0.2)}px`, '--font-tile-label': `${Math.min(26, Math.round(17 * k))}px`
 	});
+
+	if (tvos) {
+		// App switcher: 760x428 cards (16:10), the highlighted one centred, the others scaled down to 654 wide and dimmed by CSS.
+		// Moving the highlight slides the track with one transform (as trackOffset does for the home rows).
+		const at = clamp(index, 0, Math.max(0, count - 1));
+		const cardVars = varScope('recents', {'--layout-tile-size': '760px', '--layout-tile-height': '428px', '--layout-tile-gap': '0px', '--layout-tile-radius': '40px'});
+		const slide = `translate3d(${SWITCHER.centre - at * SWITCHER.pitch}px, 0, 0)`;
+		return (
+			<div class="screen screen--recents screen--switcher">
+				<h1 class="switcher__title">{tt('recents.recentApps')}</h1>
+				<div
+					class={`settings__button switcher__closeall${onButton ? ' settings__button--focused' : ''}${count ? '' : ' recents__closeall--off'}`}
+					onMouseEnter={() => { if (count) setOnButton(true); }}
+					onClick={() => { if (count && apps && !busy) close(apps.map((a) => a.id), '', true); }}
+				>{tt('recents.closeAll')}</div>
+				{status
+					? <div class="switcher__status">{status}</div>
+					: <div class="switcher">
+						<div class={`switcher__track rows--shape-card${cardVars.cls ? ' ' + cardVars.cls : ''}`} style={`${cardVars.css || ''};-webkit-transform:${slide};transform:${slide}`}>
+							{items.map((m, i) => (
+								<div class={`switcher__card${i === at && !onButton ? ' switcher__card--on' : ''}`} key={m.key}>
+									<Tile model={m} focused={i === at && !onButton} onHover={() => { setIndex(i); setOnButton(false); }} onActivate={() => open(apps ? apps[i] : undefined)} />
+								</div>
+							))}
+						</div>
+						<div class="switcher__name">{current ? nameOf(current) : ''}</div>
+						<div class="switcher__dots">{items.map((m, i) => <span class={`switcher__dot${i === at ? ' switcher__dot--on' : ''}`} key={m.key} />)}</div>
+					</div>}
+				<p class="switcher__hint">{hint}</p>
+			</div>
+		);
+	}
 
 	return (
 		<div class="screen screen--recents">
