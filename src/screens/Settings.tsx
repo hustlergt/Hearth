@@ -366,6 +366,12 @@ export function Settings ({tabs, active, onToggle, onRecent, onOption, onRefresh
 						</div>
 					</div>
 				)}
+				{onOptions && current && current.preview && (
+					<div class="settings__side">          {/* tvOS look: title and one line for the tab, left of the list (hidden in Classic) */}
+						<div class="settings__side-title">{current.label}</div>
+						<div class="settings__side-desc">{current.id === 'transit' ? tt('settings.blurbTransit') : tt('settings.blurbWidget')}</div>
+					</div>
+				)}
 				{onOptions && (
 					<OptionList
 						options={options}
@@ -373,6 +379,7 @@ export function Settings ({tabs, active, onToggle, onRecent, onOption, onRefresh
 						selected={optionIndex}
 						onSelect={(i) => { setZone('content'); setOptionIndex(i); }}
 						onActivate={(i) => { setZone('content'); onOption(options[i].id); }}
+						side={!!(current && current.preview)}
 						width={current && current.preview && panelWidth && previewMax ? Math.min(panelWidth, previewMax) : panelWidth}
 					/>
 				)}

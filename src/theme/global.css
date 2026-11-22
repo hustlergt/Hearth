@@ -1012,3 +1012,59 @@ html, body {
 /* More room round the row so the lifted card and its shadow are not clipped (move mode has its own, larger room) */
 .look-tvos body:not(.hearth-move) .rows .row__viewport { padding: 24px 40px 48px; margin: -24px -40px -48px; }
 /* ==================== end tvOS: P1 ==================== */
+
+/* ==================== tvOS: P2 settings ==================== */
+/* Settings under `.look-tvos`: sentence-case tabs, soft rows, the focused row a light bar, On/Off as text. GPU budget: only the focused
+   row's transform animates; its one shadow is simply there while focused (not animated). No flex gap, -webkit- prefixes. */
+.settings__side { display: none; }
+
+.look-tvos .screen--settings { background: rgba(8, 10, 16, 0.6); }
+.look-tvos .settings__hint { font-size: 22px; color: rgba(235, 235, 245, 0.6); }
+
+/* tabs: no outline, no capitals; the open tab is a soft pill, the focused one a light bar */
+.look-tvos .tab { text-transform: none; letter-spacing: 0; box-shadow: none; color: rgba(235, 235, 245, 0.6); -webkit-transition: none; transition: none; }
+.look-tvos .settings__tabs--tight .tab, .look-tvos .settings__tabs--snug .tab { letter-spacing: 0; }
+.look-tvos .tab--active { background: rgba(255, 255, 255, 0.16); color: #fff; box-shadow: none; }
+.look-tvos .tab--focused, .look-tvos .tab--active.tab--focused { background: #F5F5F7; color: #1C1C1E; box-shadow: none; }
+/* the buttons under the tabs (Refresh list, Favourites ...): same, no outline */
+.look-tvos .settings__button { box-shadow: none; background: rgba(255, 255, 255, 0.1); -webkit-transition: -webkit-transform var(--tvos-focus-ms) ease-out; transition: transform var(--tvos-focus-ms) ease-out; }
+.look-tvos .settings__button--active { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.look-tvos .settings__button--focused { background: #F5F5F7; color: #1C1C1E; box-shadow: none; }
+
+/* a tab with a preview (Widget, Transit): title and one line plus the preview on the left, the list on the right */
+.look-tvos .settings__side { display: block; position: absolute; left: 0; width: 640px; }          /* no top: it sits where the list starts */
+.look-tvos .settings__side-title { font-size: 48px; font-weight: 600; line-height: 1.15; color: #F5F5F7; }
+.look-tvos .settings__side-desc { margin-top: 10px; font-size: 26px; line-height: 1.35; color: rgba(235, 235, 245, 0.6); }
+.look-tvos .widget-preview { top: 470px; }
+.look-tvos .transit-preview { top: 440px; }
+
+/* rows */
+.look-tvos .options { margin-left: -24px; }
+.look-tvos .options--side { width: 1000px !important; margin-left: auto; margin-right: -24px; }          /* !important: OptionList sets the width inline */
+.look-tvos .options__track { padding: 16px 24px 40px; }          /* room for the focused row's scale and shadow inside the clipping window */
+.look-tvos .option { padding: 16px 28px; border-radius: 18px; background: rgba(255, 255, 255, 0.06); box-shadow: none; -webkit-transition: -webkit-transform var(--tvos-focus-ms) ease-out; transition: transform var(--tvos-focus-ms) ease-out; }
+.look-tvos .option__label { font-size: 30px; }
+.look-tvos .option__description { font-size: 22px; color: rgba(235, 235, 245, 0.6); }
+.look-tvos .option__value, .look-tvos .option__chevron { color: rgba(235, 235, 245, 0.6); font-size: 30px; }
+.look-tvos .option--focused, .look-tvos .option--group.option--focused, .look-tvos .option--in-group.option--focused, .look-tvos .option--group.option--open.option--focused {
+	background: #F5F5F7; box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
+	-webkit-transform: scale(1.02); transform: scale(1.02);
+}
+.look-tvos .option--focused .option__label, .look-tvos .option--focused .option__value, .look-tvos .option--focused .option__chevron { color: #1C1C1E; }
+.look-tvos .option--focused .option__description { color: #48484A; }
+.look-tvos .option__chevron { font-size: 34px; }
+
+/* group headers: plain text, a chevron, no box */
+.look-tvos .option--group, .look-tvos .option--group.option--open { background: none; box-shadow: none; padding-top: 14px; padding-bottom: 14px; }
+.look-tvos .option--group .option__label { font-size: 24px; font-weight: 600; letter-spacing: 0; text-transform: none; color: rgba(235, 235, 245, 0.6); }
+.look-tvos .option--group.option--focused .option__label { color: #1C1C1E; }
+.look-tvos .option--in-group { box-shadow: none; }
+
+/* switches: the word, not the graphic */
+.look-tvos .switch { width: auto; height: auto; border-radius: 0; background: none; font-size: 30px; color: rgba(235, 235, 245, 0.6); }
+.look-tvos .switch--on { background: none; color: #F5F5F7; }
+.look-tvos .switch__knob { display: none; }
+.look-tvos .switch__text { display: inline; }
+.look-tvos .option--focused .switch, .look-tvos .option--focused .switch--on { color: #1C1C1E; }
+.switch__text { display: none; }
+/* ==================== end tvOS: P2 ==================== */

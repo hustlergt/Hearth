@@ -1,6 +1,8 @@
 import {useEffect, useState} from 'preact/hooks';
 import {layoutSize, layoutX} from '../lib/fitscale';
 
+/** the preview column of the tvOS look (px) */
+export const TVOS_PREVIEW_W = 640;
 /** clear space between the option list and a preview */
 export const PREVIEW_GAP = 16;
 /** clear space at the right of the screen */
@@ -21,6 +23,13 @@ export function useFreeSpace (fallbackRight: number): {left: number; width: numb
 	const [free, setFree] = useState<{left: number; width: number} | null>(null);
 	useEffect(() => {
 		const measure = () => {
+			// tvOS look: the preview sits in a column on the left, under the tab title, and the list is on the right
+			if (document.documentElement.classList.contains('look-tvos')) {
+				const area = document.querySelector('.settings');
+				const at = area ? Math.round(layoutX(area.getBoundingClientRect().left)) : 140;
+				setFree((was) => (was && was.left === at && was.width === TVOS_PREVIEW_W ? was : {left: at, width: TVOS_PREVIEW_W}));
+				return;
+			}
 			const list = document.querySelector('.options');
 			const right = list ? layoutX(list.getBoundingClientRect().right) : fallbackRight;
 			const left = Math.round(right + PREVIEW_GAP);
