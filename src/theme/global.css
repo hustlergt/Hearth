@@ -1145,3 +1145,17 @@ html, body {
 .look-tvos .option--focused .switch, .look-tvos .option--focused .switch--on { color: #1C1C1E; }
 .switch__text { display: none; }
 /* ==================== end tvOS: P2 ==================== */
+/* ==================== tvOS: P4 launch zoom ==================== */
+/* One layer, a copy of the focused tile (src/lib/launchzoom.ts sets its place, size, shape and colours inline), above every screen and
+   under the toast. Only its transform (tile -> full screen, and back on a refused launch) and its opacity (fading away) animate. */
+.look-tvos .launchzoom {
+	position: absolute;
+	z-index: 4;
+	margin: 0;
+	overflow: hidden;
+	-webkit-transform-origin: 50% 50%;
+	transform-origin: 50% 50%;
+	-webkit-transition: -webkit-transform var(--tvos-launch-ms) ease-out, opacity var(--tvos-launch-ms) ease-out;
+	transition: transform var(--tvos-launch-ms) ease-out, opacity var(--tvos-launch-ms) ease-out;
+}
+/* ==================== end tvOS: P4 ==================== */

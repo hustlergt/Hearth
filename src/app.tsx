@@ -37,6 +37,7 @@ import {keepKnownIcons, sameApps} from './lib/appcache';
 import type {TimeFormat} from './lib/clock';
 import {listInputs, MOCK_INPUTS, readCecDevices, withDeviceNames, type CecDevice, type InputSource} from './lib/inputs';
 import {launchApp, launchLgHome, launchSystemSettings} from './lib/launch';
+import {clearLaunchZoom, launchZoomFailed, startLaunchZoom} from './lib/launchzoom';
 import {lgHomeLearnRequested, openLgHomeByKey} from './lib/lghome';
 import {exportThemeBase} from './lib/themeexport';
 import {isWebOS} from './lib/luna';
@@ -506,6 +507,7 @@ export function App () {
 				setWakes((n) => n + 1);
 			}
 			if (wasHidden.current !== hidden) noteLife(hidden);
+			if (hidden || wasHidden.current) clearLaunchZoom();      // tvOS (P4): the opened app is in front (or Hearth is back): the launch zoom's layer goes
 			wasHidden.current = hidden;
 			setAsleep((was) => {
 				if (was !== hidden && replaceRef.current) {
@@ -535,6 +537,7 @@ export function App () {
 			}
 			if (pressed && captureOn.current) { setCaptured((c) => ({name: pressed, seq: (c ? c.seq : 0) + 1})); return; }
 			setScreen(keepKeyMapper); setMenu(null); setRecents(false); setWakes((n) => n + 1);
+			clearLaunchZoom();
 			// a burst of presses makes one note and one touch set per 2.5 s
 			const now = Date.now();
 			if (now - lastRelaunchNote < 2500) return;
@@ -1062,7 +1065,16 @@ export function App () {
 	// ----- actions -----
 	const onActivate = useCallback((item: TileModel) => {
 		if (item.key === MISC.settings) { setHidePractice(false); setScreen('settings'); return; }
-		if (item.key === MISC.system) { launchSystemSettings().catch(() => showToast(tt('app.couldnTOpenThe'), 'error')); return; }
+		// tvOS look (P4): what leaves Hearth for a full-screen app (apps, inputs, the TV's Settings) zooms the tile up to the whole screen;
+		// the launch is sent first and never waits for it. Hearth's Settings and LG Home do not zoom: one is Hearth itself, the other
+		// opens over Hearth on many TVs (and may first go through the helper or the Home key), so the layer could not tell it opened.
+		const zoom = config.look === 'tvos';
+		let zoomed = 0;
+		if (item.key === MISC.system) {
+			launchSystemSettings().catch(() => { launchZoomFailed(zoomed); showToast(tt('app.couldnTOpenThe'), 'error'); });
+			if (zoom) zoomed = startLaunchZoom();
+			return;
+		}
 		if (item.key === MISC.lgHome) {
 			// webOS 3 has no LG Home app: when the launch is refused, the Home key is sent to the TV instead (lghome.ts; needs root)
 			const open = () => launchLgHome().catch(() => openLgHomeByKey(() => showToast(tt('app.pressHomeOnYour'))).then((r) => { if (r === 'learned') showToast(tt('app.homeKeyLearned')); else if (r !== 'sent') showToast(tt('app.couldnTOpenLg'), 'error'); }));
@@ -1078,9 +1090,11 @@ export function App () {
 		noteOpened(item.key);
 		launchApp(item.key).catch(() => {
 			if (config.replaceHome || config.samHome) logLine(`launcher: the TV refused to open ${item.key}`);
+			launchZoomFailed(zoomed);
 			showToast(tt('app.couldnTOpen', {label: item.label}), 'error');
 		});
-	}, [showToast, config.replaceHome, config.samHome]);
+		if (zoom) zoomed = startLaunchZoom();
+	}, [showToast, config.replaceHome, config.samHome, config.look]);
 
 	const onToggle = useCallback((tabId: string, key: string) => {
 		if (tabId === TAB.apps) {

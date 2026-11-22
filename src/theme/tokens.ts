@@ -184,6 +184,8 @@ export const TVOS = {
 	pressScale: 1.04,
 	focusMs: 200,
 	pressMs: 120,
+	/** P4: the launch zoom (tile to full screen, and back when the launch fails) */
+	launchMs: 200,
 	shadow: '0 18px 32px rgba(0, 0, 0, 0.5)',
 	sheen: 'linear-gradient(150deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 38%, rgba(255, 255, 255, 0) 55%)'
 } as const;
