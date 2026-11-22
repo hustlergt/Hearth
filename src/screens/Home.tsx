@@ -412,12 +412,15 @@ export function Home ({items: allItems, favourites, timeFormat, appearance, acti
 	const picked = moveMode && moveMode.picked && movable(moveMode.picked) ? moveMode.picked : null;
 	const pickedMoves = picked && tileKeys ? movesFor(moveGroup(tileKeys, favList, picked), picked) : null;
 	const pickedArrows = pickedMoves ? {left: pickedMoves.left, right: pickedMoves.right} : undefined;
+	// tvOS look: the hint names the picked app ("Left and right move <app>. OK puts it down."); before a pick it keeps the general text
+	const pickedItem = picked && appearance.look === 'tvos' ? allItems.filter((item) => item.key === picked)[0] : undefined;
+	const moveText = pickedItem ? tt('move.hintTvos', {name: pickedItem.label}) : tt('move.hint');
 	const shiftVars = varScope('shift', shift ? {'--shift-x': `${shift.x}px`, '--shift-y': `${shift.y}px`} : {});
 	const classes = [rowVars.cls, 'rows', appearance.labelMode === 'off' && 'rows--no-labels', appearance.labelMode === 'focused' && 'rows--labels-focused', sizes.length > 1 && 'rows--multi', favN > 0 && 'rows--fav', favN > 0 && open && 'rows--fav-open', favN > 0 && !open && everOpen.current && 'rows--fav-shut', appearance.iconOpacity < 100 && 'rows--dim', quiet && 'rows--quiet', labelColorValue(appearance.labelColor) && 'rows--label-color', appearance.labelFont !== 'default' && 'rows--label-font', appearance.labelWeight !== 400 && 'rows--label-weight', appearance.tileShape !== 'rounded' && `rows--shape-${appearance.tileShape}`].filter(Boolean).join(' ');
 
 	return (
 		<div class={`screen${active ? '' : ' screen--away'}${shift ? ' screen--shift' : ''}${shiftVars.cls ? ' ' + shiftVars.cls : ''}`} style={shiftVars.css || undefined}>
-			{moveMode && <div class="movehint"><div class="movehint__main">{tt('move.hint')}</div><div class="movehint__sub">{tt('move.hintBack')}</div></div>}
+			{moveMode && <div class="movehint"><div class="movehint__main">{moveText}</div><div class="movehint__sub">{tt('move.hintBack')}</div></div>}
 			{appearance.clock.show && !moveMode && <Clock now={now} format={timeFormat} config={appearance.clock} weather={weather} />}
 			{TRANSIT_ENABLED && transit && !moveMode && onTransitStation && <TransitWidget config={transit} clock={appearance.clock} theme={theme || 'black'} paused={paused} covered={covered} shift={shift} onStation={onTransitStation} focused={boardFocus && switchable && active} toggle={boardToggle} onPointerOver={switchable && active ? boardPointerOver : undefined} onPointerPress={switchable && active ? boardPointerPress : undefined} />}
 			<div ref={rowsRef} class={classes} style={rowStyle}>

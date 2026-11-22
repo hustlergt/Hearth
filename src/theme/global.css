@@ -1064,3 +1064,29 @@ html, body {
 .toast__title { font-size: 28px; font-weight: 600; line-height: 34px; margin-bottom: 2px; }
 .toast__text { font-weight: 500; }
 /* ==================== end tvOS: P3 ==================== */
+/* ==================== tvOS: P6 wiggle ==================== */
+/* Move mode, tvOS look. The other tiles of the row being edited rock about 1.1 degrees (transform only, on .tile__frame; in move mode no
+   tile is focused, so nothing else sets a transform there). `.row--wiggle` exists only while a tile is picked up, so no animation runs
+   otherwise. Three delays and two directions keep the tiles out of step. */
+@-webkit-keyframes tvos-wiggle { from { -webkit-transform: rotate(-1.1deg); } to { -webkit-transform: rotate(1.1deg); } }
+@keyframes tvos-wiggle { from { transform: rotate(-1.1deg); } to { transform: rotate(1.1deg); } }
+.look-tvos .row--wiggle .tile--near .tile__frame { -webkit-animation: tvos-wiggle 0.9s ease-in-out infinite alternate; animation: tvos-wiggle 0.9s ease-in-out infinite alternate; }
+.look-tvos .row--wiggle .tile--near:nth-child(2n) .tile__frame { -webkit-animation-direction: alternate-reverse; animation-direction: alternate-reverse; -webkit-animation-duration: 1s; animation-duration: 1s; }
+.look-tvos .row--wiggle .tile--near:nth-child(3n) .tile__frame { -webkit-animation-delay: -0.35s; animation-delay: -0.35s; }
+.look-tvos .row--wiggle .tile--near:nth-child(3n+1) .tile__frame { -webkit-animation-delay: -0.7s; animation-delay: -0.7s; }
+/* The picked tile: lifted and larger, the one P1 shadow (the ring layer, faded in), no white frame; its arrows stay */
+.look-tvos .rows .tile--lifted .tile__frame,
+.look-tvos .rows .tile--lifted.tile--focused .tile__frame { -webkit-transform: translateY(-16px) scale(1.14); transform: translateY(-16px) scale(1.14); }
+.look-tvos .rows .tile--lifted .tile__ring,
+.look-tvos .rows .tile--moving .tile__ring { display: block; opacity: 1; box-shadow: var(--tvos-shadow); }
+/* Its name shows whatever the label mode is; with names off it sits under the tile without changing the row's height */
+.look-tvos .rows .tile--lifted .tile__label { opacity: 1; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
+.look-tvos .rows--no-labels .tile--lifted .tile__label { display: block; position: absolute; left: 0; top: 100%; margin-top: 22px; }
+/* At 1.14 the arrows would reach into the neighbours (gap 48): a little smaller and closer in */
+.look-tvos .rows .tile__arrow { width: 22px; height: 22px; margin-top: -11px; }
+.look-tvos .rows .tile__arrow--left { left: -24px; }
+.look-tvos .rows .tile__arrow--right { right: -24px; }
+/* The hint: a dark pill above the row */
+.look-tvos .movehint__main { display: inline-block; padding: 12px 26px; border-radius: 999px; background: rgba(28, 28, 30, 0.9); font-size: 24px; line-height: 1.35; color: #F5F5F7; }
+.look-tvos .movehint__sub { color: rgba(235, 235, 245, 0.6); }
+/* ==================== end tvOS: P6 ==================== */
