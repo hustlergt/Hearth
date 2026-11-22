@@ -94,3 +94,21 @@ self-contained blocks marked `/* tvOS: <package> */` to make that easy).
 - `npm test` and `npm run build` pass in your folder.
 - Committed on your branch; a short report: what changed (files), how you verified it, anything not verified or uncertain
   (especially anything that can only be checked on the TV).
+
+## P1 hooks (landed in a3dbacb; use these, do not redefine)
+
+- Preset: `config.look === 'tvos'` in code; `.look-tvos` class on `<html>` (set in app.tsx after the `look-minimal` line).
+  `Appearance` in Home.tsx carries `look` and `labelMode` (`'all' | 'focused' | 'off'`, replaced `showLabels`).
+  Preset values: `TVOS_PRESET` in `src/lib/lookpreset.ts`; backup/restore of replaced values in `lookBackup`.
+- CSS variables (set from TS in tokens.ts `TVOS`; the legacy bundle only substitutes variables set from TS, so **do not declare new
+  custom properties in stylesheet rules**; add any you need to tokens.ts the same way): `--tvos-focus-scale` 1.12,
+  `--tvos-press-scale` 1.04, `--tvos-focus-ms` 200ms, `--tvos-press-ms` 120ms, `--tvos-shadow`, `--tvos-sheen`;
+  `--layout-card-width/height/gap/radius` 250/156/48/22. `tileBox(shape, iconScale, iconGap)` in tileshape.ts.
+- Home rows: `--layout-tile-size` = tile width, `--layout-tile-height` = height. Classes `.rows--shape-card`, `.rows--labels-focused`,
+  `.rows--no-labels`. Focused shadow = `.tile__ring` under `.look-tvos .rows`; sheen = `.tile__sheen` inside `.tile__box`;
+  press = `.tile--pressed` for 120 ms (`pressTile()` in Home.tsx, called from useOkPress onPress before onActivate).
+- Row slide math: `trackOffset()` in rows.ts.
+- CSS: P1 block at the end of global.css (`/* tvOS: P1 foundation */`). Put yours in its own marked block after it.
+- **Known failing tests on macOS, also failing on the base commit (ignore, do not fix):** test-rawkeys, test-bootguard.sh,
+  test-takeover.sh, test-probehome, test-lghome, test-themecmd, test-langscan. Every other test must pass.
+- Known bug left alone: loadConfig accepts clock weights 300–700 only.
