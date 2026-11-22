@@ -24,6 +24,7 @@ import {validCoords, type City, type TempUnit} from './weather';
 import {DEFAULT_LANGUAGE, languageId} from './languages';
 import {cleanTransit, DEFAULT_TRANSIT, type TransitConfig} from './transitconfig';
 import {PRESET_CLOCK_KEYS, PRESET_KEYS} from './lookpreset';
+import {CONTROL_TRIGGERS, type ControlTrigger} from './controlcenter';
 
 export type WallpaperMode = 'gradient' | 'image' | 'folder';
 export type ClockFormat = 'tv' | '12h' | '24h';
@@ -270,6 +271,8 @@ export interface UserConfig {
 	look: LookPreset;
 	/** the values the tvOS preset replaced (null when Classic is in use or nothing was kept) */
 	lookBackup: LookBackup | null;
+	/** what opens the Control Center on the home screen (tvOS look P5): off, Up from the top row, or a colour button; the tvOS preset sets 'up' */
+	controlCenter: ControlTrigger;
 	/** minimalist look: no borders around icons or on the selected one; the selected icon is simply larger */
 	minimal: boolean;
 	/** the LG Home and System Settings tiles at the end of the row (Hearth's own Settings tile is always there) */
@@ -413,6 +416,7 @@ export const DEFAULT_CONFIG: UserConfig = {
 	labelMode: 'all',
 	look: 'classic',
 	lookBackup: null,
+	controlCenter: 'off',
 	minimal: false,
 	showLgHome: false,                // P41c: hidden on a fresh install (saved settings keep theirs)
 	inputStatus: true,
@@ -529,7 +533,8 @@ const BACKUP_CHECKS: Record<string, (v: unknown) => boolean> = {
 	quietSec: (v) => ranged(v, 'quietSec') === v,
 	sideMargin: (v) => ranged(v, 'sideMargin') === v,
 	fadeStrength: (v) => ranged(v, 'fadeStrength') === v,
-	fadeHeight: (v) => ranged(v, 'fadeHeight') === v
+	fadeHeight: (v) => ranged(v, 'fadeHeight') === v,
+	controlCenter: (v) => CONTROL_TRIGGERS.indexOf(v as ControlTrigger) !== -1
 };
 const BACKUP_CLOCK_CHECKS: Record<string, (v: unknown) => boolean> = {
 	top: (v) => ranged(v, 'clockTop') === v,
@@ -641,6 +646,7 @@ export function loadConfig (): UserConfig {
 			labelMode: LABEL_MODES.indexOf(parsed.labelMode as LabelMode) !== -1 ? (parsed.labelMode as LabelMode) : (parsed as {showLabels?: unknown}).showLabels === false ? 'off' : 'all',
 			look: parsed.look === 'tvos' ? 'tvos' : 'classic',
 			lookBackup: parsed.look === 'tvos' ? cleanLookBackup(parsed.lookBackup) : null,
+			controlCenter: CONTROL_TRIGGERS.indexOf(parsed.controlCenter as ControlTrigger) !== -1 ? (parsed.controlCenter as ControlTrigger) : 'off',
 			minimal: parsed.minimal === true,
 			showLgHome: parsed.showLgHome !== false,
 			inputStatus: parsed.inputStatus !== false,   // P41c: a saved setting without the field (updaters) reads as On; an explicit Off stays

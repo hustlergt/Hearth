@@ -13,6 +13,7 @@ import {
 } from './storage';
 import {LABEL_WEIGHTS, LABEL_SIZES, LABEL_MODES, isMonoStyle, effectiveIconStyle, hasLightTile, hasPrefsBackup} from './storage';
 import {LOOK_PRESETS, applyLookPreset} from './lookpreset';
+import {CONTROL_TRIGGERS} from './controlcenter';
 import {CLOCK_FONT_IDS, LABEL_FONT_IDS, fontLabel, type ClockFont} from './clockfont';
 import {activeSlug, activeTheme, savedIndex, userThemeList} from './themelist';
 import {SCROLL_SPEED_IDS, scrollSpeedText} from './scrollspeed';
@@ -576,6 +577,9 @@ const BASE_PREFS: PrefDef[] = [
 			return n ? (n === 1 ? td('pref.oneButton') : td('pref.nButtons', {n})) : td('common.off');
 		}
 	},
+	// tvOS look P5: what opens the Control Center on the home screen (the tvOS preset sets Up; off in Classic until chosen)
+	choice('controlCenter', 'system',
+		CONTROL_TRIGGERS, (c) => c.controlCenter, (c, v) => ({...c, controlCenter: v}), (v) => td(`controlTrigger.${v}`)),
 	{
 		id: 'lgLogo', tab: 'system', kind: 'action',
 		text: (_c, info) => (!info || info.logo === null || info.logo === undefined || info.logo === 'unsupported' ? td('common.unknown') : info.logo === 'on' ? td('common.on') : td('common.off'))
@@ -657,7 +661,7 @@ const LAYOUT: [PrefTab, string, string[]][] = [
 	['wallpaper', '', ['wallpaper', 'wallpaperFit', 'interval', 'shuffle', 'wallpaperOpacity', 'fadeStrength']],   // P66b: few rows, no groups (was Background and Picture)
 	['saver', '', ['screensaver', 'screensaverPictures', 'screensaverAerialQuality', 'screensaverAerialApple', 'screensaverAerialAmazon', 'screensaverAerialJetson', 'screensaverAerialRobin', 'screensaverAerialText', 'screensaverInterval', 'screensaverShuffle', 'screensaverFit', 'screensaverCare', 'screensaverDim', 'screensaverPowerOff', 'screensaverShow']],
 	['system', '', ['updates', 'language', 'languageRemove']],
-	['system', 'Remote control', ['homeKey', 'remap']],
+	['system', 'Remote control', ['homeKey', 'remap', 'controlCenter']],
 	['system', 'TV start', ['tvApps', 'noRootGuide', 'tvInput', 'replaceHome', 'samHome', 'powerOnApp', 'lgLogo', 'noUpdate', 'homeApp']],
 	['system', 'Memory', ['preload', 'keepReady', 'keepRelaunch']],
 	['system', '', ['showDebug']]
