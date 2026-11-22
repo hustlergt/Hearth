@@ -30,6 +30,8 @@ interface Props {
 	focused: boolean;
 	/** picked up in re-order mode */
 	lifted?: boolean;
+	/** tvOS move mode: within 4 places of the picked-up tile, so it wiggles (the others stay still) */
+	near?: boolean;
 	/** move mode: the picked-up tile shows left/right arrows; an arrow dims where the tile cannot go on */
 	arrows?: {left: boolean; right: boolean};
 	/** shown with a tick badge (settings picker) */
@@ -54,7 +56,7 @@ export class Tile extends Component<Props> {
 		const a = this.props.model;
 		const b = next.model;
 		if (this.monoSeen !== monoVersion()) return true;
-		return this.props.focused !== next.focused || this.props.lifted !== next.lifted || !sameArrows(this.props.arrows, next.arrows) || this.props.checked !== next.checked || this.props.dimmed !== next.dimmed ||
+		return this.props.focused !== next.focused || this.props.lifted !== next.lifted || this.props.near !== next.near || !sameArrows(this.props.arrows, next.arrows) || this.props.checked !== next.checked || this.props.dimmed !== next.dimmed ||
 			a !== b && (a.key !== b.key || a.label !== b.label || a.imageUrl !== b.imageUrl || a.glyphImageUrl !== b.glyphImageUrl || a.sourceIcon !== b.sourceIcon || a.glyph !== b.glyph || a.color !== b.color || a.disconnected !== b.disconnected || a.pending !== b.pending || a.note !== b.note);
 	}
 
@@ -62,10 +64,10 @@ export class Tile extends Component<Props> {
 	private activate = () => { if (this.props.onActivate) this.props.onActivate(); };
 
 	render () {
-		const {model, focused, lifted, checked, dimmed, arrows} = this.props;
+		const {model, focused, lifted, near, checked, dimmed, arrows} = this.props;
 		this.monoSeen = monoVersion();
 		const mono = monoIconsOn() && model.imageUrl ? monoFor(model.imageUrl, this.again) : null;
-		const classes = ['tile', focused && 'tile--focused', lifted && 'tile--lifted', arrows && 'tile--moving', (dimmed || model.disconnected) && 'tile--dimmed', model.note && 'tile--noted'].filter(Boolean).join(' ');
+		const classes = ['tile', focused && 'tile--focused', lifted && 'tile--lifted', near && 'tile--near', arrows && 'tile--moving', (dimmed || model.disconnected) && 'tile--dimmed', model.note && 'tile--noted'].filter(Boolean).join(' ');
 		return (
 			<div class={classes} onMouseEnter={this.hover} onClick={this.activate}>
 				<div class="tile__frame">

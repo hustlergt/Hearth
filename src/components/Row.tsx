@@ -78,7 +78,9 @@ export function Row ({label, items, focused, selected, emptyText, onSelect, onAc
 	});
 
 	// tvOS look wiggle (CSS `.look-tvos .row--wiggle`): only the row that holds the picked-up tile
-	const wiggle = !!liftedKey && items.some((item) => item.key === liftedKey);
+	let liftedAt = -1;
+	if (liftedKey) for (let i = 0; i < items.length; i++) if (items[i].key === liftedKey) { liftedAt = i; break; }
+	const wiggle = liftedAt >= 0;
 	return (
 		<section class={`row${focused ? ' row--focused' : ''}${wiggle ? ' row--wiggle' : ''}`} style={sideMargin === undefined ? undefined : {marginLeft: `${sideMargin}px`, marginRight: `${sideMargin}px`}}>
 			{label && <h2 class="row__label">{label}</h2>}
@@ -92,6 +94,7 @@ export function Row ({label, items, focused, selected, emptyText, onSelect, onAc
 								model={item}
 								focused={focused && i === selected && !liftedKey}
 								lifted={!!liftedKey && item.key === liftedKey}
+								near={wiggle && i !== liftedAt && Math.abs(i - liftedAt) <= 4}
 								arrows={!!liftedKey && item.key === liftedKey ? arrows : undefined}
 								onHover={() => { if (hoverMayselect()) onSelect(i); }}
 								onActivate={() => onActivate(i)}
