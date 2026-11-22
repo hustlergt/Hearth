@@ -669,6 +669,7 @@
     "sourceeditor.editNameAmpIcon": "Edit name & icon",
     "appmenu.reorderRow": "Reorder home row",
     "move.hint": "Click OK to select and place an app/input, use arrow keys to move, back button to exit to the home screen.",
+    "move.hintTvos": "Left and right move {name}. OK puts it down.",
     "move.hintBack": "Back once puts the picked-up app down, Back again exits.",
     "appmenu.removeFromFavourites": "Remove from favourites",
     "appmenu.addToFavourites": "Add to favourites",

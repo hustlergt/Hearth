@@ -77,8 +77,10 @@ export function Row ({label, items, focused, selected, emptyText, onSelect, onAc
 		window.setTimeout(() => moved.forEach(([el]) => { if ((el as any).__mv === stamp) { el.style.transition = ''; el.style.transform = ''; } }), MOVE_MS + 60);
 	});
 
+	// tvOS look wiggle (CSS `.look-tvos .row--wiggle`): only the row that holds the picked-up tile
+	const wiggle = !!liftedKey && items.some((item) => item.key === liftedKey);
 	return (
-		<section class={`row${focused ? ' row--focused' : ''}`} style={sideMargin === undefined ? undefined : {marginLeft: `${sideMargin}px`, marginRight: `${sideMargin}px`}}>
+		<section class={`row${focused ? ' row--focused' : ''}${wiggle ? ' row--wiggle' : ''}`} style={sideMargin === undefined ? undefined : {marginLeft: `${sideMargin}px`, marginRight: `${sideMargin}px`}}>
 			{label && <h2 class="row__label">{label}</h2>}
 			<div class="row__viewport">
 				{items.length === 0
