@@ -6,6 +6,8 @@
  * photos are filled in by screensaver.sh before it is mounted. The platform dismisses a screen saver on any key, so
  * nothing here handles keys.
  *
+ * Photos of a slideshow (Fill only) zoom very slowly from 1.0 to 1.06 over their time on screen (scale of the one visible picture, no extra decode); a folder of the user's photos also shows a time and "Photos from USB" caption bottom-left.
+ *
  * Black ground, slow cross-fade (the new picture fades in over the old one), pictures decoded no larger than 1920x1080. Optional Dim layer and OLED care frame for a single item.
  *
  * Aerial (source @aerial): streamed clips from the Aerial feeds (Apple, Amazon Fire OS, Jetson Creative, Robin Fourcade)
@@ -67,6 +69,15 @@ WebOSWindow {
     // a 10 px frame; steps of 2 px: +-8 px across, +-6 px down, so the picture never leaves the screen
     property int offX: frame > 0 ? frame + 2 * tri(driftStep, 4) : 0
     property int offY: frame > 0 ? frame + 2 * tri(driftStep, 3) : 0
+
+    // Photo caption (set by screensaver.sh): 1 only when the slideshow plays a folder of the user's own photos (USB or internal)
+    property bool captionSrc: __CAPTION__ === 1
+    property bool captionOn: captionSrc && !aerialActive && list.length > 1
+    // Slow zoom 1.0 to 1.06 on a picture: only with Fill (the picture covers the screen, so no edge shows; Fit would show bars
+    // moving), no care frame, and a slideshow (a lone picture stays as it is)
+    property bool zoomOn: fill && frame === 0 && list.length > 1
+    // The clock of the corner texts. The saver has no clock-format setting from Hearth, so it is 24-hour HH:mm.
+    property string clockText: Qt.formatTime(new Date(), "HH:mm")
 
     property var list: []
     property var order: []
@@ -396,8 +407,18 @@ WebOSWindow {
         id: drift
         interval: 60000
         repeat: true
-        running: win.frame > 0 || (win.aerialActive && win.aerialText && win.careMode > 0)
+        running: win.frame > 0 || ((win.captionOn || (win.aerialActive && win.aerialText)) && win.careMode > 0)
         onTriggered: { win.driftAnimated = true; win.driftStep = win.driftStep + 1; }
+    }
+
+    // the corner clock: refreshed a few times a minute, only while a text that shows it is on screen
+    Timer {
+        id: clockTick
+        interval: 10000
+        repeat: true
+        triggeredOnStart: true
+        running: win.captionOn || (win.aerialActive && win.aerialText)
+        onTriggered: win.clockText = Qt.formatTime(new Date(), "HH:mm")
     }
 
     Timer {
@@ -429,6 +450,8 @@ WebOSWindow {
             over = false;
             kind = win.kindOf(url);
             dropVideo();
+            zoomA.stop();
+            stillA.scale = 1;
             stillA.source = "";
             movieA.playing = false;
             movieA.source = "";
@@ -437,7 +460,7 @@ WebOSWindow {
             else stillA.source = url;
         }
         function dropVideo() { var v = vobj; vobj = null; if (v) { v.stop(); v.source = ""; v.destroy(); } }
-        function clear() { stillA.source = ""; movieA.source = ""; dropVideo(); }
+        function clear() { zoomA.stop(); stillA.scale = 1; stillA.source = ""; movieA.source = ""; dropVideo(); }
         // The video element is made only when a video is shown (and inside try): if the TV has no QtMultimedia, videos are skipped and nothing else is affected.
         function startVideo(url) {
             try {
@@ -455,7 +478,7 @@ WebOSWindow {
         }
         function vfail(why) { if (kind === "video" && pending) { win.note = "video: " + why; pending = false; dropVideo(); win.failed(); } }
         function ready(status) {
-            if (status === Image.Ready && pending) { pending = false; win.fails = 0; appear(); if (kind === "gif") movieA.playing = true; clearOther.restart(); }
+            if (status === Image.Ready && pending) { pending = false; win.fails = 0; appear(); if (kind === "gif") movieA.playing = true; else if (kind === "image" && win.zoomOn) zoomA.restart(); clearOther.restart(); }
             else if (status === Image.Error && pending) { pending = false; win.failed(); }
         }
         Timer {
@@ -475,6 +498,9 @@ WebOSWindow {
             smooth: true
             sourceSize.width: 1920
             sourceSize.height: 1080
+            transformOrigin: Item.Center
+            // photo zoom: scale only (no extra decode); the layer clips what grows past the screen
+            NumberAnimation { id: zoomA; target: stillA; property: "scale"; running: false; from: 1.0; to: 1.06; duration: win.intervalSec * 1000 + 1500 }
             onStatusChanged: if (layerA.kind === "image") layerA.ready(status)
         }
         AnimatedImage {
@@ -510,6 +536,8 @@ WebOSWindow {
             over = false;
             kind = win.kindOf(url);
             dropVideo();
+            zoomB.stop();
+            stillB.scale = 1;
             stillB.source = "";
             movieB.playing = false;
             movieB.source = "";
@@ -518,7 +546,7 @@ WebOSWindow {
             else stillB.source = url;
         }
         function dropVideo() { var v = vobj; vobj = null; if (v) { v.stop(); v.source = ""; v.destroy(); } }
-        function clear() { stillB.source = ""; movieB.source = ""; dropVideo(); }
+        function clear() { zoomB.stop(); stillB.scale = 1; stillB.source = ""; movieB.source = ""; dropVideo(); }
         // The video element is made only when a video is shown (and inside try): if the TV has no QtMultimedia, videos are skipped and nothing else is affected.
         function startVideo(url) {
             try {
@@ -536,7 +564,7 @@ WebOSWindow {
         }
         function vfail(why) { if (kind === "video" && pending) { win.note = "video: " + why; pending = false; dropVideo(); win.failed(); } }
         function ready(status) {
-            if (status === Image.Ready && pending) { pending = false; win.fails = 0; appear(); if (kind === "gif") movieB.playing = true; clearOther.restart(); }
+            if (status === Image.Ready && pending) { pending = false; win.fails = 0; appear(); if (kind === "gif") movieB.playing = true; else if (kind === "image" && win.zoomOn) zoomB.restart(); clearOther.restart(); }
             else if (status === Image.Error && pending) { pending = false; win.failed(); }
         }
         Timer {
@@ -556,6 +584,9 @@ WebOSWindow {
             smooth: true
             sourceSize.width: 1920
             sourceSize.height: 1080
+            transformOrigin: Item.Center
+            // photo zoom: scale only (no extra decode); the layer clips what grows past the screen
+            NumberAnimation { id: zoomB; target: stillB; property: "scale"; running: false; from: 1.0; to: 1.06; duration: win.intervalSec * 1000 + 1500 }
             onStatusChanged: if (layerB.kind === "image") layerB.ready(status)
         }
         AnimatedImage {
@@ -592,35 +623,82 @@ WebOSWindow {
         NumberAnimation { id: veilIn; target: aerialVeil; property: "opacity"; to: 0; duration: 3000; easing.type: Easing.InOutQuad }
         NumberAnimation { id: veilOut; target: aerialVeil; property: "opacity"; to: 1; duration: 4500; easing.type: Easing.InOutQuad }
     }
+    // Place name and detail bottom-left (x 90, 80 from the bottom), the time bottom-right; all three fade together and drift with the OLED care steps.
     Column {
         id: placeBox
         z: 5
         visible: win.aerialActive && win.aerialText
         opacity: 0
         spacing: 4
-        x: 65 + win.textDx
-        y: win.height - 65 - height + win.textDy
+        x: 90 + win.textDx
+        y: win.height - 80 - height + win.textDy
         Behavior on x { enabled: win.driftAnimated; NumberAnimation { duration: 3000 } }
         Behavior on y { enabled: win.driftAnimated; NumberAnimation { duration: 3000 } }
-        NumberAnimation { id: textIn; target: placeBox; property: "opacity"; to: 0.8; duration: 3000 }
+        NumberAnimation { id: textIn; target: placeBox; property: "opacity"; to: 1; duration: 3000 }
         NumberAnimation { id: textOut; target: placeBox; property: "opacity"; to: 0; duration: 4000 }
         Text {
             visible: text !== ""
-            width: 1700
+            width: 1300
             elide: Text.ElideRight
             text: win.placeName
             color: "white"
-            font.pixelSize: 56
+            font.pixelSize: 36
+            font.weight: Font.Medium
             style: Text.Raised
             styleColor: "black"
         }
         Text {
             visible: text !== ""
-            width: 1700
+            width: 1300
             elide: Text.ElideRight
             text: win.placeText
-            color: "white"
-            font.pixelSize: 40
+            color: Qt.rgba(1, 1, 1, 0.72)
+            font.pixelSize: 26
+            style: Text.Raised
+            styleColor: "black"
+        }
+    }
+    Text {
+        id: aerialTime
+        z: 5
+        visible: win.aerialActive && win.aerialText
+        opacity: placeBox.opacity
+        x: win.width - 90 - width + win.textDx
+        y: win.height - 80 - height + win.textDy
+        Behavior on x { enabled: win.driftAnimated; NumberAnimation { duration: 3000 } }
+        Behavior on y { enabled: win.driftAnimated; NumberAnimation { duration: 3000 } }
+        text: win.clockText
+        color: Qt.rgba(1, 1, 1, 0.86)
+        font.pixelSize: 36
+        font.weight: Font.Light
+        style: Text.Raised
+        styleColor: "black"
+    }
+
+    // Photo slideshow caption, bottom-left (x 90, 80 from the bottom): the time, then where the photos come from.
+    Column {
+        id: captionBox
+        z: 5
+        visible: win.captionOn
+        opacity: win.captionOn ? 1 : 0
+        spacing: 4
+        x: 90 + win.textDx
+        y: win.height - 80 - height + win.textDy
+        Behavior on opacity { NumberAnimation { duration: 1500 } }
+        Behavior on x { enabled: win.driftAnimated; NumberAnimation { duration: 3000 } }
+        Behavior on y { enabled: win.driftAnimated; NumberAnimation { duration: 3000 } }
+        Text {
+            text: win.clockText
+            color: Qt.rgba(1, 1, 1, 0.86)
+            font.pixelSize: 36
+            font.weight: Font.Light
+            style: Text.Raised
+            styleColor: "black"
+        }
+        Text {
+            text: "Photos from USB"
+            color: Qt.rgba(1, 1, 1, 0.8)
+            font.pixelSize: 26
             style: Text.Raised
             styleColor: "black"
         }
@@ -647,7 +725,7 @@ WebOSWindow {
     Text {
         z: 20
         x: 40
-        y: win.aerialActive ? 40 : 1020   // Aerial: the place names are at the bottom
+        y: (win.aerialActive || win.captionOn) ? 40 : 1020   // Aerial and the photo caption are at the bottom
         visible: win.note !== ""
         text: win.note
         color: "white"

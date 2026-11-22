@@ -51,7 +51,9 @@ printf 'source=%s\ninterval=20\nshuffle=1\ndim=0\ncare=2\n' "$T/photos" > "$T/di
 check "care is on or off only (2 counts as on)" "$(run apply >/dev/null; grep -E 'property int careMode:' "$T/dir/main.qml" | sed 's/.*: //')" 1
 printf 'source=%s\ninterval=20\nshuffle=1\ndim=0\n' "$T/photos" > "$T/dir/settings"
 check "care defaults to on" "$(run apply >/dev/null; grep -E 'property int careMode:' "$T/dir/main.qml" | sed 's/.*: //')" 1
+check "a folder of the user's photos turns the caption on" "$(run apply >/dev/null; grep -E 'property bool captionSrc:' "$T/dir/main.qml" | sed 's/.*: //')" "1 === 1"
 printf 'source=@photos\ninterval=20\nshuffle=1\ndim=0\n' > "$T/dir/settings"
+check "the bundled photos have no caption" "$(run apply >/dev/null; grep -E 'property bool captionSrc:' "$T/dir/main.qml" | sed 's/.*: //')" "0 === 1"
 check "@photos plays the bundled photos" "$(run apply >/dev/null; grep -c 'photo-0' "$T/dir/main.qml")" 2
 printf 'source=@video\ninterval=20\nshuffle=1\ndim=0\n' > "$T/dir/settings"
 check "@video without the built-in file says no-video" "$(run apply)" no-video
