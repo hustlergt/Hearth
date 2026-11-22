@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 const dir = path.dirname(fileURLToPath(import.meta.url)) + '/';
 const src = path.resolve(dir, '../src') + '/';
-const out = dir + '.cache-about-test.mjs';
+const out = path.resolve(dir, '../node_modules/.cache-about-test.mjs');
 await build({stdin: {contents: `export * from './lib/about'; export * from './lib/apporder'; export * from './config/version'; export * from './lib/sourceicons'; export {parseStats} from './lib/system'; export {appTile} from './lib/tiles'; export * from './lib/log'; export * from './lib/debuginfo'; export {DEFAULT_CONFIG, loadConfig} from './lib/storage';`, resolveDir: src, loader: 'ts'},
 	bundle: true, format: 'esm', platform: 'node', outfile: out, logLevel: 'silent', define: {'import.meta.glob': '__glob'}, banner: {js: 'const __glob = () => ({});'}});
 const a = await import(out);
