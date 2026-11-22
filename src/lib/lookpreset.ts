@@ -21,7 +21,8 @@ export const TVOS_PRESET: {values: Partial<UserConfig>; clock: Partial<ClockConf
 		quietSec: 20,
 		sideMargin: 90,
 		fadeStrength: 45,
-		fadeHeight: 60
+		fadeHeight: 60,
+		controlCenter: 'up'       // P5: Up from the top row opens the Control Center (Classic keeps it off unless chosen)
 	},
 	clock: {
 		top: 8,

@@ -103,6 +103,8 @@ interface Props {
 	theme?: ThemeName;
 	/** a default stop's id was looked up */
 	onTransitStation?: (which: 1 | 2, station: TransitStation) => void;
+	/** tvOS look P5: set when Up opens the Control Center (Up from the top row, or from the transit board when it can take the highlight) */
+	onControl?: () => void;
 }
 
 /** OLED shift: the offset (px at 1080p) of the clock and the apps, changed once a minute through a small cycle. null = off. */
@@ -121,8 +123,10 @@ function useShift (on: boolean): {x: number; y: number} | null {
 /** The home screen: a clock and the tiles along the bottom, in one row or two.
  *  Left/Right move along a row, Up/Down change row (two rows), OK opens, holding OK opens the app's menu.
  *  Back opens the Recent apps panel. */
-export function Home ({items: allItems, favourites, timeFormat, appearance, active, covered, paused, onActivate, onLongPress, onDeadDown, onBack, wake, homeKey, focus, weather, moveMode, tileKeys, onMovePick, onMoveStep, onMoveExit, transit, theme, onTransitStation}: Props) {
+export function Home ({items: allItems, favourites, timeFormat, appearance, active, covered, paused, onActivate, onLongPress, onDeadDown, onBack, wake, homeKey, focus, weather, moveMode, tileKeys, onMovePick, onMoveStep, onMoveExit, transit, theme, onTransitStation, onControl}: Props) {
 	const now = useClock(paused);
+	const controlRef = useRef(onControl);
+	controlRef.current = onControl;
 	const [position, setPosition] = useState<RowsPosition>(initialPosition);
 	// Favourites: with any chosen, the first row holds them alone; Down brings up a second row with everything else, Up hides it again.
 	const favList = favourites || [];
@@ -299,6 +303,7 @@ export function Home ({items: allItems, favourites, timeFormat, appearance, acti
 		if (quietRef.current) return true;                    // the key that wakes the apps does nothing else
 		if (boardRef.current && !moveRef.current) {           // the transit board has the highlight: ↓ or Back return to the apps, OK switches (below)
 			if (key === 'down' || key === 'back') setBoardFocus(false);
+			else if (key === 'up' && controlRef.current && !(event && event.repeat)) controlRef.current();       // P5: ↑ from the board opens the Control Center
 			return true;
 		}
 		const mv = moveRef.current;
@@ -343,6 +348,8 @@ export function Home ({items: allItems, favourites, timeFormat, appearance, acti
 			else if (!(event && event.repeat) && ++deadRef.current >= 5) { deadRef.current = 0; deadCall.current(); }
 		}
 		if (key === 'up' && switchRef.current && !moveRef.current && clampPosition(sizes, posRef.current).row === 0) { setBoardFocus(true); return true; }       // ↑ from the top row: the transit board
+		// P5: ↑ from the top row (no board to go to) opens the Control Center; a held ↑ that walked up the rows does not
+		if (key === 'up' && controlRef.current && !moveRef.current && !(event && event.repeat) && clampPosition(sizes, posRef.current).row === 0) { controlRef.current(); return true; }
 		// functional updates, so quick repeated presses never act on a stale position
 		if (key === 'left' || key === 'right' || key === 'up' || key === 'down') setPosition((p) => movePosition(sizes, p, key));
 		else if (key === 'back') onBack();        // Back opens the Recent apps panel

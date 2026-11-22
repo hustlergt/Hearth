@@ -17,6 +17,8 @@ import {isThemeFont} from './lib/clockfont';
 import {Picker, type WallpaperChoice} from './screens/Picker';
 import {CityPicker} from './screens/CityPicker';
 import {Recents} from './screens/Recents';
+import {ControlCenter} from './screens/ControlCenter';
+import {colorOpens} from './lib/controlcenter';
 import {lazyTab} from './lib/lazytab';
 import {SourceEditor} from './screens/SourceEditor';
 import {iconFromFile} from './lib/customicon';
@@ -135,6 +137,9 @@ export function App () {
 	const [recents, setRecents] = useState(false);          // the Recent apps panel (Back on the home screen)
 	const openRecents = useCallback(() => setRecents(true), []);
 	const closeRecents = useCallback(() => setRecents(false), []);
+	const [control, setControl] = useState(false);          // tvOS look P5: the Control Center panel (Settings → System → Open Control Center with)
+	const openControl = useCallback(() => setControl(true), []);
+	const closeControl = useCallback(() => setControl(false), []);
 	const [applied] = useState(() => { const l = readLoadedTheme(); return {t: (l ? l.theme : null) as ThemeData | null}; });          // P82: the theme whose parts are in the settings now
 	const prevSel = useRef(config.themeSel);
 	const [themeRev, setThemeRev] = useState(0);          // P81: bumped when the theme's pictures change, so the tiles are drawn again
@@ -515,7 +520,7 @@ export function App () {
 				}
 				return hidden;
 			});
-			if (hidden) { setScreen(keepKeyMapper); setMenu(null); setRecents(false); }
+			if (hidden) { setScreen(keepKeyMapper); setMenu(null); setRecents(false); setControl(false); }
 		};
 		const onVisibility = () => sync('event');
 		document.addEventListener('visibilitychange', onVisibility);
@@ -534,7 +539,7 @@ export function App () {
 				log(`remap: relaunch while waiting: event ${(shown || 'none').slice(0, 80)}, button ${pressed || 'none'}`);
 			}
 			if (pressed && captureOn.current) { setCaptured((c) => ({name: pressed, seq: (c ? c.seq : 0) + 1})); return; }
-			setScreen(keepKeyMapper); setMenu(null); setRecents(false); setWakes((n) => n + 1);
+			setScreen(keepKeyMapper); setMenu(null); setRecents(false); setControl(false); setWakes((n) => n + 1);
 			// a burst of presses makes one note and one touch set per 2.5 s
 			const now = Date.now();
 			if (now - lastRelaunchNote < 2500) return;
@@ -561,7 +566,7 @@ export function App () {
 	}, [asleep]);
 
 	// Inputs are only read when they're needed: some are on the home row, or Settings is open.
-	const needInputs = config.sourceIds.length > 0 || screen === 'settings';
+	const needInputs = config.sourceIds.length > 0 || screen === 'settings' || control;
 	const cecNames = config.inputStatus;
 	useEffect(() => {
 		if (!needInputs) return undefined;
@@ -1672,6 +1677,17 @@ export function App () {
 		return () => { window.clearTimeout(timer); document.removeEventListener('visibilitychange', arm); };
 	}, [config.remap.on, config.remapKept, showToast]);                      // eslint-disable-line react-hooks/exhaustive-deps
 
+	// P5: a colour button chosen in Settings → System → Open Control Center with opens the panel on the home screen, and closes it again
+	const colourOn = config.controlCenter !== 'off' && config.controlCenter !== 'up' && screen === 'home' && !menu && !recents && !notice;
+	useEffect(() => {
+		if (!colourOn) return undefined;
+		const onKey = (e: KeyboardEvent) => { if (!colorOpens(config.controlCenter, e.keyCode)) return; e.preventDefault(); setControl((open) => !open); };
+		window.addEventListener('keydown', onKey);
+		return () => window.removeEventListener('keydown', onKey);
+	}, [colourOn, config.controlCenter]);
+	const onControlInput = useCallback((input: InputSource) => { setControl(false); onActivate(inputTile(input, config.sourceEdits)); }, [onActivate, config.sourceEdits]);
+	const onControlSettings = useCallback(() => { setControl(false); setHidePractice(false); setScreen('settings'); }, []);
+
 	const menuBlocked = menuVerdict && !menuVerdict.ok ? menuVerdict.reason : null;
 	keysRef.current = orderedTiles.map((t) => t.key);
 
@@ -1680,8 +1696,9 @@ export function App () {
 			{wallpaperOn && photoShow && <PhotoShow fit={config.wallpaper.fit === 'fit'} intervalSec={config.wallpaper.intervalSec} shuffle={config.wallpaper.shuffle} paused={asleep} />}
 			{wallpaperOn && !photoShow && <Wallpaper config={config.wallpaper} opacity={config.wallpaperOpacity} onProblem={(text) => showToast(text, 'error')} />}
 			{/* Home stays mounted under the other screens so it keeps its focus position. */}
-			<Home items={homeItems} favourites={config.favourites} timeFormat={timeFormat} appearance={appearance} active={screen === 'home' && !menu && !recents && !notice} covered={screen !== 'home'} paused={asleep} onActivate={onActivate} onLongPress={onLongPress} onDeadDown={config.hideSettings && !tileBack ? showTileAgain : undefined} onBack={openRecents} wake={wakes} homeKey={config.homeFocus === 'last' && !bootFirst.current ? lastOpened.current : null} focus={focus} weather={weatherLine} moveMode={moveMode} tileKeys={keysRef.current} onMovePick={onMovePick} onMoveStep={onMoveStep} onMoveExit={onMoveExit} transit={TRANSIT_ENABLED && config.transit.on ? config.transit : null} theme={config.theme} onTransitStation={onTransitResolved} />
+			<Home items={homeItems} favourites={config.favourites} timeFormat={timeFormat} appearance={appearance} active={screen === 'home' && !menu && !recents && !notice && !control} covered={screen !== 'home'} paused={asleep} onActivate={onActivate} onLongPress={onLongPress} onDeadDown={config.hideSettings && !tileBack ? showTileAgain : undefined} onBack={openRecents} wake={wakes} homeKey={config.homeFocus === 'last' && !bootFirst.current ? lastOpened.current : null} focus={focus} weather={weatherLine} moveMode={moveMode} tileKeys={keysRef.current} onMovePick={onMovePick} onMoveStep={onMoveStep} onMoveExit={onMoveExit} transit={TRANSIT_ENABLED && config.transit.on ? config.transit : null} theme={config.theme} onTransitStation={onTransitResolved} onControl={config.controlCenter === 'up' ? openControl : undefined} />
 			{recents && screen === 'home' && <Recents icons={recentIcons} edits={config.appEdits} inputs={allInputs} sourceEdits={config.sourceEdits} width={config.recentsW} height={config.recentsH} onClose={closeRecents} onOpen={noteOpened} onToast={showToast} />}
+			{control && screen === 'home' && !recents && !menu && !notice && <ControlCenter format={timeFormat} weather={weatherLine} inputs={inputs} sourceEdits={config.sourceEdits} lastOpened={lastOpened.current} onInput={onControlInput} onSettings={onControlSettings} onClose={closeControl} onToast={showToast} />}
 			{/* Settings stays mounted under the picker so it keeps its tab. */}
 			{screen === 'settings' && settingsTab === TAB.clock && appearance.clock.show && !config.showDebug && <WidgetPreview now={previewNow} format={timeFormat} config={appearance.clock} weather={weatherLine} />}
 			{TRANSIT_ENABLED && screen === 'settings' && settingsTab === TAB.transit && config.transit.on && !config.showDebug && <TransitPreview config={config.transit} clock={appearance.clock} theme={config.theme} now={previewNow} format={timeFormat} weather={weatherLine} />}

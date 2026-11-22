@@ -1012,3 +1012,57 @@ html, body {
 /* More room round the row so the lifted card and its shadow are not clipped (move mode has its own, larger room) */
 .look-tvos body:not(.hearth-move) .rows .row__viewport { padding: 24px 40px 48px; margin: -24px -40px -48px; }
 /* ==================== end tvOS: P1 ==================== */
+
+/* ==================== tvOS: P5 control center ==================== */
+/* ControlCenter.tsx: a panel from the right over a flat dim. Only shown when Settings → System → Open Control Center with is not
+   Off (the tvOS preset sets Up; Classic keeps it off unless chosen), so these rules are not under .look-tvos and change nothing
+   else. GPU budget: the panel slides with transform, the dim fades with opacity; no blur, no shadow; the focused tile is a flat
+   light colour (swapped, not animated) and grows with transform. No flex gap (Chrome 53): inline-blocks with margins. */
+.cc { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 4; }
+.cc__dim { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); opacity: 0; -webkit-transition: opacity var(--tvos-focus-ms) ease-out; transition: opacity var(--tvos-focus-ms) ease-out; }
+.cc__dim--in { opacity: 1; }
+.cc__panel {
+	position: absolute; right: 60px; top: 60px; bottom: 60px; width: 560px;
+	box-sizing: border-box; padding: 52px 44px 0;
+	border-radius: 36px; background: rgba(28, 28, 30, 0.96); color: #F5F5F7; overflow: hidden;
+	-webkit-transform: translateX(640px); transform: translateX(640px);
+	-webkit-transition: -webkit-transform 260ms ease-out; transition: transform 260ms ease-out;
+}
+.cc__panel--in { -webkit-transform: translateX(0); transform: translateX(0); }
+.cc__time { font-size: 72px; font-weight: 200; line-height: 1; letter-spacing: 1px; white-space: nowrap; }
+.cc__period { font-size: 26px; font-weight: 400; margin-left: 10px; }
+.cc__date, .cc__weather { font-size: 26px; font-weight: 400; color: rgba(235, 235, 245, 0.66); margin-top: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc__weather { margin-top: 8px; }
+.cc__weather .clock__weather-icon { display: inline-block; vertical-align: -6px; width: 30px; height: 30px; margin-right: 10px; }
+
+.cc__grid { width: 384px; margin: 56px auto 0; font-size: 0; }
+.cc__tile {
+	display: inline-block; vertical-align: top; position: relative;
+	width: 180px; height: 180px; margin: 0 24px 24px 0; box-sizing: border-box; padding: 24px 22px;
+	border-radius: 26px; background: rgba(255, 255, 255, 0.08); color: #F5F5F7;
+	-webkit-transition: -webkit-transform var(--tvos-focus-ms) ease-out; transition: transform var(--tvos-focus-ms) ease-out;
+}
+.cc__tile:nth-child(2n) { margin-right: 0; }
+.cc__tile--focused { background: #F5F5F7; color: #1C1C1E; -webkit-transform: scale(1.03); transform: scale(1.03); }
+.cc__icon { display: block; width: 44px; height: 44px; }
+/* label and value sit at the tile's foot; a longer value ("Press OK again") wraps and pushes the label up */
+.cc__text { position: absolute; left: 22px; right: 16px; bottom: 20px; }
+.cc__label { font-size: 24px; font-weight: 500; line-height: 1.15; }
+.cc__value { margin-top: 4px; font-size: 22px; line-height: 1.2; color: rgba(235, 235, 245, 0.66); max-height: 2.4em; overflow: hidden; }
+.cc__tile--focused .cc__value { color: #48484A; }
+.cc__tile--confirm .cc__value { color: #FF6961; }
+.cc__tile--focused.cc__tile--confirm .cc__value { color: #C0392B; }
+
+.cc__list { margin-top: 44px; }
+.cc__row {
+	position: relative; height: 64px; line-height: 64px; margin-bottom: 10px; padding: 0 24px; box-sizing: border-box;
+	border-radius: 18px; background: rgba(255, 255, 255, 0.06); font-size: 26px; white-space: nowrap; overflow: hidden;
+	-webkit-transition: -webkit-transform var(--tvos-focus-ms) ease-out; transition: transform var(--tvos-focus-ms) ease-out;
+}
+.cc__row--focused { background: #F5F5F7; color: #1C1C1E; -webkit-transform: scale(1.02); transform: scale(1.02); }
+.cc__row--current .cc__rowname::after { content: ' \2022'; }
+.cc__rownote { float: right; font-size: 20px; color: rgba(235, 235, 245, 0.6); }
+.cc__row--focused .cc__rownote { color: #48484A; }
+.cc__empty { font-size: 24px; color: rgba(235, 235, 245, 0.66); }
+.cc__foot { position: absolute; left: 44px; right: 44px; bottom: 40px; font-size: 22px; color: rgba(235, 235, 245, 0.6); }
+/* ==================== end tvOS: P5 ==================== */
