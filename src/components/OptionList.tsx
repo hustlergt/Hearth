@@ -1,6 +1,7 @@
 import {useEffect, useLayoutEffect, useRef, useState} from 'preact/hooks';
 import {LAYOUT} from '../theme/tokens';
 import {layoutSize, layoutY} from '../lib/fitscale';
+import {t as tt} from '../i18n';
 
 export interface OptionItem {
 	id: string;
@@ -29,6 +30,8 @@ interface Props {
 	onActivate: (index: number) => void;
 	/** panel width in px (the tab bar's width); default 1116 */
 	width?: number;
+	/** tvOS look: the list sits on the right and a preview column on the left (Widget, Transit) */
+	side?: boolean;
 }
 
 /** Room kept free below the list, in px. */
@@ -40,7 +43,7 @@ const FALLBACK_HEIGHT = 800;
  *  really left on screen (measured, not assumed) and slides so the highlighted row is always in view.
  *  (An earlier version decided from fixed numbers which rows to draw, and on a TV whose web view
  *  measured differently it could show only the first one.) */
-export function OptionList ({options, focused, selected, onSelect, onActivate, width}: Props) {
+export function OptionList ({options, focused, selected, onSelect, onActivate, width, side}: Props) {
 	const viewRef = useRef<HTMLDivElement>(null);
 	const trackRef = useRef<HTMLDivElement>(null);
 	const [height, setHeight] = useState(FALLBACK_HEIGHT);
@@ -90,7 +93,7 @@ export function OptionList ({options, focused, selected, onSelect, onActivate, w
 	useEffect(() => { shiftRef.current = 0; setShift(0); }, [first]);
 
 	return (
-		<div class="options" ref={viewRef} style={width ? {height: `${height}px`, width: `${width}px`} : {height: `${height}px`}}>
+		<div class={side ? 'options options--side' : 'options'} ref={viewRef} style={width ? {height: `${height}px`, width: `${width}px`} : {height: `${height}px`}}>
 			<div class="options__track" ref={trackRef} style={{transform: `translateY(${-shift}px)`}}>
 				{options.map((o, i) => o.header ? (
 					<div
@@ -116,6 +119,7 @@ export function OptionList ({options, focused, selected, onSelect, onActivate, w
 						{o.value !== undefined
 							? <div class={`switch${o.value ? ' switch--on' : ''}`} role="switch" aria-checked={o.value}>
 								<div class="switch__knob" />
+								<span class="switch__text">{o.value ? tt('common.on') : tt('common.off')}</span>
 							</div>
 							: <div class="option__value">
 								{o.stepper && <span class="option__chevron">‹</span>}

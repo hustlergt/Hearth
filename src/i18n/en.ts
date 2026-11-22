@@ -1144,6 +1144,8 @@ export const en = {
 	'clock.month11': 'December',
 	// ----- Transit (Basel departure board) -----
 	'app.transit': 'Transit',
+	'settings.blurbWidget': 'The clock, date and weather on the home screen. Changes show here as you make them.',
+	'settings.blurbTransit': 'Departures from your stops, drawn like the board on the home screen.',
 	'group.Location 1': 'Location 1',
 	'group.Location 2': 'Location 2',
 	'group.Board': 'Board',
