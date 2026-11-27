@@ -4,6 +4,7 @@
 import {exec} from './apps';
 import {THEME_FONTS_KEY, THEME_FONT_PREFIX, THEME_STORE_KEY, setThemeFonts} from './clockfont';
 import {buildThemeIcons, setThemeIcons} from './themeicons';
+import {buildThemeCards, clearThemeCards} from './themecards';
 import {ACTIVE_KEY, INDEX_KEY, activeSlug, activeTheme, savedIndex, savedKey, slugFor} from './themelist';
 import {isWebOS} from './luna';
 import {baseName, fileUrl, isSafePath, readFileChunks} from './wallpaper';
@@ -110,7 +111,7 @@ function keepActive (zip: string, theme: ThemeData, wanted: string[]): Promise<L
 	} catch (e) { return Promise.resolve(fail(tt('theme.theThemeCouldNotBe3'))); }
 	resetThemeFonts();
 	setThemeFonts(fonts);
-	return buildThemeIcons(theme, wanted).then((iconsFailed) => ({ok: true, name: theme.name, summary: themeSummary(theme), theme, iconsFailed} as LoadOutcome));
+	return buildThemeIcons(theme, wanted).then((iconsFailed) => buildThemeCards(theme, wanted).then((cardsFailed) => ({ok: true, name: theme.name, summary: themeSummary(theme), theme, iconsFailed: iconsFailed + cardsFailed} as LoadOutcome)));
 }
 
 /** P81 Save theme in Hearth: keeps the loaded theme (files and checked data) so it can be picked again. */
@@ -145,6 +146,7 @@ export function activateSavedTheme (slug: string, wanted: string[] = []): Promis
 export function removeLoadedTheme (): Promise<void> {
 	for (const k of [KEY, ACTIVE_KEY, THEME_FONTS_KEY]) { try { localStorage.removeItem(k); } catch (e) { /* nothing */ } }
 	setThemeIcons(null);
+	clearThemeCards();
 	resetThemeFonts();
 	setThemeFonts([]);
 	log('theme: removed');

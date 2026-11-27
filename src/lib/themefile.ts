@@ -25,6 +25,8 @@ export interface ThemeCity {name: string; lat: number; lon: number; detail?: str
 export interface ThemeFont {id: string; label: string; file: string}
 export interface ThemeApp {id: string; name?: string}
 export interface ThemeIcon {app: string; file: string}
+/** P8c: a 16:10 picture for an app's card tile (recommended 400x250; other sizes are centre-cropped) */
+export interface ThemeCard {app: string; file: string}
 /** P96: the wallpaper of a theme: one picture (`file`) or the pictures of a folder inside the zip (`folder`, a slideshow); own files only */
 export interface ThemeWallpaper {file?: string; folder?: string; intervalSec?: number; shuffle?: boolean}
 export const THEME_WALLPAPER_MIN_SEC = 5;
@@ -39,6 +41,7 @@ export interface ThemeData {
 	iconStyle?: {style?: string; tile?: 'dark' | 'light'};
 	wallpaper?: ThemeWallpaper;
 	icons?: ThemeIcon[];
+	cards?: ThemeCard[];
 	apps?: ThemeApp[];
 	cities?: ThemeCity[];
 }
@@ -89,7 +92,7 @@ export function validateTheme (manifest: unknown, files: Record<string, number>)
 	if (!isObj(manifest)) { if (files[MANIFEST_FILE] !== undefined) err(tt('themefile.manifestJsonMustHoldOne')); return {ok: false, errors}; }
 
 	const m = manifest;
-	const known = ['format', 'name', 'author', 'note', 'colors', 'fonts', 'iconStyle', 'wallpaper', 'icons', 'apps', 'cities'];
+	const known = ['format', 'name', 'author', 'note', 'colors', 'fonts', 'iconStyle', 'wallpaper', 'icons', 'cards', 'apps', 'cities'];
 	for (const k in m) if (known.indexOf(k) === -1) err(tt('themefile.unknownPartKInManifest', {k}));
 	if (m.format !== THEME_FORMAT) err(typeof m.format === 'number' ? tt('themefile.themeFormatFormatIsNot', {format: m.format, THEME_FORMAT}) : tt('themefile.manifestJsonHasNoFormat'));
 	const name = text(m.name, 40);
@@ -230,6 +233,25 @@ export function validateTheme (manifest: unknown, files: Record<string, number>)
 			if (!file) return;
 			seen.push(app);
 			theme.icons!.push({app, file});
+		});
+	}
+
+	// cards (P8c): a 16:10 picture for an app's card tile, by its id (any number); same rules as icons
+	const cards = list('cards');
+	if (cards) {
+		const seen: string[] = [];
+		theme.cards = [];
+		cards.forEach((it, i) => {
+			const w = `cards[${i}]`;
+			if (!isObj(it)) { err(tt('themefile.wMustBeAnObject', {w})); return; }
+			only(it, w, ['app', 'file']);
+			const app = text(it.app, 80);
+			if (!app) { err(tt('themefile.wAppTheAppId', {w})); return; }
+			if (seen.indexOf(app) !== -1) { err(tt('themefile.wTheAppAppHas', {w, app})); return; }
+			const file = fileOk(it.file, THEME_ICON_EXT, w);
+			if (!file) return;
+			seen.push(app);
+			theme.cards!.push({app, file});
 		});
 	}
 

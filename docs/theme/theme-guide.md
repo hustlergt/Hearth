@@ -55,6 +55,7 @@ The example in this repository (`docs/theme/theme_name.zip`) is only an empty ex
     "shuffle": true                 folder only, optional (else the user's setting)
   },
   "icons": [{"app": "app.id", "file": "icons/x.png"}],      one picture per app id (png or jpeg)
+  "cards": [{"app": "app.id", "file": "cards/x.jpg"}],      optional 16:10 picture per app id for the Card tile shape (png or jpeg), see Notes
   "apps":  [{"id": "app.id", "name": "Edited name"}],       the LIST ORDER is the order of the apps; "name" optional, at most 24 characters
   "cities":[{"name": "Delhi", "lat": 28.6139, "lon": 77.209, "detail": "India"}]
 }
@@ -64,6 +65,7 @@ Unknown keys anywhere in the manifest make the theme refused (a typo must not pa
 ## Notes
 - `accent` icon style is shown as `soft` in the OLED black theme.
 - Applied (everything below): `colors`, `fonts`, `iconStyle`, `wallpaper` (it replaces the user's wallpaper while the theme is loaded; *Remove theme* sets the default wallpaper again unless the user chose another one meanwhile; big pictures slow loading; 1920x1080 is the recommended resolution, a good balance of quality and performance, so please resize the theme's wallpapers to it) (they are put into the normal settings, which the user can still change). `icons`, `apps` and `cities` are applied too: icons are shrunk to 160 px and used for the apps whose id is on the TV (others are skipped); the `apps` order goes first and `name` becomes the edited name; `cities` are added at the top of the City list. A mismatch between the theme's apps/icons and the TV's apps shows a pop-up, but the theme is still applied. The user's own per-app icon wins over a theme icon.
+- `cards` (optional): a 16:10 picture per app for the *Card* tile shape (tvOS look). The recommended size is 400x250 pixels (16:10); any other size is centre-cropped to 16:10 and scaled to 400x250 when the theme is loaded. Same rules as `icons`: png or jpeg, one picture per app id, apps not on the TV are skipped. Keep each file small (a JPEG of 30-60 KB is plenty). The user's own card picture wins over a theme card; a theme card wins over the picture Hearth makes by itself. A theme without `cards` stays valid and changes nothing; *Remove theme* removes the card pictures too.
 - A theme font is read from the TV only while the widget or the names use it; until then, and if the file cannot be read, the text shows in Inter. Use `woff2` or `woff` (smallest); `ttf`/`otf` also work.
 - Font weights: Hearth asks for weights 200-700; a font file carries one weight, so choose the file whose weight fits the widget (the widget weight row still applies, the browser fakes the others).
 - This folder is a template: copy `manifest.json`, `icons/` and edit. This guide (`theme-guide.md`) may stay in the zip or be deleted (notes are allowed but ignored). The same file lies beside the dummy zip in `docs/theme/`.
