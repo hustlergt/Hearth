@@ -22,11 +22,13 @@ interface Props {
 	cardShape?: boolean;
 	/** open the file browser for the card picture */
 	onBrowseCard?: () => void;
+	/** P8d (apps): is the app's own artwork a real picture: still being looked at, usable, or not usable / not readable */
+	appArt?: 'checking' | 'yes' | 'no';
 }
 
 /** Rename a source and pick its icon. The name can be typed (the TV's on-screen keyboard) or stepped through a list of
  *  suggestions with ← →; the icon is stepped with ← → or OK. Changes show on the home row at once. */
-export function SourceEditor ({base, kind = 'source', edit, onChange, onBrowse, canBrowse, onClose, cardShape, onBrowseCard}: Props) {
+export function SourceEditor ({base, kind = 'source', edit, onChange, onBrowse, canBrowse, onClose, cardShape, onBrowseCard, appArt}: Props) {
 	// starts on a row that does nothing: the OK that opened this screen may still be held down
 	const [index, setIndex] = useState(0);
 	const [typing, setTyping] = useState(false);
@@ -47,6 +49,20 @@ export function SourceEditor ({base, kind = 'source', edit, onChange, onBrowse, 
 	const iconList: readonly string[] = kind === 'app' ? [''].concat(APP_ICON_IDS) : SOURCE_ICON_IDS;
 	const stepIcon = (dir: number) => onChange({icon: step(iconList, icon, dir), iconData: ''});
 
+	// P8d, apps: the card picture row steps Automatic -> App's artwork -> App's artwork with icon -> Your picture... (the artwork
+	// only when it is usable, or already chosen); an own picture, once set, is kept until "Use automatic"
+	const [pickSlot, setPickSlot] = useState(false);
+	const artOffered = appArt === 'yes' || !!edit.cardMode;
+	const cardSlots: string[] = ['auto'].concat(artOffered ? ['app', 'appIcon'] : [], ['pick']);
+	const cardSlot = edit.cardData ? 'own' : pickSlot ? 'pick' : edit.cardMode || 'auto';
+	const stepCard = (dir: number) => {
+		if (edit.cardData) return;
+		const at = Math.max(0, cardSlots.indexOf(cardSlot));
+		const to = cardSlots[(at + dir + cardSlots.length) % cardSlots.length];
+		setPickSlot(to === 'pick');
+		if (to !== 'pick') onChange({cardMode: to === 'auto' ? '' : to as 'app' | 'appIcon'});
+	};
+
 	// the rows below the info row, by what they do: the card rows only come with the card shape (the second only once a picture is set)
 	const acts: string[] = ['info', 'name', 'icon', 'file'];
 	if (cardShape && onBrowseCard) { acts.push('card'); if (edit.cardData) acts.push('cardOff'); }
@@ -61,19 +77,19 @@ export function SourceEditor ({base, kind = 'source', edit, onChange, onBrowse, 
 		else if (key === 'down') setIndex((i) => clamp(i + 1, 0, last));
 		else if (key === 'left' || key === 'right') {
 			const dir = key === 'left' ? -1 : 1;
-			if (act === 'name') stepName(dir); else if (act === 'icon') stepIcon(dir);
+			if (act === 'name') stepName(dir); else if (act === 'icon') stepIcon(dir); else if (act === 'card' && kind === 'app') stepCard(dir);
 		} else if (key === 'enter') {
 			if (act === 'info') return true;
 			if (act === 'name') setTyping(true);
 			else if (act === 'icon') stepIcon(1);
 			else if (act === 'file') onBrowse();
-			else if (act === 'card') { if (onBrowseCard) onBrowseCard(); }
-			else if (act === 'cardOff') { onChange({cardData: ''}); setIndex((i) => Math.min(i, last - 1)); }
+			else if (act === 'card') { if (kind === 'app' && cardSlot !== 'own' && cardSlot !== 'pick') stepCard(1); else if (onBrowseCard) onBrowseCard(); }
+			else if (act === 'cardOff') { setPickSlot(false); onChange({cardData: ''}); setIndex((i) => Math.min(i, last - 1)); }
 			else if (act === 'reset') onChange({label: '', icon: '', iconData: ''});
 			else onClose();
 		}
 		return true;
-	}, [index, act, last, name, icon, onChange, onClose, onBrowse, onBrowseCard]);
+	}, [index, act, last, name, icon, onChange, onClose, onBrowse, onBrowseCard, cardSlot, artOffered, kind, edit.cardData]);
 
 	useKeys(handleKey, !typing);
 
@@ -89,6 +105,11 @@ export function SourceEditor ({base, kind = 'source', edit, onChange, onBrowse, 
 		if (a === 'name') return {label: tt('sourceeditor.name'), detail: name + (edit.label ? '' : tt('sourceeditor.ownName', {own})), hint: kind === 'source' ? tt('sourceeditor.stepThroughSuggestionsOk') : tt('sourceeditor.okTypesAName')};
 		if (a === 'icon') return {label: tt('sourceeditor.icon'), detail: iconDetail, hint: tt('sourceeditor.orOkToChange')};
 		if (a === 'file') return {label: tt('sourceeditor.useAPictureFrom'), detail: canBrowse ? tt('sourceeditor.aSquarePictureWorks') : tt('sourceeditor.needsTheHomebrewChannel'), hint: ''};
+		if (a === 'card' && kind === 'app') {
+			const names: {[slot: string]: string} = {auto: tt('sourceeditor.cardAuto'), app: tt('sourceeditor.cardApp'), appIcon: tt('sourceeditor.cardAppIcon'), pick: canBrowse ? tt('sourceeditor.cardPick') : tt('sourceeditor.needsTheHomebrewChannel'), own: tt('sourceeditor.yourCardPicture')};
+			const looking = cardSlot === 'auto' && appArt === 'checking' ? tt('sourceeditor.cardLooking') : '';
+			return {label: tt('sourceeditor.cardPictureRow'), detail: looking || names[cardSlot], hint: edit.cardData ? '' : tt('sourceeditor.cardStep')};
+		}
 		if (a === 'card') return {label: tt('sourceeditor.cardPicture'), detail: canBrowse ? (edit.cardData ? tt('sourceeditor.yourCardPicture') : tt('sourceeditor.aWidePictureWorks')) : tt('sourceeditor.needsTheHomebrewChannel'), hint: ''};
 		if (a === 'cardOff') return {label: tt('sourceeditor.useAutomatic'), detail: tt('sourceeditor.removesYourCardPicture'), hint: ''};
 		if (a === 'reset') return {label: tt('sourceeditor.useNameAndIcon', {own}), detail: '', hint: ''};

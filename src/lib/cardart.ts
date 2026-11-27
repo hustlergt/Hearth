@@ -18,10 +18,13 @@ const JPEG_QUALITY = 0.85;
 const SAMPLE = 64;
 
 // The key holds the maker's version: bump it when the picture changes (colour rules, layout, size).
-export const CARD_STORE_KEY = 'hearth-cardart-v1';
+// v2 (P8d): made cards start from the app's brand colour (iconColor) when it has one.
+export const CARD_STORE_KEY = 'hearth-cardart-v2';
+const OLD_STORE_KEYS = ['hearth-cardart-v1'];
 const STORE_MAX_CHARS = 1000000;    // about 1 MB of the browser's storage at most (a card is about 10-25 k characters)
 const STORE_MAX_ENTRIES = 120;
 const ENTRY_MAX_CHARS = 60000;      // a card bigger than this (a very detailed icon) is used this session but not kept
+const ART_ENTRY_MAX_CHARS = 90000;  // an app's artwork is a photo-like picture: a little more room
 
 // ---------- pure parts (tested in scripts/test-cardart.mjs) ----------
 
@@ -86,10 +89,26 @@ export function dominantColour (px: ArrayLike<number>, w: number, h: number): Rg
 	return {r: Math.round(s[0] / bestN), g: Math.round(s[1] / bestN), b: Math.round(s[2] / bestN)};
 }
 
-/** The card's background for an icon's pixels: its edge colour; for a transparent icon its main colour, darkened (SHADE);
- *  the theme's tile colour (`tile`, "#rrggbb") when that is near black or the icon has no opaque pixel. `fallback` says the
- *  tile colour was used, so the card must be made again when the theme changes. */
-export function cardBackground (px: ArrayLike<number>, w: number, h: number, tile: string): {colour: string; fallback: boolean} {
+/** P8d: an app's iconColor is usable as a card background when it is "#rgb" or "#rrggbb". */
+export function brandOk (v: unknown): boolean {
+	return typeof v === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v);
+}
+/** the icon's main colour this close (RGB distance) to the brand colour: the logo would vanish on it */
+export const BRAND_CLOSE = 70;
+
+/** The card's background for an icon's pixels: the app's brand colour (`brand`, "#rrggbb", P8d) when it has one, unless the
+ *  icon's main colour is too close to it (a white logo on white); otherwise its edge colour; for a transparent icon its main
+ *  colour, darkened (SHADE); the theme's tile colour (`tile`, "#rrggbb") when that is near black (a near-black brand colour
+ *  too) or the icon has no opaque pixel. `fallback` says the tile colour was used, so the card must be made again when the
+ *  theme changes. */
+export function cardBackground (px: ArrayLike<number>, w: number, h: number, tile: string, brand?: string): {colour: string; fallback: boolean} {
+	if (brand && brandOk(brand)) {
+		const b = hexRgb(brand);
+		if (luma(b) < DARK_LUMA) return {colour: rgbHex(hexRgb(tile)), fallback: true};
+		const d = dominantColour(px, w, h);
+		const near = d && Math.sqrt((d.r - b.r) * (d.r - b.r) + (d.g - b.g) * (d.g - b.g) + (d.b - b.b) * (d.b - b.b)) < BRAND_CLOSE;
+		if (!near) return {colour: rgbHex(b), fallback: false};
+	}
 	let c = edgeColour(px, w, h);
 	if (!c) {
 		const d = dominantColour(px, w, h);
@@ -141,10 +160,74 @@ export function chooseCardEncoding (jpeg: string, png: string | null, alpha: boo
 	return jpeg.length <= max ? jpeg : null;
 }
 
-/** Own picture, then the theme's, then the made one; empty strings count as none. */
-export function pickArt (own?: string, theme?: string, made?: string | null): string | undefined {
-	return own || theme || made || undefined;
+/** Own picture, then the theme's, then the app's own artwork (P8d, only when chosen), then the made one; empty strings count as none. */
+export function pickArt (own?: string, theme?: string, app?: string | null, made?: string | null): string | undefined {
+	return own || theme || app || made || undefined;
 }
+
+// ---------- P8d: the app's own artwork (appinfo bgImage) ----------
+
+/** The per-app choice kept on the edit: absent = automatic. */
+export type CardMode = 'app' | 'appIcon';
+export function cardModeOk (v: unknown): v is CardMode { return v === 'app' || v === 'appIcon'; }
+
+/** Is this 400x250 (or any size) picture an empty placeholder: almost flat (most pixels within 12 levels of the middle
+ *  brightness) and almost grey (low colour spread)? Looks at a thin grid of pixels, not all of them. */
+export function isPlaceholder (px: ArrayLike<number>, w: number, h: number): boolean {
+	const step = Math.max(1, Math.floor(Math.min(w, h) / 80));
+	const hist = new Array(256);
+	for (let i = 0; i < 256; i++) hist[i] = 0;
+	let n = 0;
+	let chroma = 0;
+	for (let y = 0; y < h; y += step) {
+		for (let x = 0; x < w; x += step) {
+			const i = (y * w + x) * 4;
+			const r = px[i], g = px[i + 1], b = px[i + 2];
+			hist[Math.max(0, Math.min(255, Math.round(0.2126 * r + 0.7152 * g + 0.0722 * b)))]++;
+			chroma += Math.max(r, g, b) - Math.min(r, g, b);
+			n++;
+		}
+	}
+	if (!n) return true;
+	let seen = 0;
+	let mid = 0;
+	while (mid < 255 && seen + hist[mid] < n / 2) seen += hist[mid++];
+	let near = 0;
+	for (let l = Math.max(0, mid - 12); l <= Math.min(255, mid + 12); l++) near += hist[l];
+	return near >= n * 0.85 && chroma / n < 20;
+}
+
+/** The size part of a file stamp ("size:mtime", iconstamps.ts). */
+function sizeOf (stamp?: string): string { return stamp ? stamp.split(':')[0] : ''; }
+/** Does another app's artwork file have this file's size? LG's placeholder is one file shared by several apps. */
+export function sharedSize (path: string, paths: string[], stamps: {[path: string]: string}): boolean {
+	const size = sizeOf(stamps[path]);
+	if (!size) return false;
+	for (let i = 0; i < paths.length; i++) if (paths[i] !== path && sizeOf(stamps[paths[i]]) === size) return true;
+	return false;
+}
+
+/** Where the app's own icon goes on its artwork: bottom-left, 30 % of the card height (a wide logo at most half the width),
+ *  20 px in from the edges. */
+export function cornerIconRect (iw: number, ih: number, W: number = CARD_W, H: number = CARD_H): Rect {
+	const ratio = iw > 0 && ih > 0 ? iw / ih : 1;
+	let h = H * 0.3;
+	let w = h * ratio;
+	if (w > W * 0.5) { w = W * 0.5; h = w / ratio; }
+	w = Math.round(w); h = Math.round(h);
+	return {x: 20, y: H - 20 - h, w, h};
+}
+
+/** A kept artwork entry: "<file stamp>|<picture>", the picture '-' = the artwork is a placeholder (not offered). */
+export function packApp (stamp: string, art: string | null): string { return `${stamp}|${art || '-'}`; }
+export function parseApp (entry: string): {stamp: string; art: string | null} {
+	const bar = entry.indexOf('|');
+	if (bar < 0) return {stamp: '', art: null};
+	const art = entry.slice(bar + 1);
+	return {stamp: entry.slice(0, bar), art: art === '-' ? null : art};
+}
+/** Is an entry made from the file as it is now? No stamp for the file now (not read yet, or stat failed): trusted. */
+export function appFresh (entryStamp: string, now?: string): boolean { return now === undefined || entryStamp === now; }
 
 /** The cache key of an icon address: its length and two 32-bit hashes (a data URI is long; two hashes keep a mix-up unlikely). */
 export function cardKey (url: string): string {
@@ -223,6 +306,54 @@ export function setThemeCards (map: {[key: string]: string} | null): void {
 	version++;
 }
 
+// ---------- P8d: what the app list tells (brand colour, artwork file) and what the user chose ----------
+
+interface AppInfo { path?: string; brand?: string }
+let infos: {[id: string]: AppInfo} = {};
+let infoSig = '';
+let infoFrom: unknown = null;
+let modes: {[id: string]: CardMode} = {};
+
+/** The brand colour and artwork file of each app (AppEntry.brand / artPath). Called on every app render; the list is only
+ *  looked at again when it is a new list, and tiles redraw only when something in it changed. */
+export function setAppInfo (apps: Array<{id: string; artPath?: string; brand?: string}>): void {
+	if (apps === infoFrom) return;
+	infoFrom = apps;
+	const next: {[id: string]: AppInfo} = {};
+	let sig = '';
+	for (let i = 0; i < apps.length; i++) {
+		const a = apps[i];
+		const brand = a.brand && brandOk(a.brand) ? a.brand : undefined;
+		if (!brand && !a.artPath) continue;
+		next[a.id] = {path: a.artPath, brand};
+		sig += `${a.id}\n${a.artPath || ''}\n${brand || ''}\n`;
+	}
+	if (sig === infoSig) return;
+	infoSig = sig;
+	infos = next;
+	version++;
+}
+/** The apps' chosen card pictures, app id -> mode (the `cardMode` of appEdits). Same-content calls are free. */
+export function modesFrom (edits: {[key: string]: {cardMode?: string}}): {[key: string]: CardMode} {
+	const out: {[key: string]: CardMode} = {};
+	for (const key in edits) { const m = edits[key] && edits[key].cardMode; if (cardModeOk(m)) out[key] = m; }
+	return out;
+}
+export function setCardModes (map: {[key: string]: CardMode}): void {
+	if (sameMap(modes as {[k: string]: string}, map as {[k: string]: string})) return;
+	modes = map;
+	version++;
+}
+
+/** Where the artwork file is read: `load` gives an address of the picture (an object URL), `stamps` the files' size and change
+ *  time (lib/appart.ts; both need root). */
+export interface ArtSource {
+	load: (path: string) => Promise<string>;
+	stamps: (paths: string[]) => Promise<{[path: string]: string}>;
+}
+let artSource: ArtSource | null = null;
+export function setArtSource (source: ArtSource): void { artSource = source; }
+
 // ---------- made pictures: kept copy ----------
 
 let stored: {[key: string]: string} | null = null;
@@ -233,6 +364,7 @@ let saveFailed = false;
 function loadStore (): {[key: string]: string} {
 	if (stored) return stored;
 	stored = {};
+	for (let i = 0; i < OLD_STORE_KEYS.length; i++) { try { window.localStorage.removeItem(OLD_STORE_KEYS[i]); } catch { /* nothing to free */ } }
 	try {
 		const raw = window.localStorage.getItem(CARD_STORE_KEY);
 		const parsed = raw ? JSON.parse(raw) : null;
@@ -253,7 +385,7 @@ function saveStoreSoon (): void {
 }
 function remember (key: string, entry: string): void {
 	const items = loadStore();
-	if (entry.length > ENTRY_MAX_CHARS) return;
+	if (entry.length > (/^a(rt|i)-/.test(key) ? ART_ENTRY_MAX_CHARS : ENTRY_MAX_CHARS)) return;
 	if (items[key] === undefined) storedOrder.push(key);
 	items[key] = entry;
 	saveStoreSoon();
@@ -263,8 +395,11 @@ function remember (key: string, entry: string): void {
 
 const keyOf: {[url: string]: string} = {};
 const mem: {[key: string]: string} = {};          // entries known this session (made, or read from the kept copy)
+const failed: {[key: string]: boolean} = {};      // artwork that could not be read this session (not tried again until the next start)
 const waiting: {[job: string]: Array<() => void>} = {};
-const queue: Array<{url: string; key: string; tile: string}> = [];
+interface ArtJob { path: string; plainKey: string; icon?: string }
+interface Job { key: string; tile: string; url?: string; brand?: string; art?: ArtJob }
+const queue: Job[] = [];
 let busy = false;
 let canvas: HTMLCanvasElement | null = null;
 
@@ -274,7 +409,7 @@ function idle (fn: () => void): void {
 	else window.setTimeout(fn, 40);
 }
 
-function make (url: string, tile: string, done: (entry: string | null) => void): void {
+function make (url: string, tile: string, brand: string | undefined, done: (entry: string | null) => void): void {
 	const img = new Image();
 	img.onload = () => {
 		try {
@@ -289,7 +424,7 @@ function make (url: string, tile: string, done: (entry: string | null) => void):
 			let ctx = c.getContext('2d');
 			if (!ctx) { done('-'); return; }
 			ctx.drawImage(img, 0, 0, sw, sh);
-			const bg = cardBackground(ctx.getImageData(0, 0, sw, sh).data, sw, sh, tile);   // throws when the icon is from another origin
+			const bg = cardBackground(ctx.getImageData(0, 0, sw, sh).data, sw, sh, tile, brand);   // throws when the icon is from another origin
 			// the card: background, then the icon with its own corners (no mask, no shadow, no filter)
 			c.width = CARD_W; c.height = CARD_H;      // also clears it
 			ctx = c.getContext('2d') as CanvasRenderingContext2D;
@@ -307,46 +442,230 @@ function make (url: string, tile: string, done: (entry: string | null) => void):
 	img.src = url;
 }
 
+// --- the app's artwork: read once, only the 400x250 result is kept ---
+
+let stampMap: {[path: string]: string} = {};
+let stampState = 0;                               // 0 not asked, 1 asking, 2 known (or not available)
+let stampTimer = 0;
+const stampWaiters: Array<() => void> = [];
+
+function artPaths (): string[] {
+	const out: string[] = [];
+	for (const id in infos) { const p = infos[id].path; if (p && out.indexOf(p) === -1) out.push(p); }
+	return out;
+}
+function plainKeyOf (path: string): string { return 'art-' + cardKey(path); }
+function iconKeyOf (path: string, icon: string): string { return 'ai-' + cardKey(path) + '-' + cardKey(icon); }
+
+/** Entries kept for an app's artwork whose file changed (an app update) are dropped, and the tiles draw again. */
+function dropStale (): void {
+	const items = loadStore();
+	let changed = false;
+	for (const id in modes) {
+		const path = infos[id] && infos[id].path;
+		if (!path || stampMap[path] === undefined) continue;
+		const plain = plainKeyOf(path);
+		const withIcon = 'ai-' + cardKey(path) + '-';
+		for (const k of Object.keys(items)) {
+			if (k !== plain && k.indexOf(withIcon) !== 0) continue;
+			if (!appFresh(parseApp(items[k]).stamp, stampMap[path])) { forget(k); changed = true; }
+		}
+	}
+	if (changed) version++;
+}
+function forget (k: string): void {
+	delete mem[k];
+	const items = loadStore();
+	delete items[k];
+	const at = storedOrder.indexOf(k);
+	if (at >= 0) storedOrder.splice(at, 1);
+	saveStoreSoon();
+}
+/** One `stat` for every artwork file (their size and change time), once per session, when an app's artwork is first needed. */
+function ensureStamps (then: () => void): void {
+	if (stampState === 2) { then(); return; }
+	stampWaiters.push(then);
+	if (stampState === 1) return;
+	stampState = 1;
+	const paths = artPaths();
+	(artSource && paths.length ? artSource.stamps(paths) : Promise.resolve({} as {[path: string]: string})).then((got) => { stampMap = got || {}; }, () => { /* unknown: the kept pictures are trusted */ }).then(() => {
+		stampState = 2;
+		dropStale();
+		const list = stampWaiters.splice(0);
+		for (let i = 0; i < list.length; i++) list[i]();
+	});
+}
+function stampsLater (): void {
+	if (stampState || stampTimer) return;
+	stampTimer = window.setTimeout(() => ensureStamps(() => undefined), startDelay(TIER2_MS, 500));
+}
+
+function loadImage (src: string, cb: (img: HTMLImageElement | null) => void): void {
+	const img = new Image();
+	img.onload = () => cb(img);
+	img.onerror = () => cb(null);
+	img.src = src;
+}
+
+/** The artwork file as a 400x250 picture: its centre, as a JPEG; null picture = a placeholder. Fails (null entry) when the file
+ *  cannot be read. The big decoded picture is dropped as soon as the small one is drawn. */
+function readArt (path: string, done: (art: string | null | undefined) => void): void {
+	if (!artSource) { done(undefined); return; }
+	artSource.load(path).then((url) => {
+		const release = () => { if (url.indexOf('blob:') === 0) URL.revokeObjectURL(url); };
+		loadImage(url, (img) => {
+			release();
+			if (!img) { done(undefined); return; }
+			try {
+				const from = cropRect(img.naturalWidth, img.naturalHeight);
+				const c = canvas || (canvas = document.createElement('canvas'));
+				c.width = CARD_W; c.height = CARD_H;
+				const ctx = c.getContext('2d') as CanvasRenderingContext2D;
+				ctx.drawImage(img, from.x, from.y, from.w, from.h, 0, 0, CARD_W, CARD_H);
+				img.src = '';
+				const flat = isPlaceholder(ctx.getImageData(0, 0, CARD_W, CARD_H).data, CARD_W, CARD_H);
+				const art = flat ? null : c.toDataURL('image/jpeg', JPEG_QUALITY);
+				c.width = c.height = 1;
+				done(art === null || art.indexOf('data:image/jpeg') === 0 ? art : undefined);
+			} catch { done(undefined); }
+		});
+	}, () => done(undefined));
+}
+
+/** The app's own icon drawn on its artwork (P8d "App's artwork with icon"): bottom-left, no shadow, no blur. */
+function compose (art: string, icon: string, done: (art: string | null) => void): void {
+	loadImage(art, (a) => {
+		if (!a) { done(null); return; }
+		loadImage(icon, (i) => {
+			if (!i) { done(null); return; }
+			try {
+				const c = canvas || (canvas = document.createElement('canvas'));
+				c.width = CARD_W; c.height = CARD_H;
+				const ctx = c.getContext('2d') as CanvasRenderingContext2D;
+				ctx.drawImage(a, 0, 0, CARD_W, CARD_H);
+				ctx.imageSmoothingEnabled = true;
+				const r = cornerIconRect(i.naturalWidth || 1, i.naturalHeight || 1);
+				ctx.drawImage(i, r.x, r.y, r.w, r.h);
+				const out = c.toDataURL('image/jpeg', JPEG_QUALITY);
+				c.width = c.height = 1;
+				done(out.indexOf('data:image/jpeg') === 0 ? out : null);
+			} catch { done(null); }
+		});
+	});
+}
+
+function makeArt (job: Job, done: (entry: string | null) => void): void {
+	const a = job.art as ArtJob;
+	ensureStamps(() => {
+		const stamp = stampMap[a.path] || '';
+		const plainDone = (plain: string | null) => {
+			if (plain === null) { done(null); return; }
+			const p = parseApp(plain);
+			if (a.plainKey !== job.key) { mem[a.plainKey] = plain; remember(a.plainKey, plain); }
+			if (!p.art || !a.icon) { done(plain); return; }
+			compose(p.art, a.icon, (withIcon) => done(packApp(stamp, withIcon || p.art)));
+		};
+		const have = entryFor(a.plainKey);
+		if (have !== undefined && appFresh(parseApp(have).stamp, stampMap[a.path])) { plainDone(have); return; }
+		if (sharedSize(a.path, artPaths(), stampMap)) { plainDone(packApp(stamp, null)); return; }   // the same file serves several apps: a placeholder
+		readArt(a.path, (art) => plainDone(art === undefined ? null : packApp(stamp, art)));
+	});
+}
+
 function next (): void {
 	const job = queue.shift();
 	if (!job) { busy = false; return; }
 	if (typeof document !== 'undefined' && document.hidden) { queue.unshift(job); window.setTimeout(next, 2000); return; }   // an app is in front: wait
 	const id = `${job.key}|${job.tile}`;
-	make(job.url, job.tile, (entry) => {
+	const finish = (entry: string | null) => {
 		if (entry) { mem[job.key] = entry; remember(job.key, entry); }
+		else if (job.art) failed[job.key] = true;
 		else mem[job.key] = '-';                    // did not load: not tried again this session, not kept (the next start tries again)
 		const list = waiting[id] || [];
 		delete waiting[id];
-		if (entry && entryArt(entry, job.tile)) for (let i = 0; i < list.length; i++) list[i]();
+		if (job.art || entry && entryArt(entry, job.tile)) for (let i = 0; i < list.length; i++) list[i]();
 		idle(next);                                 // one icon per slice, so keys and scrolling never wait for more than one
-	});
+	};
+	if (job.art) makeArt(job, finish);
+	else make(job.url as string, job.tile, job.brand, finish);
 }
 
-/** The card picture for a tile: own, then theme, then made from `iconUrl` on the tile colour `tile` ("#rrggbb", the colour a
- *  dark or transparent icon gets). Undefined while it is being made (`ready` is called when it is there), or when there is none:
- *  the tile then draws as it does without card art. */
-export function cardArtFor (key: string, iconUrl?: string, tile: string = '#000000', ready?: () => void): string | undefined {
-	const mine = pickArt(own[key], themed[key]);
-	if (mine || !iconUrl) return mine;
-	const k = keyOf[iconUrl] || (keyOf[iconUrl] = cardKey(iconUrl));
+function enqueue (job: Job, ready: (() => void) | undefined, urgent: boolean): void {
+	const id = `${job.key}|${job.tile}`;
+	if (waiting[id]) { if (ready) waiting[id].push(ready); return; }
+	waiting[id] = ready ? [ready] : [];
+	if (urgent) queue.unshift(job); else queue.push(job);
+	if (!busy) { busy = true; window.setTimeout(next, urgent ? 0 : startDelay(TIER2_MS, 0)); }   // at start, after the Home button work
+}
+
+/** The kept (or this session's) entry for a key; reading it from the kept copy makes it the last to be dropped. */
+function entryFor (k: string): string | undefined {
 	let entry: string | undefined = mem[k];
 	if (entry === undefined) {
 		const items = loadStore();
 		entry = items[k];
 		if (entry !== undefined) {
 			mem[k] = entry;
-			const at = storedOrder.indexOf(k);                // used again: last to be dropped
+			const at = storedOrder.indexOf(k);
 			if (at >= 0 && at < storedOrder.length - 1) { storedOrder.splice(at, 1); storedOrder.push(k); }
 		}
 	}
+	return entry;
+}
+
+function artJob (id: string, withIcon: string | undefined): Job | null {
+	const info = infos[id];
+	if (!info || !info.path || !artSource) return null;
+	const plainKey = plainKeyOf(info.path);
+	return {key: withIcon ? iconKeyOf(info.path, withIcon) : plainKey, tile: '', art: {path: info.path, plainKey, icon: withIcon}};
+}
+
+/** The app's artwork for a tile whose user chose it (mode 'app', or 'appIcon' with the icon drawn on it); undefined while it is
+ *  being made, when it cannot be read, or when the artwork is a placeholder: the made card is used then. */
+function appArtFor (id: string, mode: CardMode, iconUrl: string | undefined, ready?: () => void): string | undefined {
+	const job = artJob(id, mode === 'appIcon' ? iconUrl : undefined);
+	if (!job || failed[job.key]) return undefined;
+	const entry = entryFor(job.key);
+	if (entry !== undefined) {
+		const p = parseApp(entry);
+		if (appFresh(p.stamp, stampMap[(job.art as ArtJob).path])) return p.art || undefined;
+		forget(job.key);
+	}
+	stampsLater();
+	enqueue(job, ready, false);
+	return undefined;
+}
+
+/** P8d: can this app's artwork be used? Called when its tile editor opens (needs root): `done(true)` when it is a real picture,
+ *  false for a placeholder, a file several apps share, or a file that cannot be read. Made at once, not after the start-up wait. */
+export function checkAppArt (id: string, done: (ok: boolean) => void): void {
+	const job = artJob(id, undefined);
+	if (!job) { done(false); return; }
+	const verdict = () => { const e = entryFor(job.key); return !failed[job.key] && e !== undefined && parseApp(e).art !== null; };
+	const entry = entryFor(job.key);
+	if (entry !== undefined && appFresh(parseApp(entry).stamp, stampMap[(job.art as ArtJob).path])) { done(verdict()); return; }
+	if (failed[job.key]) { done(false); return; }
+	enqueue(job, () => done(verdict()), true);
+}
+
+/** The card picture for a tile: own, then theme, then the app's artwork when chosen, then made from `iconUrl` on the tile colour
+ *  `tile` ("#rrggbb", the colour a dark or transparent icon's card gets). Undefined while it is being made (`ready` is called
+ *  when it is there), or when there is none: the tile then draws as it does without card art. */
+export function cardArtFor (key: string, iconUrl?: string, tile: string = '#000000', ready?: () => void): string | undefined {
+	const mine = pickArt(own[key], themed[key]);
+	if (mine) return mine;
+	const mode = modes[key];
+	const chosen = mode ? appArtFor(key, mode, iconUrl, ready) : undefined;
+	if (chosen) return chosen;
+	if (!iconUrl) return undefined;
+	const brand = infos[key] && infos[key].brand;
+	const ku = iconUrl + '\n' + (brand || '');
+	const k = keyOf[ku] || (keyOf[ku] = cardKey(ku));
+	const entry = entryFor(k);
 	if (entry !== undefined) {
 		const art = entryArt(entry, tile);
-		if (art !== undefined) return pickArt(undefined, undefined, art);
+		if (art !== undefined) return pickArt(undefined, undefined, undefined, art);
 	}
-	const id = `${k}|${tile}`;
-	if (waiting[id]) { if (ready) waiting[id].push(ready); return undefined; }
-	waiting[id] = ready ? [ready] : [];
-	queue.push({url: iconUrl, key: k, tile});
-	if (!busy) { busy = true; window.setTimeout(next, startDelay(TIER2_MS, 0)); }   // at start, after the Home button work
+	enqueue({key: k, tile, url: iconUrl, brand}, ready, false);
 	return undefined;
 }

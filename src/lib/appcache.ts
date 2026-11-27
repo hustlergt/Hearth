@@ -3,6 +3,7 @@
 // twice: they live in the icon cache, and an entry only remembers the icon's path.
 
 import type {AppEntry} from './apps';
+import {brandOk} from './cardart';
 
 export const APPS_CACHE_KEY = 'customlauncher-apps-v1';
 
@@ -14,6 +15,8 @@ export function serializeApps (apps: AppEntry[]): string {
 		iconPath: a.iconPath,
 		tvIcon: a.tvIcon,
 		removable: a.removable,
+		artPath: a.artPath,
+		brand: a.brand,
 		// data: icons are rebuilt from the icon cache; bundled ones are plain relative paths
 		iconUrl: a.iconUrl && a.iconUrl.indexOf('data:') === 0 ? undefined : a.iconUrl
 	})));
@@ -33,6 +36,8 @@ export function deserializeApps (json: string | null, iconByPath: (path: string)
 				iconPath: a.iconPath,
 				tvIcon: a.tvIcon,
 				removable: typeof a.removable === 'boolean' ? a.removable : undefined,
+				artPath: typeof a.artPath === 'string' ? a.artPath : undefined,
+				brand: typeof a.brand === 'string' && brandOk(a.brand) ? a.brand : undefined,
 				iconUrl: a.iconUrl || a.tvIcon || (a.iconPath ? iconByPath(a.iconPath) : undefined)
 			}));
 	} catch {
@@ -43,7 +48,7 @@ export function deserializeApps (json: string | null, iconByPath: (path: string)
 export function sameApps (a: AppEntry[], b: AppEntry[]): boolean {
 	if (a.length !== b.length) return false;
 	for (let i = 0; i < a.length; i++) {
-		if (a[i].id !== b[i].id || a[i].title !== b[i].title || a[i].iconUrl !== b[i].iconUrl || a[i].color !== b[i].color) return false;
+		if (a[i].id !== b[i].id || a[i].title !== b[i].title || a[i].iconUrl !== b[i].iconUrl || a[i].color !== b[i].color || a[i].artPath !== b[i].artPath || a[i].brand !== b[i].brand) return false;
 	}
 	return true;
 }

@@ -26,6 +26,14 @@ eq(c.sameApps(back, back.map((a, i) => (i === 1 ? {...a, title: 'Changed'} : a))
 const rem = [{id: 'p', title: 'P', removable: true}, {id: 'q', title: 'Q', removable: false}, {id: 'r', title: 'R'}];
 eq(c.deserializeApps(c.serializeApps(rem), () => undefined).map((x) => x.removable), [true, false, undefined], "LG's removable flag survives the cache (true, false, unknown)");
 
+// P8d: artwork file and brand colour
+const art = [{id: 'a', title: 'A', artPath: '/usr/palm/applications/a/bg.png', brand: '#054553'}, {id: 'b', title: 'B', brand: 'nonsense'}, {id: 'c', title: 'C'}];
+const artBack = c.deserializeApps(c.serializeApps(art), () => undefined);
+eq(artBack.map((x) => [x.artPath, x.brand]), [['/usr/palm/applications/a/bg.png', '#054553'], [undefined, undefined], [undefined, undefined]], 'artwork path and brand colour survive the cache; a bad colour is dropped');
+eq(c.deserializeApps('[{"id":"o","title":"Old"}]', () => undefined).map((x) => [x.artPath, x.brand]), [[undefined, undefined]], 'a list saved before P8d still loads');
+eq(c.sameApps(art, art.map((x, i) => (i === 0 ? {...x, brand: '#000000'} : x))), false, 'a changed brand colour differs');
+eq(c.sameApps(art, art.map((x, i) => (i === 0 ? {...x, artPath: '/x'} : x))), false, 'a changed artwork file differs');
+
 // ---- skipping an unchanged write ----
 const kv = {};
 const fake = {getItem: (k) => (k in kv ? kv[k] : null)};

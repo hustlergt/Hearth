@@ -12,7 +12,7 @@ import type {SvcRoute} from './ssapsvc';
 
 type Json = Record<string, unknown>;
 
-export interface TvLaunchPoint {id: string; title: string; icon?: string; removable?: boolean}
+export interface TvLaunchPoint {id: string; title: string; icon?: string; removable?: boolean; iconColor?: string}
 
 const STORE = 'hearth-ssap';
 const PAIR_WAIT_MS = 65000;
@@ -163,7 +163,8 @@ const toPoints = (raw: unknown): TvLaunchPoint[] => {
 		id: String(p.id || ''),
 		title: String(p.title || ''),
 		icon: String(p.largeIcon || p.icon || '') || undefined,
-		removable: typeof p.removable === 'boolean' ? p.removable : undefined
+		removable: typeof p.removable === 'boolean' ? p.removable : undefined,
+		iconColor: typeof p.iconColor === 'string' ? p.iconColor : undefined
 	}));
 };
 

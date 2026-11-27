@@ -18,6 +18,7 @@ import {keepIcons, readIconData, withKeptIcons} from './ssapicons';
 import {log} from './log';
 import {APPS_CACHE_KEY, appsCacheCurrent, deserializeApps, serializeApps} from './appcache';
 import {ICON_STAMPS_KEY, iconIsFresh, parseStamps, stampCommand} from './iconstamps';
+import {brandOk} from './cardart';
 
 export interface AppEntry {
 	id: string;
@@ -31,6 +32,10 @@ export interface AppEntry {
 	/** LG's own "can be removed" flag for this app (homebrew list only) */
 	removable?: boolean;
 	color?: string;
+	/** P8d: the app's own artwork file on the TV (appinfo bgImage, homebrew list only) */
+	artPath?: string;
+	/** P8d: the app's brand colour (appinfo iconColor, "#rrggbb") */
+	brand?: string;
 }
 
 export type AppSource = 'catalog' | 'homebrew' | 'tv';
@@ -104,7 +109,8 @@ function listViaTv (): Promise<AppEntry[]> {
 				iconUrl: p.icon ? iconAddress(p.icon) : undefined,
 				tvIcon: p.icon ? iconAddress(p.icon) : undefined,
 				removable: p.removable,
-				color: known && known.color
+				color: known && known.color,
+				brand: p.iconColor && brandOk(p.iconColor) ? p.iconColor : undefined
 			};
 		});
 		const bundled = (e: AppEntry): string | undefined => { const c = APP_CATALOG.find((k) => k.id === e.id); return c && c.icon ? ICON_DIR + c.icon : undefined; };
@@ -129,7 +135,7 @@ function listViaTv (): Promise<AppEntry[]> {
 // ---------- provider 2: Homebrew Channel (opt-in) ----------
 
 interface ExecResponse extends LunaResponse { stdoutString?: string; }
-interface LaunchPoint { id: string; title: string; largeIcon?: string; icon?: string; removable?: boolean; }
+interface LaunchPoint { id: string; title: string; largeIcon?: string; icon?: string; removable?: boolean; bgImage?: string; iconColor?: string; }
 
 /** Apps LG lists but that make no sense on a launcher (ourselves, promos). The LG Content Store (`com.webos.app.discovery`) is shown since P39a. */
 const HIDDEN_IDS = [APP_ID, 'google.assistant.promo'];
@@ -175,7 +181,9 @@ function listViaHomebrew (): Promise<AppEntry[]> {
 					iconUrl: icons[p.id] || (known && known.icon ? ICON_DIR + known.icon : undefined),
 					iconPath: p.largeIcon || p.icon,
 					removable: typeof p.removable === 'boolean' ? p.removable : undefined,
-					color: known && known.color
+					color: known && known.color,
+					artPath: typeof p.bgImage === 'string' && SAFE_PATH.test(p.bgImage) ? p.bgImage : undefined,
+					brand: typeof p.iconColor === 'string' && brandOk(p.iconColor) ? p.iconColor : undefined
 				};
 			}));
 		});
