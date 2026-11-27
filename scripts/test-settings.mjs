@@ -269,6 +269,11 @@ eq(p.resetLook({...c0, clock: {...c0.clock, color: 'black', opacity: 30}}).clock
   eq([BK in store, s.hasPrefsBackup()], [true, true], 'P106: a backup was written before the reset');
   const back = s.withBackedUpLook({...fresh, favourites: ['app:y']});
   eq([back.theme, back.iconScale, back.clock.size, back.wallpaper.path, back.favourites], ['forest', 120, 100, '/media/developer/wallpapers/mine.jpg', ['app:y']], 'P106: restore brings the old look and own wallpaper back, keeps current favourites');
+  // a backup written before the tvOS work: `showLabels` instead of `labelMode`, no look preset; restored while tvOS is on
+  store[BK] = JSON.stringify({theme: 'forest', showLabels: false, clock: {font: 'inter', size: 100}, weather: {}, wallpaper: {mode: 'gradient', path: ''}});
+  const tv = {...fresh, look: 'tvos', lookBackup: {values: {rows: 1}, clock: {}}, controlCenter: 'up', labelMode: 'focused'};
+  const old = s.withBackedUpLook(tv);
+  eq([old.labelMode, 'showLabels' in old, old.look, old.lookBackup, old.controlCenter], ['off', false, 'classic', null, 'off'], 'P106: a pre-tvOS backup maps showLabels to labelMode and comes back as Classic');
   s.dropPrefsBackup();
   eq([BK in store, s.hasPrefsBackup(), s.withBackedUpLook(fresh)], [false, false, null], 'P106: using it deletes the backup');
   delete store[KEY];

@@ -74,8 +74,9 @@ export function cleanSleep (raw: unknown, now: number): SleepState | null {
 }
 
 // The job on the TV (root, through the Homebrew Channel): a small script started with nohup, so it keeps counting when Hearth is in
-// the background or closed. It gives up when the id file names another timer (changed or cancelled) or when the TV is no longer on
-// (switched off meanwhile: the TV's own sleep timer also ends then). It checks every 15 s; the power-state reply is the same
+// the background or closed. It gives up when the id file names another timer (changed or cancelled) or when the TV reports
+// standby, suspend or off (switched off meanwhile); any other state (on, screen saver, picture off for music, an empty or
+// unknown reply) keeps it counting, so the timer is never dropped by a state it does not know. It checks every 15 s; the power-state reply is the same
 // getPowerState the screen saver's power-off watcher reads, and the switch-off is the same powerOff call it makes.
 
 export const SLEEP_DIR = '/tmp';
@@ -96,8 +97,8 @@ while [ "$(date +%s)" -lt "$end" ]; do
   [ "$(cat $F 2>/dev/null)" = "$1" ] || exit 0
   st=$(luna-send -n 1 ${POWER}/getPowerState '{}' 2>/dev/null | tr -d '\\n')
   case "$st" in
-    *'"state":"Active"'*|*'"state": "Active"'*|*[Ss]creen*[Ss]aver*|'') ;;
-    *) rm -f $F; exit 0 ;;
+    *[Ss]tandby*|*[Ss]uspend*|*'Power Off'*|*'"state":"Off"'*|*'"state": "Off"'*) rm -f $F; exit 0 ;;
+    *) ;;
   esac
 done
 [ "$(cat $F 2>/dev/null)" = "$1" ] || exit 0

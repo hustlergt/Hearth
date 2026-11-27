@@ -1082,12 +1082,13 @@ export function App () {
 	);
 
 	// ----- actions -----
-	const onActivate = useCallback((item: TileModel) => {
+	const onActivate = useCallback((item: TileModel, noZoom?: boolean) => {
 		if (item.key === MISC.settings) { setHidePractice(false); setScreen('settings'); return; }
 		// tvOS look (P4): what leaves Hearth for a full-screen app (apps, inputs, the TV's Settings) zooms the tile up to the whole screen;
 		// the launch is sent first and never waits for it. Hearth's Settings and LG Home do not zoom: one is Hearth itself, the other
 		// opens over Hearth on many TVs (and may first go through the helper or the Home key), so the layer could not tell it opened.
-		const zoom = config.look === 'tvos';
+		// `noZoom`: the launch does not come from the focused home tile (Control Center's input list), so there is no tile to grow
+		const zoom = config.look === 'tvos' && !noZoom;
 		let zoomed = 0;
 		if (item.key === MISC.system) {
 			launchSystemSettings().catch(() => { launchZoomFailed(zoomed); showToast(tt('app.couldnTOpenThe'), 'error'); });
@@ -1713,7 +1714,7 @@ export function App () {
 		window.addEventListener('keydown', onKey);
 		return () => window.removeEventListener('keydown', onKey);
 	}, [colourOn, config.controlCenter]);
-	const onControlInput = useCallback((input: InputSource) => { setControl(false); onActivate(inputTile(input, config.sourceEdits)); }, [onActivate, config.sourceEdits]);
+	const onControlInput = useCallback((input: InputSource) => { setControl(false); onActivate(inputTile(input, config.sourceEdits), true); }, [onActivate, config.sourceEdits]);
 	const onControlSettings = useCallback(() => { setControl(false); setHidePractice(false); setScreen('settings'); }, []);
 
 	const menuBlocked = menuVerdict && !menuVerdict.ok ? menuVerdict.reason : null;

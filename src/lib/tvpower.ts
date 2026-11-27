@@ -11,17 +11,18 @@ export interface PowerOutcome {ok: boolean; detail: string}
 const why = (e: unknown): string => String(e && (e as Error).message ? (e as Error).message : e || 'unknown').slice(0, 80);
 
 /** Switches the TV off (standby). Root first (the same powerOff the screen saver's watcher sends), then the call straight from
- *  the page (may be refused to an app that is not LG's). A reply that never comes after a few seconds counts as switching off. */
+ *  the page (may be refused to an app that is not LG's). A root call that fails or times out always goes on to the page call:
+ *  a timeout alone does not prove the TV went off (a busy Homebrew service times out too), and if it did go off, the page
+ *  call's failure message is never seen. */
 export function turnOffTv (): Promise<PowerOutcome> {
 	if (!isWebOS()) return Promise.resolve({ok: false, detail: 'not a TV'});
 	log('control center: turning the TV off');
-	const began = Date.now();
 	const direct = (first: string): Promise<PowerOutcome> => lunaCall('luna://com.webos.service.tvpower/power/powerOff', {reason: 'remoteKey'}, 5000).then(
 		(): PowerOutcome => ({ok: true, detail: ''}),
 		(e): PowerOutcome => { log(`control center: powerOff refused (${first}; page: ${why(e)})`); return {ok: false, detail: why(e)}; });
 	return exec(POWER_OFF_SH, 8000).then(
 		(out) => (/^off/.test(out.trim()) ? {ok: true, detail: ''} : direct(out.trim().slice(0, 80))),
-		(e) => (Date.now() - began >= 7500 ? {ok: true, detail: ''} : direct(why(e))));
+		(e) => direct(why(e)));
 }
 
 const STORE = 'hearth-sleep-v1';

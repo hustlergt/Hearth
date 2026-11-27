@@ -509,6 +509,15 @@ export function withBackedUpLook (c: UserConfig): UserConfig | null {
 		if (!b || typeof b !== 'object' || !b.clock || !b.weather || !b.wallpaper) return null;
 		const out = {...c} as unknown as Record<string, unknown>;
 		Object.keys(b).forEach((k) => { if (KEPT_ON_RESET.indexOf(k as keyof UserConfig) === -1) out[k] = b[k]; });
+		// A backup written before the tvOS work holds `showLabels` (now `labelMode`) and no look preset: map the old switch, and
+		// bring the old look back as Classic (the tvOS class over restored classic values would mix the two)
+		if (LABEL_MODES.indexOf(b.labelMode as LabelMode) === -1) out.labelMode = b.showLabels === false ? 'off' : 'all';
+		delete out.showLabels;
+		if (b.look !== 'tvos') {
+			out.look = 'classic';
+			out.lookBackup = null;
+			if (CONTROL_TRIGGERS.indexOf(b.controlCenter as ControlTrigger) === -1) out.controlCenter = 'off';
+		}
 		return out as unknown as UserConfig;
 	} catch { return null; }
 }

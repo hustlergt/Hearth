@@ -372,8 +372,11 @@ function loadStore (): {[key: string]: string} {
 	} catch { stored = {}; storedOrder = []; }
 	return stored as {[key: string]: string};
 }
+// Written once the making has settled (3 s after the last new entry), not every 3 s while it runs: the entry is up to about 1 MB
+// of JSON, and each write blocks the TV's main thread. A start cut short before then makes the missing cards again next time.
 function saveStoreSoon (): void {
-	if (saveTimer || saveFailed) return;
+	if (saveFailed) return;
+	if (saveTimer) window.clearTimeout(saveTimer);
 	saveTimer = window.setTimeout(() => {
 		saveTimer = 0;
 		const items = loadStore();
