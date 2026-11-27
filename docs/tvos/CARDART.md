@@ -54,3 +54,23 @@ A small module, e.g. `src/lib/cardart.ts`:
 | P8a | Core: module, automatic generation + cache, rendering on cards | Opus | none |
 | P8b | Own picture per app/source: menu entry, file picking, storage, remove | Sonnet | P8a |
 | P8c | Theme card art: manifest field, validation, loading, docs | Sonnet | P8a |
+
+## P8a hooks (landed; use these, do not redefine)
+
+Module: `src/lib/cardart.ts`. Tiles get card art only on home rows with the card shape and the Original or Tinted style
+(mono styles and Glyph keep their look); Home passes the tile colour down as `card` (Row → Tile), and Tile calls
+`cardArtFor(key, iconUrl, tile, ready)`, which resolves **own → theme → made**. Tiles redraw when `cardVersion()` changes.
+Card size `CARD_W`×`CARD_H` = 400×250; `cropRect(iw, ih)` gives the centre 16:10 source rectangle for `drawImage`.
+
+- **P8b (own pictures)**: store the picture as `cardData` (a `data:image/jpeg|png;base64,...` URI, 400×250) on the tile's edit:
+  `config.appEdits[appId].cardData` for apps, `config.sourceEdits[inputId].cardData` for inputs (field already declared on
+  `SourceEdit` in `src/lib/sourceicons.ts`). Add it to `cleanEdits` (type/regex check and a size cap, like `iconData`), or it is
+  dropped on load. Save with the usual `setEdit(edits, key, {cardData})` / `saveConfig`; "Use automatic" = `setEdit(..., {cardData: ''})`.
+  Nothing else to call: app.tsx runs `setOwnCards(ownCardsFrom(config.appEdits, config.sourceEdits))` on every render, which
+  bumps `cardVersion()` when the pictures change, so the tiles update.
+- **P8c (theme card pictures)**: call `setThemeCards(map)` with `{appId: dataUri}` (400×250) whenever the theme's cards are known:
+  once at start (read your own kept copy, e.g. a `hearth-theme-cards-v1` entry handled like `themeicons.ts`; add it to the
+  `GIVE_UP_FIRST`/storeguard thinking as needed) and after a theme is loaded; `setThemeCards(null)` when the theme is removed.
+  The map is held in memory only; persisting it is P8c's job. Same-content calls are free (no redraw).
+- Made cards: `hearth-cardart-v1` (bump the version in `CARD_STORE_KEY` if the making rules change), freed by storeguard after the
+  mono copies and by `setThemeIcons` when theme icons need the room.
