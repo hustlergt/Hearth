@@ -24,12 +24,14 @@ applyTokens(startConfig.theme);       // theme first, so there is no flash of th
 applyBackground(startConfig.background, THEMES[startConfig.theme], startConfig.wallpaper.mode === 'gradient');
 startEarlyPhoto(startConfig.background, startConfig.wallpaper.mode);       // first slideshow photo starts loading now (P54)
 startEarlyStatic(startConfig.wallpaper.mode, startConfig.wallpaper.path, !!startConfig.wallpaper.recursive, startConfig.wallpaperOpacity);       // saved picture painted by CSS before the first render (P56)
-restoreThemeCards();       // P8c: the loaded theme's card pictures (nothing is read when no theme is loaded)
 render(<App />, document.getElementById('root')!);
 mark('first render');
 // P56: the key engine and helper calls start after the first frame is drawn (the TV answers them only from about up=46 s anyway,
 // and each ms of our code costs about 30 ms on the TV); retries inside `earlyStart` are unchanged
 window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
 	mark('first frame drawn');
+	// P8c: the loaded theme's card pictures can be a large entry, so they are read after the first frame (cards show the made
+	// picture or today's look until then); nothing is read when no theme is loaded
+	restoreThemeCards();
 	window.setTimeout(() => earlyStart(startConfig.replaceHome), 0);
 }));
