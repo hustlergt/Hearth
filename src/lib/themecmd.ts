@@ -95,6 +95,7 @@ export function themeSummary (t: ThemeData): string {
 	if (t.iconStyle && Object.keys(t.iconStyle).length) parts.push('icon style');
 	if (t.wallpaper && (t.wallpaper.file || t.wallpaper.folder)) parts.push(t.wallpaper.folder ? 'wallpaper slideshow' : 'wallpaper');
 	if (t.icons && t.icons.length) parts.push(`${t.icons.length} icons`);
+	if (t.cards && t.cards.length) parts.push(`${t.cards.length} cards`);
 	if (t.apps && t.apps.length) parts.push(`${t.apps.length} apps`);
 	if (t.cities && t.cities.length) parts.push(`${t.cities.length} cities`);
 	return parts.length ? parts.join(', ') : 'no parts (the theme changes nothing)';

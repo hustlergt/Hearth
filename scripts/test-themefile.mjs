@@ -79,6 +79,21 @@ eq(bad({...base, cities: [{lat: 1, lon: 0}]}).length, 1, 'a city needs a name');
 
 // no limits on counts
 const many = Array.from({length: 5000}, (_, i) => ({id: 'app.' + i, name: 'N' + i}));
+// cards (P8c): same rules as icons; optional, older themes stay valid
+const fc = {...F, 'cards/a.jpg': 5, 'cards/b.png': 5};
+eq(ok({...base, cards: [{app: 'a', file: 'cards/a.jpg'}, {app: 'b', file: 'cards/b.png'}]}, fc).theme.cards, [{app: 'a', file: 'cards/a.jpg'}, {app: 'b', file: 'cards/b.png'}], 'png and jpeg cards');
+eq(ok(base).theme.cards, undefined, 'a theme without cards stays valid (no cards key)');
+eq(ok({...base, icons: [{app: 'a', file: 'icons/a.png'}], cards: [{app: 'a', file: 'cards/a.jpg'}]}, {...fc, 'icons/a.png': 5}).ok, true, 'an app may have both an icon and a card');
+eq(bad({...base, cards: [{app: 'a', file: 'cards/a.jpg'}, {app: 'a', file: 'cards/b.png'}]}, fc).length, 1, 'two cards for one app');
+eq(bad({...base, cards: [{app: 'a', file: 'cards/c.webp'}]}, {...fc, 'cards/c.webp': 5}).length >= 1, true, 'webp is not a card type');
+eq(bad({...base, cards: [{app: 'a', file: '../a.png'}]}, fc).length, 1, 'a card path with .. is refused');
+eq(bad({...base, cards: [{app: 'a', file: 'cards/none.jpg'}]}, fc).length, 1, 'a card file that is not in the zip');
+eq(bad({...base, cards: [{app: '', file: 'cards/a.jpg'}]}, fc).length, 1, 'a card without an app id');
+eq(bad({...base, cards: [{app: 'a', file: 'cards/a.jpg', x: 1}]}, fc).length, 1, 'an unknown card entry key');
+eq(bad({...base, cards: {app: 'a'}}, fc).length, 1, 'cards must be a list');
+eq(bad({...base, cards: ['x']}, fc).length, 1, 'a card entry must be an object');
+eq(ok({...base, cards: [{app: 'a', file: 'cards/a.jpg'}]}, fc).files.indexOf('cards/a.jpg') !== -1, true, 'the card file is listed as used');
+
 const manyIcons = {}; const iconList = Array.from({length: 3000}, (_, i) => { manyIcons['icons/' + i + '.png'] = 100; return {app: 'app.' + i, file: 'icons/' + i + '.png'}; });
 eq(ok({...base, apps: many, icons: iconList}, {...F, ...manyIcons}).ok, true, 'no count limit: 5000 apps and 3000 icons are accepted');
 

@@ -12,6 +12,7 @@ import {mark} from './lib/perfmarks';
 import {earlyStart} from './lib/earlystart';
 import {applyFit} from './lib/fitscale';
 import {log} from './lib/log';
+import {restoreThemeCards} from './lib/themecards';
 
 mark('script started');
 
@@ -23,6 +24,7 @@ applyTokens(startConfig.theme);       // theme first, so there is no flash of th
 applyBackground(startConfig.background, THEMES[startConfig.theme], startConfig.wallpaper.mode === 'gradient');
 startEarlyPhoto(startConfig.background, startConfig.wallpaper.mode);       // first slideshow photo starts loading now (P54)
 startEarlyStatic(startConfig.wallpaper.mode, startConfig.wallpaper.path, !!startConfig.wallpaper.recursive, startConfig.wallpaperOpacity);       // saved picture painted by CSS before the first render (P56)
+restoreThemeCards();       // P8c: the loaded theme's card pictures (nothing is read when no theme is loaded)
 render(<App />, document.getElementById('root')!);
 mark('first render');
 // P56: the key engine and helper calls start after the first frame is drawn (the TV answers them only from about up=46 s anyway,
