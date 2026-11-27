@@ -119,6 +119,28 @@ export function cropRect (iw: number, ih: number, W: number = CARD_W, H: number 
 	return {x: 0, y: Math.floor((ih - h) / 2), w: iw, h};
 }
 
+/** P8b: the most characters an own card picture may take in the settings (a 400x250 JPEG is usually 15-40 k). */
+export const CARD_DATA_MAX_CHARS = 90000;
+const CARD_DATA_RE = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/;
+
+/** Is this a card picture the settings may keep: a PNG or JPEG data URI, small enough. */
+export function cardDataOk (v: unknown): boolean {
+	return typeof v === 'string' && v.length <= CARD_DATA_MAX_CHARS && CARD_DATA_RE.test(v);
+}
+
+/** Does any pixel (RGBA) let the background show through? Only then is a PNG worth keeping (a JPEG would turn it black). */
+export function hasTransparency (px: ArrayLike<number>): boolean {
+	for (let i = 3; i < px.length; i += 4) if (px[i] < 250) return true;
+	return false;
+}
+
+/** Which encoding to keep for an own card picture: the JPEG, or the PNG when the picture is transparent and the PNG fits.
+ *  `png` is only worth making when `alpha`. null = neither fits (the picture is too detailed). */
+export function chooseCardEncoding (jpeg: string, png: string | null, alpha: boolean, max: number = CARD_DATA_MAX_CHARS): string | null {
+	if (alpha && png && png.length <= max) return png;
+	return jpeg.length <= max ? jpeg : null;
+}
+
 /** Own picture, then the theme's, then the made one; empty strings count as none. */
 export function pickArt (own?: string, theme?: string, made?: string | null): string | undefined {
 	return own || theme || made || undefined;

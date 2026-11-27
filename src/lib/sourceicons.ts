@@ -1,5 +1,6 @@
 import {isAppIcon} from '../config/appicons';
 import {t as tt} from '../i18n';
+import {cardDataOk} from './cardart';
 
 // Icons and names for the Sources (HDMI inputs and so on): drawn as simple line art in the theme's colours, and
 // editable per source (Settings → Apps or Sources → hold OK on a tile). The TV's own name and icon are used until edited.
@@ -58,8 +59,7 @@ export interface SourceEdit {
 	icon?: string;
 	/** the user's own picture (a small data URI); wins over `icon` */
 	iconData?: string;
-	/** P8b: the user's own 16:10 card picture (a data URI; read by lib/cardart.ts through ownCardsFrom). Not kept until P8b
-	 *  adds it to cleanEdits. */
+	/** P8b: the user's own 16:10 card picture (a data URI, 400x250; read by lib/cardart.ts through ownCardsFrom) */
 	cardData?: string;
 }
 
@@ -78,7 +78,8 @@ export function cleanEdits (raw: unknown): SourceEdits {
 		const label = typeof e.label === 'string' ? e.label.trim().slice(0, MAX_SOURCE_NAME) : '';
 		const icon = typeof e.icon === 'string' && (SOURCE_ICON_IDS.indexOf(e.icon) !== -1 || isAppIcon(e.icon)) ? e.icon : '';
 		const iconData = typeof e.iconData === 'string' && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(e.iconData) && e.iconData.length <= 150000 ? e.iconData : '';
-		if (label || icon || iconData) out[key] = {...(label ? {label} : {}), ...(icon ? {icon} : {}), ...(iconData ? {iconData} : {})};
+		const cardData = cardDataOk(e.cardData) ? e.cardData as string : '';
+		if (label || icon || iconData || cardData) out[key] = {...(label ? {label} : {}), ...(icon ? {icon} : {}), ...(iconData ? {iconData} : {}), ...(cardData ? {cardData} : {})};
 	}
 	return out;
 }

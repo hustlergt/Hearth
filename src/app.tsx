@@ -22,7 +22,7 @@ import {ControlCenter} from './screens/ControlCenter';
 import {colorOpens} from './lib/controlcenter';
 import {lazyTab} from './lib/lazytab';
 import {SourceEditor} from './screens/SourceEditor';
-import {iconFromFile} from './lib/customicon';
+import {cardFromFile, iconFromFile} from './lib/customicon';
 import {log, logLines, allLogLines} from './lib/log';
 import {noteLife, previousLife} from './lib/lifemark';
 import {startDelay, TIER2_MS, TIER3_MS} from './lib/startup';
@@ -1060,6 +1060,7 @@ export function App () {
 	const editedApp = editKey && !editedSource ? apps.filter((a) => a.id === editKey)[0] : undefined;
 	const editedKey = editedSource ? editedSource.appId : editedApp ? editedApp.id : '';
 	const storeKey: 'sourceEdits' | 'appEdits' = editedSource ? 'sourceEdits' : 'appEdits';
+	const pickCard = useRef(false);   // P8b: the file picker is choosing a card picture, not the square icon
 	const changeEdit = (patch: SourceEdit) => setConfig((c) => { const next = {...c, [storeKey]: setEdit(c[storeKey], editedKey, patch)}; saveConfig(next); return next; });
 
 	setMonoIcons(isMonoStyle(iconStyle));
@@ -1726,7 +1727,9 @@ export function App () {
 					kind={editedSource ? 'source' : 'app'}
 					edit={config[storeKey][editedKey] || {}}
 					onChange={changeEdit}
-					onBrowse={() => { if (rootState() === 'no') showToast(tt('app.choosingAPictureNeeds'), 'error'); else setScreen('iconpicker'); }}
+					onBrowse={() => { if (rootState() === 'no') showToast(tt('app.choosingAPictureNeeds'), 'error'); else { pickCard.current = false; setScreen('iconpicker'); } }}
+					cardShape={config.tileShape === 'card'}
+					onBrowseCard={() => { if (rootState() === 'no') showToast(tt('app.choosingAPictureNeeds'), 'error'); else { pickCard.current = true; setScreen('iconpicker'); } }}
 					canBrowse={rootState() !== 'no'}
 					onClose={() => setScreen('settings')}
 				/>
@@ -1737,8 +1740,9 @@ export function App () {
 					onChoose={(choice) => {
 						if (choice.mode !== 'image') return;
 						setScreen('source');
-						iconFromFile(choice.path).then(
-							(data) => changeEdit({iconData: data}),
+						const forCard = pickCard.current;
+						(forCard ? cardFromFile(choice.path) : iconFromFile(choice.path)).then(
+							(data) => changeEdit(forCard ? {cardData: data} : {iconData: data}),
 							() => showToast(tt('app.couldnTUseThat') + whySuffix(), 'error')
 						);
 					}}

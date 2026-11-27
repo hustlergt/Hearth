@@ -18,11 +18,15 @@ interface Props {
 	/** the file browser can work on this TV */
 	canBrowse: boolean;
 	onClose: () => void;
+	/** the home rows use the card tile shape: offer a 16:10 card picture (P8b) */
+	cardShape?: boolean;
+	/** open the file browser for the card picture */
+	onBrowseCard?: () => void;
 }
 
 /** Rename a source and pick its icon. The name can be typed (the TV's on-screen keyboard) or stepped through a list of
  *  suggestions with ← →; the icon is stepped with ← → or OK. Changes show on the home row at once. */
-export function SourceEditor ({base, kind = 'source', edit, onChange, onBrowse, canBrowse, onClose}: Props) {
+export function SourceEditor ({base, kind = 'source', edit, onChange, onBrowse, canBrowse, onClose, cardShape, onBrowseCard}: Props) {
 	// starts on a row that does nothing: the OK that opened this screen may still be held down
 	const [index, setIndex] = useState(0);
 	const [typing, setTyping] = useState(false);
@@ -43,24 +47,33 @@ export function SourceEditor ({base, kind = 'source', edit, onChange, onBrowse, 
 	const iconList: readonly string[] = kind === 'app' ? [''].concat(APP_ICON_IDS) : SOURCE_ICON_IDS;
 	const stepIcon = (dir: number) => onChange({icon: step(iconList, icon, dir), iconData: ''});
 
+	// the rows below the info row, by what they do: the card rows only come with the card shape (the second only once a picture is set)
+	const acts: string[] = ['info', 'name', 'icon', 'file'];
+	if (cardShape && onBrowseCard) { acts.push('card'); if (edit.cardData) acts.push('cardOff'); }
+	acts.push('reset', 'done');
+	const last = acts.length - 1;
+	const act = acts[Math.min(index, last)];
+
 	const handleKey = useCallback((key: NavKey, event?: KeyboardEvent): boolean => {
 		if (key === 'back') { onClose(); return true; }
 		if (key === 'enter' && event && event.repeat) return true;   // OK held: not a press
-		if (key === 'up') setIndex((i) => (i === 0 ? 0 : clamp(i - 1, 1, 5)));
-		else if (key === 'down') setIndex((i) => clamp(i + 1, 0, 5));
+		if (key === 'up') setIndex((i) => (i === 0 ? 0 : clamp(i - 1, 1, last)));
+		else if (key === 'down') setIndex((i) => clamp(i + 1, 0, last));
 		else if (key === 'left' || key === 'right') {
 			const dir = key === 'left' ? -1 : 1;
-			if (index === 1) stepName(dir); else if (index === 2) stepIcon(dir);
+			if (act === 'name') stepName(dir); else if (act === 'icon') stepIcon(dir);
 		} else if (key === 'enter') {
-			if (index === 0) return true;
-			if (index === 1) setTyping(true);
-			else if (index === 2) stepIcon(1);
-			else if (index === 3) onBrowse();
-			else if (index === 4) onChange({label: '', icon: '', iconData: ''});
+			if (act === 'info') return true;
+			if (act === 'name') setTyping(true);
+			else if (act === 'icon') stepIcon(1);
+			else if (act === 'file') onBrowse();
+			else if (act === 'card') { if (onBrowseCard) onBrowseCard(); }
+			else if (act === 'cardOff') { onChange({cardData: ''}); setIndex((i) => Math.min(i, last - 1)); }
+			else if (act === 'reset') onChange({label: '', icon: '', iconData: ''});
 			else onClose();
 		}
 		return true;
-	}, [index, name, icon, onChange, onClose]);
+	}, [index, act, last, name, icon, onChange, onClose, onBrowse, onBrowseCard]);
 
 	useKeys(handleKey, !typing);
 
@@ -71,14 +84,17 @@ export function SourceEditor ({base, kind = 'source', edit, onChange, onBrowse, 
 
 	const iconDetail = edit.iconData ? tt('sourceeditor.yourPicture') : edit.icon ? (isAppIcon(edit.icon) ? appIconLabel(edit.icon) : iconLabel(edit.icon)) : (kind === 'app' ? tt('sourceeditor.theAppSOwnIcon') : iconLabel(icon) + tt('sourceeditor.ownIcon', {own}));
 	const shownImage = edit.iconData || (isAppIcon(icon) ? appIconUrl(icon) : '') || (!icon && base.image) || '';
-	const rows = [
-		{label: tt('sourceeditor.releaseOkThenPress'), detail: tt('sourceeditor.editing', {label: base.label}), hint: ''},
-		{label: tt('sourceeditor.name'), detail: name + (edit.label ? '' : tt('sourceeditor.ownName', {own})), hint: kind === 'source' ? tt('sourceeditor.stepThroughSuggestionsOk') : tt('sourceeditor.okTypesAName')},
-		{label: tt('sourceeditor.icon'), detail: iconDetail, hint: tt('sourceeditor.orOkToChange')},
-		{label: tt('sourceeditor.useAPictureFrom'), detail: canBrowse ? tt('sourceeditor.aSquarePictureWorks') : tt('sourceeditor.needsTheHomebrewChannel'), hint: ''},
-		{label: tt('sourceeditor.useNameAndIcon', {own}), detail: '', hint: ''},
-		{label: tt('sourceeditor.done'), detail: '', hint: ''}
-	];
+	const rowFor = (a: string): {label: string; detail: string; hint: string} => {
+		if (a === 'info') return {label: tt('sourceeditor.releaseOkThenPress'), detail: tt('sourceeditor.editing', {label: base.label}), hint: ''};
+		if (a === 'name') return {label: tt('sourceeditor.name'), detail: name + (edit.label ? '' : tt('sourceeditor.ownName', {own})), hint: kind === 'source' ? tt('sourceeditor.stepThroughSuggestionsOk') : tt('sourceeditor.okTypesAName')};
+		if (a === 'icon') return {label: tt('sourceeditor.icon'), detail: iconDetail, hint: tt('sourceeditor.orOkToChange')};
+		if (a === 'file') return {label: tt('sourceeditor.useAPictureFrom'), detail: canBrowse ? tt('sourceeditor.aSquarePictureWorks') : tt('sourceeditor.needsTheHomebrewChannel'), hint: ''};
+		if (a === 'card') return {label: tt('sourceeditor.cardPicture'), detail: canBrowse ? (edit.cardData ? tt('sourceeditor.yourCardPicture') : tt('sourceeditor.aWidePictureWorks')) : tt('sourceeditor.needsTheHomebrewChannel'), hint: ''};
+		if (a === 'cardOff') return {label: tt('sourceeditor.useAutomatic'), detail: tt('sourceeditor.removesYourCardPicture'), hint: ''};
+		if (a === 'reset') return {label: tt('sourceeditor.useNameAndIcon', {own}), detail: '', hint: ''};
+		return {label: tt('sourceeditor.done'), detail: '', hint: ''};
+	};
+	const rows = acts.map(rowFor);
 
 	return (
 		<div class="screen screen--picker">

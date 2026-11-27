@@ -3,6 +3,9 @@ import {build} from 'esbuild';
 const out = new URL('../node_modules/.cache-cardart-test.mjs', import.meta.url).pathname;
 await build({entryPoints: [new URL('../src/lib/cardart.ts', import.meta.url).pathname], bundle: true, format: 'esm', outfile: out, platform: 'node', logLevel: 'error'});
 const m = await import(out + '?' + Date.now());
+const out2 = new URL('../node_modules/.cache-cardedits-test.mjs', import.meta.url).pathname;
+await build({entryPoints: [new URL('../src/lib/sourceicons.ts', import.meta.url).pathname], bundle: true, format: 'esm', outfile: out2, platform: 'node', logLevel: 'error'});
+const se = await import(out2 + '?' + Date.now());
 let bad = 0;
 const check = (name, ok) => { console.log((ok ? 'ok   ' : 'FAIL ') + name); if (!ok) bad++; };
 const eq = (a, b, name) => { const ok = JSON.stringify(a) === JSON.stringify(b); check(name + (ok ? '' : ` (got ${JSON.stringify(a)}, want ${JSON.stringify(b)})`), ok); };
@@ -70,6 +73,25 @@ const order = ['a', 'b', 'c'];
 eq(m.trimStore(items, order, 100, 10), ['a'], 'trim: oldest dropped over the size');
 eq(order, ['b', 'c'], 'trim: order kept');
 eq(m.trimStore(items, order, 1000, 1), ['b'], 'trim: oldest dropped over the count');
+
+// P8b: own card picture (validation, encoding choice, storage in the edits)
+const jpg = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
+const png = 'data:image/png;base64,iVBORw0KGgo=';
+check('cardDataOk: jpeg and png data URIs', m.cardDataOk(jpg) && m.cardDataOk(png));
+check('cardDataOk: rejects other types, non-strings, bad characters', !m.cardDataOk('data:image/gif;base64,AAAA') && !m.cardDataOk('http://x/y.jpg') && !m.cardDataOk(5) && !m.cardDataOk(undefined) && !m.cardDataOk('data:image/png;base64,AA AA<'));
+check('cardDataOk: size cap', m.cardDataOk('data:image/jpeg;base64,' + 'A'.repeat(m.CARD_DATA_MAX_CHARS - 23)) && !m.cardDataOk('data:image/jpeg;base64,' + 'A'.repeat(m.CARD_DATA_MAX_CHARS)));
+check('hasTransparency: opaque / see-through', !m.hasTransparency([1, 2, 3, 255, 4, 5, 6, 252]) && m.hasTransparency([1, 2, 3, 255, 4, 5, 6, 100]));
+eq(m.chooseCardEncoding(jpg, png, true), png, 'encoding: transparent picture keeps the PNG when it fits');
+eq(m.chooseCardEncoding(jpg, png, false), jpg, 'encoding: opaque picture is a JPEG');
+eq(m.chooseCardEncoding(jpg, 'x'.repeat(200), true, 100), jpg, 'encoding: a PNG over the cap falls back to the JPEG');
+eq(m.chooseCardEncoding('x'.repeat(200), 'y'.repeat(200), true, 100), null, 'encoding: nothing fits -> null');
+eq(se.cleanEdits({a: {cardData: jpg}}), {a: {cardData: jpg}}, 'edits: cardData alone survives a reload');
+eq(se.cleanEdits({a: {label: 'X', cardData: png}}), {a: {label: 'X', cardData: png}}, 'edits: cardData beside a name');
+eq(se.cleanEdits({a: {cardData: 'javascript:alert(1)'}, b: {cardData: 'data:image/jpeg;base64,' + 'A'.repeat(m.CARD_DATA_MAX_CHARS)}}), {}, 'edits: bad or oversized cardData dropped');
+eq(se.setEdit({a: {label: 'X', cardData: jpg}}, 'a', {cardData: ''}), {a: {label: 'X'}}, 'edits: Use automatic removes only the card picture');
+eq(se.setEdit({a: {cardData: jpg}}, 'a', {cardData: ''}), {}, 'edits: an edit left empty is dropped');
+eq(se.setEdit({a: {iconData: png}}, 'a', {cardData: jpg}), {a: {iconData: png, cardData: jpg}}, 'edits: icon and card pictures are kept side by side');
+eq(m.ownCardsFrom({a: {cardData: jpg}}, {b: {cardData: png}, c: {}}), {a: jpg, b: png}, 'own cards read from both edit lists');
 
 if (bad) { console.log(`${bad} failed`); process.exit(1); }
 console.log('all card art tests passed');
