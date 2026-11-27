@@ -74,3 +74,37 @@ Card size `CARD_W`×`CARD_H` = 400×250; `cropRect(iw, ih)` gives the centre 16:
   The map is held in memory only; persisting it is P8c's job. Same-content calls are free (no redraw).
 - Made cards: `hearth-cardart-v1` (bump the version in `CARD_STORE_KEY` if the making rules change), freed by storeguard after the
   mono copies and by `setThemeIcons` when theme icons need the room.
+
+## P8d: the app's own artwork as a per-app choice, and brand colour
+
+Findings on the user's TV (2026-11-27, read-only): many apps' appinfo.json declare `bgImage` (1920×1080 PNG),
+`imageForRecents` (400×350, not used) and `iconColor` (brand colour), e.g.
+- Disney+ `bgImage` = logo on a blue brand gradient (ideal card art), `iconColor` #054553
+- Netflix `bgImage` = a living-room photo with no logo (3.2 MB PNG), `iconColor` #ffffff
+- Spotify `bgImage` = its background art, `iconColor` #191414
+- Prime Video and Apple TV `bgImage` = LG's grey placeholder (the same 20464-byte file for both), `iconColor` #0578ff / #000000
+
+Scope:
+1. **Read the fields**: `bgImage` and `iconColor` alongside `largeIcon`/`icon` where Hearth lists apps (src/lib/apps.ts
+   `LaunchPoint` and the paths that read icons; the launch-points listing may already carry them, otherwise read the app's
+   appinfo.json the way icons are read). Keep them on the app entry and in the apps cache (src/lib/appcache.ts serialize /
+   deserialize, backwards compatible).
+2. **App artwork** (a new card source): the app's `bgImage`, read through the same route as icons (needs root), centre-cropped
+   to 16:10 with `cropRect`, scaled to 400×250, JPEG 0.85, made in the same idle-slice queue as the made cards (P8a), only for
+   apps where the user chose it, and cached in the card store with its own key prefix. **Skip placeholders**: not usable when
+   the decoded picture is nearly flat grey (low luminance spread and low saturation on a small copy), or when the same file
+   bytes/size serve several apps. An unusable picture means the choice is not offered for that app.
+3. **Per-app choice** in the tile editor (src/screens/SourceEditor.tsx, next to P8b's rows, shown with the card shape only):
+   one row "Card picture" that cycles **Automatic → App's artwork → App's artwork with icon → Your picture…** (the two app
+   options only when that app has usable artwork; "Your picture…" opens the P8b file picker; when an own picture is set the
+   row shows "Your picture" and P8b's "Use automatic" row stays). "App's artwork with icon" draws the app's own icon on the
+   artwork, bottom-left, about 30 % of the card height, 20 px in from the edges at 400×250, no shadow or blur.
+   Store the choice on the edit (e.g. `cardMode?: 'app' | 'appIcon'`, absent = automatic), validated in `cleanEdits`.
+   Resolve order becomes: own picture → theme card → chosen app artwork → made card.
+4. **Brand colour for made cards**: when the app declares a valid `iconColor`, use it as the made card's background instead
+   of the sampled edge colour; keep the existing near-black rule (falls back to the theme tile colour) and the transparency
+   rule (a white logo on a white brand colour must stay visible: if the icon's dominant colour is too close to the brand
+   colour, use the sampled colour instead). This changes the making rules, so bump `CARD_STORE_KEY` (and update the
+   references in storeguard.ts FREE_ORDER and themeicons.ts / themecards.ts GIVE_UP_FIRST).
+5. Strings in en.ts (regenerate docs/languages/en.json), tests in scripts/test-cardart.mjs (placeholder detection on pixel
+   arrays, brand-colour choice, cleanEdits for cardMode, resolve order with the new source, appcache round trip).
