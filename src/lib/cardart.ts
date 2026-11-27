@@ -19,8 +19,13 @@ const SAMPLE = 64;
 
 // The key holds the maker's version: bump it when the picture changes (colour rules, layout, size).
 // v2 (P8d): made cards start from the app's brand colour (iconColor) when it has one.
-export const CARD_STORE_KEY = 'hearth-cardart-v2';
-const OLD_STORE_KEYS = ['hearth-cardart-v1'];
+// v3 (design review): an icon with its own solid background keeps that colour (no box inside the card), and the icon's empty
+// margin is trimmed so the logo itself is fitted (TV icons are 130 px with wide padding, so logos came out small).
+export const CARD_STORE_KEY = 'hearth-cardart-v3';
+const OLD_STORE_KEYS = ['hearth-cardart-v1', 'hearth-cardart-v2'];
+/** the trimmed logo's largest size on the made card, shares of the card width and height */
+export const LOGO_MAX_W = 0.62;
+export const LOGO_MAX_H = 0.5;
 const STORE_MAX_CHARS = 1000000;    // about 1 MB of the browser's storage at most (a card is about 10-25 k characters)
 const STORE_MAX_ENTRIES = 120;
 const ENTRY_MAX_CHARS = 60000;      // a card bigger than this (a very detailed icon) is used this session but not kept
@@ -102,6 +107,10 @@ export const BRAND_CLOSE = 70;
  *  too) or the icon has no opaque pixel. `fallback` says the tile colour was used, so the card must be made again when the
  *  theme changes. */
 export function cardBackground (px: ArrayLike<number>, w: number, h: number, tile: string, brand?: string): {colour: string; fallback: boolean} {
+	// v3: an icon with its own solid background (an opaque outer ring) keeps that colour, dark ones too: any other colour
+	// shows the icon as a box inside the card (YouTube's white square on red, Apple TV's black square on grey)
+	const own = edgeColour(px, w, h);
+	if (own) return {colour: rgbHex(own), fallback: false};
 	if (brand && brandOk(brand)) {
 		const b = hexRgb(brand);
 		if (luma(b) < DARK_LUMA) return {colour: rgbHex(hexRgb(tile)), fallback: true};
@@ -116,6 +125,33 @@ export function cardBackground (px: ArrayLike<number>, w: number, h: number, til
 	}
 	if (!c || luma(c) < DARK_LUMA) return {colour: rgbHex(hexRgb(tile)), fallback: true};
 	return {colour: rgbHex(c), fallback: false};
+}
+
+/** v3: the part of a w x h icon (RGBA pixels) that is not its background: pixels that are opaque enough and differ from the
+ *  card colour `bg`, as fractions 0..1 of the icon. The whole icon when nothing stands out (a flat icon) or the result is tiny. */
+export function contentRect (px: ArrayLike<number>, w: number, h: number, bg: Rgb): Rect {
+	let x0 = w, y0 = h, x1 = -1, y1 = -1;
+	for (let y = 0; y < h; y++) {
+		for (let x = 0; x < w; x++) {
+			const i = (y * w + x) * 4;
+			if (px[i + 3] < 48) continue;
+			const d = Math.abs(px[i] - bg.r) + Math.abs(px[i + 1] - bg.g) + Math.abs(px[i + 2] - bg.b);
+			if (d < 60) continue;
+			if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+		}
+	}
+	if (x1 < 0 || x1 - x0 < 2 || y1 - y0 < 2) return {x: 0, y: 0, w: 1, h: 1};
+	const pad = 1;          // one sample pixel of room so anti-aliased edges are not cut
+	x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(w - 1, x1 + pad); y1 = Math.min(h - 1, y1 + pad);
+	return {x: x0 / w, y: y0 / h, w: (x1 - x0 + 1) / w, h: (y1 - y0 + 1) / h};
+}
+
+/** v3: where a trimmed logo of cw x ch is drawn: centred, as large as fits LOGO_MAX_W x LOGO_MAX_H of the card. */
+export function logoRect (cw: number, ch: number, W: number = CARD_W, H: number = CARD_H): Rect {
+	if (cw <= 0 || ch <= 0) return {x: 0, y: 0, w: 0, h: 0};
+	const s = Math.min((W * LOGO_MAX_W) / cw, (H * LOGO_MAX_H) / ch);
+	const w = Math.round(cw * s), h = Math.round(ch * s);
+	return {x: Math.round((W - w) / 2), y: Math.round((H - h) / 2), w, h};
 }
 
 /** Where an iw x ih icon is drawn on the W x H card: centred, `share` of the card height, keeping its proportions (a wide icon
@@ -427,15 +463,19 @@ function make (url: string, tile: string, brand: string | undefined, done: (entr
 			let ctx = c.getContext('2d');
 			if (!ctx) { done('-'); return; }
 			ctx.drawImage(img, 0, 0, sw, sh);
-			const bg = cardBackground(ctx.getImageData(0, 0, sw, sh).data, sw, sh, tile, brand);   // throws when the icon is from another origin
-			// the card: background, then the icon with its own corners (no mask, no shadow, no filter)
+			const sample = ctx.getImageData(0, 0, sw, sh).data;   // throws when the icon is from another origin
+			const bg = cardBackground(sample, sw, sh, tile, brand);
+			// v3: only the logo, without the icon's empty margin (found on the small copy, cut from the full icon)
+			const cut = contentRect(sample, sw, sh, hexRgb(bg.colour));
+			const cx = cut.x * iw, cy = cut.y * ih, cw = cut.w * iw, ch = cut.h * ih;
+			// the card: background, then the logo (no mask, no shadow, no filter)
 			c.width = CARD_W; c.height = CARD_H;      // also clears it
 			ctx = c.getContext('2d') as CanvasRenderingContext2D;
 			ctx.fillStyle = bg.colour;
 			ctx.fillRect(0, 0, CARD_W, CARD_H);
 			ctx.imageSmoothingEnabled = true;
-			const r = iconRect(iw, ih);
-			ctx.drawImage(img, r.x, r.y, r.w, r.h);
+			const r = logoRect(cw, ch);
+			ctx.drawImage(img, cx, cy, cw, ch, r.x, r.y, r.w, r.h);
 			const art = c.toDataURL('image/jpeg', JPEG_QUALITY);
 			c.width = c.height = 1;                   // let the TV free the pixels between jobs
 			done(art.indexOf('data:image/jpeg') === 0 ? packEntry(art, bg.fallback ? rgbHex(hexRgb(tile)) : '') : '-');

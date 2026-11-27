@@ -47,7 +47,7 @@ export function restoreThemeCards (): void {
 
 // Given up first when the cards do not fit: the TV-icon copies, the mono conversions and the made card pictures (all made again later).
 // The theme's square icons stay.
-const GIVE_UP_FIRST = ['hearth-ssap-icondata-v1', 'hearth-mono-v3', 'hearth-cardart-v2', 'hearth-cardart-v1'];
+const GIVE_UP_FIRST = ['hearth-ssap-icondata-v1', 'hearth-mono-v3', 'hearth-cardart-v3', 'hearth-cardart-v2', 'hearth-cardart-v1'];
 
 /** Keeps the pictures (null = none) and shows them. False when they could not be kept in the storage (they still show this session). */
 export function keepThemeCards (map: Record<string, string> | null): boolean {

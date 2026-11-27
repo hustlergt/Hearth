@@ -27,7 +27,7 @@ eq(m.dominantColour(make((x, y) => (y < 20 ? blue : red)), W, W), {r: 0, g: 80, 
 
 // background rules
 eq(m.cardBackground(make((x, y) => (inLogo(x, y) ? red : blue)), W, W, '#101010'), {colour: '#0050ff', fallback: false}, 'background: edge colour');
-eq(m.cardBackground(make((x, y) => (inLogo(x, y) ? red : black)), W, W, '#0f1923'), {colour: '#0f1923', fallback: true}, 'background: a near-black edge uses the tile colour');
+eq(m.cardBackground(make((x, y) => (inLogo(x, y) ? red : black)), W, W, '#0f1923'), {colour: '#050505', fallback: false}, 'background v3: a solid dark edge keeps its own colour (no box inside the card)');
 eq(m.cardBackground(make((x, y) => (inLogo(x, y) ? white : clear)), W, W, '#000'), {colour: '#595959', fallback: false}, 'background: transparent icon -> its colour darkened (white logo stays readable)');
 eq(m.cardBackground(make((x, y) => (inLogo(x, y) ? black : clear)), W, W, '#101010'), {colour: '#101010', fallback: true}, 'background: dark transparent icon -> tile colour');
 eq(m.cardBackground(make(() => clear), W, W, '#101010'), {colour: '#101010', fallback: true}, 'background: empty icon -> tile colour');
@@ -67,7 +67,7 @@ eq(m.entryArt(m.packEntry('data:x', '#101010'), '#101010'), 'data:x', 'entry: ti
 eq(m.entryArt(m.packEntry('data:x', '#101010'), '#0F1923'), undefined, 'entry: another theme makes it again');
 eq(m.entryArt(m.packEntry(null, ''), '#101010'), null, 'entry: cannot be made');
 check('CARD_STORE_KEY is versioned', /-v\d+$/.test(m.CARD_STORE_KEY));
-eq(m.CARD_STORE_KEY, 'hearth-cardart-v2', 'CARD_STORE_KEY: bumped for the brand colour rule');
+eq(m.CARD_STORE_KEY, 'hearth-cardart-v3', 'CARD_STORE_KEY: bumped for the v3 colour and trim rules');
 
 // trimming
 const items = {a: 'x'.repeat(40), b: 'x'.repeat(40), c: 'x'.repeat(40)};
@@ -98,11 +98,20 @@ eq(m.ownCardsFrom({a: {cardData: jpg}}, {b: {cardData: png}, c: {}}), {a: jpg, b
 // ---------- P8d: brand colour, the app's artwork ----------
 // brand colour for made cards
 check('brandOk: #rgb and #rrggbb only', m.brandOk('#054553') && m.brandOk('#FFF') && !m.brandOk('054553') && !m.brandOk('#12345') && !m.brandOk(5) && !m.brandOk(undefined) && !m.brandOk('red'));
-eq(m.cardBackground(make((x, y) => (inLogo(x, y) ? red : blue)), W, W, '#101010', '#054553'), {colour: '#054553', fallback: false}, 'brand: used instead of the sampled edge colour');
+eq(m.cardBackground(make((x, y) => (inLogo(x, y) ? red : blue)), W, W, '#101010', '#054553'), {colour: '#0050ff', fallback: false}, 'brand v3: a solid icon background wins over the brand colour');
+eq(m.cardBackground(make((x, y) => (inLogo(x, y) ? red : clear)), W, W, '#101010', '#054553'), {colour: '#054553', fallback: false}, 'brand: used for an icon with a transparent edge');
 eq(m.cardBackground(make((x, y) => (inLogo(x, y) ? red : blue)), W, W, '#101010', 'nonsense'), {colour: '#0050ff', fallback: false}, 'brand: an invalid colour is ignored');
 eq(m.cardBackground(make((x, y) => (inLogo(x, y) ? red : blue)), W, W, '#101010'), {colour: '#0050ff', fallback: false}, 'brand: none -> sampled as before');
-eq(m.cardBackground(make((x, y) => (inLogo(x, y) ? red : blue)), W, W, '#0f1923', '#191414'), {colour: '#0f1923', fallback: true}, 'brand: a near-black brand colour uses the tile colour');
-eq(m.cardBackground(make((x, y) => (inLogo(x, y) ? red : blue)), W, W, '#0f1923', '#000000'), {colour: '#0f1923', fallback: true}, 'brand: black uses the tile colour');
+eq(m.cardBackground(make((x, y) => (inLogo(x, y) ? red : clear)), W, W, '#0f1923', '#191414'), {colour: '#0f1923', fallback: true}, 'brand: a near-black brand colour uses the tile colour');
+eq(m.cardBackground(make((x, y) => (inLogo(x, y) ? red : clear)), W, W, '#0f1923', '#000000'), {colour: '#0f1923', fallback: true}, 'brand: black uses the tile colour');
+
+// v3: the logo without the icon's margin
+eq(m.contentRect(make((x, y) => (inLogo(x, y) ? red : blue)), W, W, {r: 0, g: 80, b: 255}), {x: 10 / W, y: 10 / W, w: 13 / W, h: 13 / W}, 'trim: the logo area of a filled icon, one pixel of room');
+eq(m.contentRect(make(() => blue), W, W, {r: 0, g: 80, b: 255}), {x: 0, y: 0, w: 1, h: 1}, 'trim: a flat icon keeps the whole icon');
+eq(m.contentRect(make((x, y) => (inLogo(x, y) ? red : clear)), W, W, {r: 0, g: 0, b: 0}), {x: 10 / W, y: 10 / W, w: 13 / W, h: 13 / W}, 'trim: transparent margin is cut too');
+eq(m.logoRect(300, 100), {x: 76, y: 84, w: 248, h: 83}, 'logo: a wide logo fills 62 % of the width');
+eq(m.logoRect(100, 100), {x: 138, y: 63, w: 125, h: 125}, 'logo: a square logo fills half the height');
+eq(m.logoRect(0, 10), {x: 0, y: 0, w: 0, h: 0}, 'logo: nothing to draw');
 eq(m.cardBackground(make((x, y) => (inLogo(x, y) ? white : clear)), W, W, '#000', '#ffffff'), {colour: '#595959', fallback: false}, 'brand: a white logo on a white brand colour keeps the sampled (darkened) colour');
 eq(m.cardBackground(make((x, y) => (inLogo(x, y) ? white : clear)), W, W, '#000', '#0578ff'), {colour: '#0578ff', fallback: false}, 'brand: a white logo on a blue brand colour');
 eq(m.cardBackground(make((x, y) => (inLogo(x, y) ? [200, 200, 60, 255] : clear)), W, W, '#000', '#c8c83c'), {colour: '#464615', fallback: false}, 'brand: a logo close to the brand colour keeps the sampled colour');

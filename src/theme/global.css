@@ -1007,8 +1007,9 @@ html, body {
 .look-tvos .rows .tile--focused .tile__sheen { opacity: 1; }
 /* The focused name: a soft shadow keeps it readable on any wallpaper (not animated) */
 .look-tvos .rows .tile--focused .tile__label { text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
-/* Two rows: the row without the highlight is dimmed (one opacity per row) */
-.look-tvos .rows--multi .row:not(.row--focused) .row__viewport { opacity: var(--motion-unfocused-row-opacity); }
+/* Two rows: the row without the highlight is dimmed only a little (one opacity per row). Design review: the classic 0.55 made the
+   cards milky over bright wallpapers; tvOS barely dims rows, the lift and the name already show where the focus is. */
+.look-tvos .rows--multi .row:not(.row--focused) .row__viewport { opacity: 0.85; }
 /* More room round the row so the lifted card and its shadow are not clipped (move mode has its own, larger room) */
 .look-tvos body:not(.hearth-move) .rows .row__viewport { padding: 24px 40px 48px; margin: -24px -40px -48px; }
 /* ==================== end tvOS: P1 ==================== */
