@@ -58,6 +58,9 @@ export interface SourceEdit {
 	icon?: string;
 	/** the user's own picture (a small data URI); wins over `icon` */
 	iconData?: string;
+	/** P8b: the user's own 16:10 card picture (a data URI; read by lib/cardart.ts through ownCardsFrom). Not kept until P8b
+	 *  adds it to cleanEdits. */
+	cardData?: string;
 }
 
 export type SourceEdits = Record<string, SourceEdit>;

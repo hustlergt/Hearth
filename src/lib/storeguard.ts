@@ -7,6 +7,7 @@ export interface Store { getItem (k: string): string | null; setItem (k: string,
 export const FREE_ORDER: ReadonlyArray<readonly string[]> = [
 	['hearth-probe-fill'],          // J: a leftover of test 44 (only if the page was killed during it)
 	['hearth-mono-v3'],
+	['hearth-cardart-v1'],          // P8a: made card pictures (made again from the icons)
 	['hearth-ssap-icondata-v1'],
 	['customlauncher-weather-v1'],
 	['customlauncher-transit-v1'],

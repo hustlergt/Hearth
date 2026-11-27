@@ -11,10 +11,10 @@ import {clampPosition, favouriteSizes, favouriteSplit, initialPosition, movePosi
 import {labelColorValue} from '../lib/clockcolor';
 import {fontFamily, type ClockFont} from '../lib/clockfont';
 import {initialStepState, stepDecision, type ScrollSpeed} from '../lib/scrollspeed';
-import type {ClockConfig, LabelMode, LookPreset} from '../lib/storage';
+import {isMonoStyle, type ClockConfig, type LabelMode, type LookPreset} from '../lib/storage';
 import {tileBox} from '../lib/tileshape';
 import type {WeatherView} from '../lib/weather';
-import {FONT, LAYOUT, TVOS} from '../theme/tokens';
+import {FONT, LAYOUT, THEMES, TVOS} from '../theme/tokens';
 import {varScope} from '../lib/cssvars';
 import {moveGroup, movesFor} from '../lib/tileorder';
 import {createPointerGuard} from '../lib/pointerguard';
@@ -422,6 +422,10 @@ export function Home ({items: allItems, favourites, timeFormat, appearance, acti
 	// tvOS look: the hint names the picked app ("Left and right move <app>. OK puts it down."); before a pick it keeps the general text
 	const pickedItem = picked && appearance.look === 'tvos' ? allItems.filter((item) => item.key === picked)[0] : undefined;
 	const moveText = pickedItem ? tt('move.hintTvos', {name: pickedItem.label}) : tt('move.hint');
+	// P8a card art: card shape with the Original or Tinted style (mono and Glyph keep their look); a dark or transparent icon's
+	// card is made on the colour its tile has today (Tinted: the icon tile, Original: the tile)
+	const colors = THEMES[theme || 'black'] || THEMES.black;
+	const card = appearance.tileShape === 'card' && !isMonoStyle(appearance.iconStyle) ? (appearance.iconStyle === 'tinted' ? colors.iconTile : colors.tileBg) : undefined;
 	const shiftVars = varScope('shift', shift ? {'--shift-x': `${shift.x}px`, '--shift-y': `${shift.y}px`} : {});
 	const classes = [rowVars.cls, 'rows', appearance.labelMode === 'off' && 'rows--no-labels', appearance.labelMode === 'focused' && 'rows--labels-focused', sizes.length > 1 && 'rows--multi', favN > 0 && 'rows--fav', favN > 0 && open && 'rows--fav-open', favN > 0 && !open && everOpen.current && 'rows--fav-shut', appearance.iconOpacity < 100 && 'rows--dim', quiet && 'rows--quiet', labelColorValue(appearance.labelColor) && 'rows--label-color', appearance.labelFont !== 'default' && 'rows--label-font', appearance.labelWeight !== 400 && 'rows--label-weight', appearance.tileShape !== 'rounded' && `rows--shape-${appearance.tileShape}`].filter(Boolean).join(' ');
 
@@ -447,6 +451,7 @@ export function Home ({items: allItems, favourites, timeFormat, appearance, acti
 							sideMargin={favN > 0 ? sideOf(r) : undefined}
 							liftedKey={picked}
 							arrows={pickedArrows}
+							card={card}
 						/>
 					);
 				})}

@@ -2,6 +2,7 @@ import {Component} from 'preact';
 import {CheckMark, Glyph, SourceGlyph, type GlyphName} from './Glyph';
 import {iconPath} from '../lib/sourceicons';
 import {monoFor, monoIconsOn, monoVersion} from '../lib/monoicon';
+import {cardArtFor, cardVersion} from '../lib/cardart';
 
 /** Everything a tile needs to draw itself; rows and grids build these from app/input data. */
 export interface TileModel {
@@ -38,6 +39,9 @@ interface Props {
 	checked?: boolean;
 	/** greyed out (settings picker: not on the home screen) */
 	dimmed?: boolean;
+	/** P8a: home rows with card art on (card shape, Original or Tinted style): the tile colour a dark or transparent icon's card
+	 *  is made on ("#rrggbb"); undefined = no card art */
+	card?: string;
 	onHover?: () => void;
 	onActivate?: () => void;
 }
@@ -50,13 +54,14 @@ function sameArrows (a?: {left: boolean; right: boolean}, b?: {left: boolean; ri
  *  read from the latest props when they run, so skipping a redraw never leaves an old closure behind. */
 export class Tile extends Component<Props> {
 	private monoSeen = monoVersion();
+	private cardSeen = cardVersion();
 	private again = () => { this.forceUpdate(); };
 
 	shouldComponentUpdate (next: Props): boolean {
 		const a = this.props.model;
 		const b = next.model;
-		if (this.monoSeen !== monoVersion()) return true;
-		return this.props.focused !== next.focused || this.props.lifted !== next.lifted || this.props.near !== next.near || !sameArrows(this.props.arrows, next.arrows) || this.props.checked !== next.checked || this.props.dimmed !== next.dimmed ||
+		if (this.monoSeen !== monoVersion() || next.card !== undefined && this.cardSeen !== cardVersion()) return true;
+		return this.props.card !== next.card || this.props.focused !== next.focused || this.props.lifted !== next.lifted || this.props.near !== next.near || !sameArrows(this.props.arrows, next.arrows) || this.props.checked !== next.checked || this.props.dimmed !== next.dimmed ||
 			a !== b && (a.key !== b.key || a.label !== b.label || a.imageUrl !== b.imageUrl || a.glyphImageUrl !== b.glyphImageUrl || a.sourceIcon !== b.sourceIcon || a.glyph !== b.glyph || a.color !== b.color || a.disconnected !== b.disconnected || a.pending !== b.pending || a.note !== b.note);
 	}
 
@@ -64,15 +69,18 @@ export class Tile extends Component<Props> {
 	private activate = () => { if (this.props.onActivate) this.props.onActivate(); };
 
 	render () {
-		const {model, focused, lifted, near, checked, dimmed, arrows} = this.props;
+		const {model, focused, lifted, near, checked, dimmed, arrows, card} = this.props;
 		this.monoSeen = monoVersion();
-		const mono = monoIconsOn() && model.imageUrl ? monoFor(model.imageUrl, this.again) : null;
-		const classes = ['tile', focused && 'tile--focused', lifted && 'tile--lifted', near && 'tile--near', arrows && 'tile--moving', (dimmed || model.disconnected) && 'tile--dimmed', model.note && 'tile--noted'].filter(Boolean).join(' ');
+		this.cardSeen = cardVersion();
+		// P8a: a 16:10 picture that fills the card; none yet (being made, or no icon) = the tile as before
+		const art = card !== undefined && !model.pending ? cardArtFor(model.key, model.imageUrl, card, this.again) : undefined;
+		const mono = !art && monoIconsOn() && model.imageUrl ? monoFor(model.imageUrl, this.again) : null;
+		const classes = ['tile', art && 'tile--card', focused && 'tile--focused', lifted && 'tile--lifted', near && 'tile--near', arrows && 'tile--moving', (dimmed || model.disconnected) && 'tile--dimmed', model.note && 'tile--noted'].filter(Boolean).join(' ');
 		return (
 			<div class={classes} onMouseEnter={this.hover} onClick={this.activate}>
 				<div class="tile__frame">
-				<div class="tile__box" style={model.color && !model.imageUrl ? {background: model.color} : undefined}>
-					{model.imageUrl
+				<div class="tile__box" style={model.color && !model.imageUrl && !art ? {background: model.color} : undefined}>
+					{art ? <img class="tile__card" src={art} alt="" /> : model.imageUrl
 						? (mono ? <div class="tile__mono" style={`-webkit-mask-image:url("${mono}")`} /> : <img class="tile__image" src={model.imageUrl} alt="" />)
 						: model.sourceIcon
 							? <SourceGlyph path={iconPath(model.sourceIcon)} />

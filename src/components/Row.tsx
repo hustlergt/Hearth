@@ -23,6 +23,8 @@ interface Props {
 	/** move mode: the key of the picked-up tile (it is lifted and shows arrows, the other tiles show no highlight) */
 	liftedKey?: string | null;
 	arrows?: {left: boolean; right: boolean};
+	/** P8a card art on: the tile colour for made cards (see Tile `card`); undefined = off */
+	card?: string;
 }
 
 /** 2.0.3 U2: the length of the glide in move mode (CSS `.hearth-move .row__track` uses the same time). */
@@ -38,7 +40,7 @@ function shiftNow (el: HTMLElement): number {
 
 /** Horizontal strip of tiles. Centred when it fits; otherwise a carousel that keeps
  *  the selected tile in the middle (clamped at the ends). */
-export function Row ({label, items, focused, selected, emptyText, onSelect, onActivate, tileSize = LAYOUT.tileSize, tileGap = LAYOUT.tileGap, viewportWidth = LAYOUT.screenWidth - 2 * LAYOUT.edgePadding, sideMargin, liftedKey, arrows}: Props) {
+export function Row ({label, items, focused, selected, emptyText, onSelect, onActivate, tileSize = LAYOUT.tileSize, tileGap = LAYOUT.tileGap, viewportWidth = LAYOUT.screenWidth - 2 * LAYOUT.edgePadding, sideMargin, liftedKey, arrows, card}: Props) {
 	const step = tileSize + tileGap;
 	const fits = items.length * step - tileGap <= viewportWidth;
 	const offset = trackOffset(items.length, selected, tileSize, tileGap, viewportWidth);
@@ -96,6 +98,7 @@ export function Row ({label, items, focused, selected, emptyText, onSelect, onAc
 								lifted={!!liftedKey && item.key === liftedKey}
 								near={wiggle && i !== liftedAt && Math.abs(i - liftedAt) <= 4}
 								arrows={!!liftedKey && item.key === liftedKey ? arrows : undefined}
+								card={card}
 								onHover={() => { if (hoverMayselect()) onSelect(i); }}
 								onActivate={() => onActivate(i)}
 							/>

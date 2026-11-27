@@ -2,6 +2,7 @@ import {HomeKey} from './screens/HomeKey';
 import {Updates} from './screens/Updates';
 import {ExtraKeys} from './screens/ExtraKeys';
 import {setMonoIcons} from './lib/monoicon';
+import {ownCardsFrom, setOwnCards} from './lib/cardart';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'preact/hooks';
 import {Home, type Appearance} from './screens/Home';
 import {Settings, type SettingsTab} from './screens/Settings';
@@ -1062,6 +1063,7 @@ export function App () {
 	const changeEdit = (patch: SourceEdit) => setConfig((c) => { const next = {...c, [storeKey]: setEdit(c[storeKey], editedKey, patch)}; saveConfig(next); return next; });
 
 	setMonoIcons(isMonoStyle(iconStyle));
+	setOwnCards(ownCardsFrom(config.appEdits, config.sourceEdits));      // P8a/P8b: own card pictures (tiles redraw when they change)
 	const appearance: Appearance = useMemo(
 		() => ({iconScale: config.iconScale, iconOpacity: config.iconOpacity, labelColor: config.labelColor, labelFont: config.labelFont, labelSize: config.labelSize, labelWeight: config.labelWeight, scrollSpeed: config.scrollSpeed, iconGap: config.iconGap, tileShape: config.tileShape, iconStyle, quietSec: config.quietSec, quietDimSec: config.quietDimSec, quietDimLevel: config.quietDimLevel, oledShift: config.oledShift, sideMargin: config.sideMargin, bottomMargin: config.bottomMargin, favSideMargin: config.favSideMargin, favBottomMargin: config.favBottomMargin, labelMode: config.labelMode, look: config.look, rows: config.rows, clock: config.clock}),
 		[config.iconScale, config.iconOpacity, config.labelColor, config.labelFont, config.labelSize, config.labelWeight, config.scrollSpeed, config.iconGap, config.tileShape, iconStyle, config.quietSec, config.quietDimSec, config.quietDimLevel, config.oledShift, config.sideMargin, config.bottomMargin, config.favSideMargin, config.favBottomMargin, config.labelMode, config.look, config.rows, config.clock, config.theme]
