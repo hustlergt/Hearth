@@ -1,3 +1,4 @@
+import './lib/migrate';
 import './i18n/boot';
 import {render} from 'preact';
 import {App} from './app';
