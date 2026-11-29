@@ -4,7 +4,7 @@ import type {ThemeName} from '../theme/tokens';
 import {THEMES} from '../theme/tokens';
 import {colorInfo, inkIsDark, validInk, type ClockColor} from '../lib/clockcolor';
 import {fontFamily} from '../lib/clockfont';
-import {countdownText, isFiltered, LIMIT_PLAIN, marqueeOffset, minutesLeft, readTransitCache, rowKeys, shortDestination, upcoming, usableBoard, writeTransitCache, type Board, type Departure} from '../lib/transit';
+import {countdownText, isFiltered, LIMIT_PLAIN, marqueeKeyframes, marqueeOffset, minutesLeft, readTransitCache, rowKeys, shortDestination, upcoming, usableBoard, writeTransitCache, type Board, type Departure} from '../lib/transit';
 import {pollTargets, resolveStation, startTransitPoller} from '../lib/transitnet';
 import {lineColor, STATION_AMBER} from '../lib/transitcolors';
 import type {TransitConfig, TransitLocation, TransitStation} from '../lib/transitconfig';
@@ -225,6 +225,35 @@ export function TransitWidget ({config, clock, theme, paused, shift, onStation, 
 			}
 			measuredAt = Date.now();
 		};
+		// Engines with Web Animations (Chrome 44+): the compositor runs the slide, the script only looks at the widths once a second.
+		// A script marquee committed a new position 30 times a second, and on the webOS 11 TV that held every other animation on
+		// screen, the row moves too, to 30 fps. Chromium 38 (legacy bundle) keeps the script below.
+		if (typeof (window as any).Animation === 'function' && typeof (root as any).animate === 'function') {
+			let running: {el: HTMLElement; over: number; anim: {cancel: () => void; currentTime: number | null}}[] = [];
+			const stop = (r: typeof running[number]) => { try { r.anim.cancel(); } catch (e) { /* already gone */ } };
+			const sync = () => {
+				const all = texts();
+				const next: typeof running = [];
+				for (let i = 0; i < all.length; i++) {
+					const el = all[i] as HTMLElement;
+					const over = el.offsetWidth - (el.parentNode as HTMLElement).clientWidth;
+					let had: typeof running[number] | undefined;
+					for (const r of running) if (r.el === el) had = r;
+					const k = over > 1 && shownPage(el) ? marqueeKeyframes(over) : null;
+					if (had && k && had.over === over) { next.push(had); continue; }
+					if (had) stop(had);
+					if (!k) { setX(el, 0); continue; }
+					const anim = (el as any).animate(k.frames, {duration: k.duration, iterations: Infinity});
+					anim.currentTime = (Date.now() - start) % k.duration;
+					next.push({el, over, anim});
+				}
+				for (const r of running) if (next.indexOf(r) === -1) stop(r);          // gone from the board, or replaced above (a second cancel does nothing)
+				running = next;
+			};
+			sync();
+			const every = window.setInterval(sync, 1000);
+			return () => { window.clearInterval(every); running.forEach(stop); const all = texts(); for (let i = 0; i < all.length; i++) setX(all[i] as HTMLElement, 0); };
+		}
 		let skip = false;
 		const frame = () => {
 			if (stopped) return;

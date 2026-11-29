@@ -183,6 +183,18 @@ export function marqueeOffset (elapsedMs: number, overflow: number, speed = MARQ
 	return -Math.round(overflow);
 }
 
+/** The same marquee as `marqueeOffset`, as keyframes for Element.animate, so the browser's compositor runs it: no script and no
+ *  commit on every frame (on the LG webOS 11 TV a 30 Hz script marquee pulled every other animation on screen, the row moves
+ *  too, down to 30 fps). One iteration lasts `duration` ms; null when the name fits. */
+export function marqueeKeyframes (overflow: number, speed = MARQUEE_SPEED, pauseMs = MARQUEE_PAUSE_MS): {frames: Array<{transform: string; offset: number}>; duration: number} | null {
+	if (overflow <= 0) return null;
+	const travel = overflow / speed * 1000;
+	const duration = pauseMs + travel + pauseMs;
+	const start = 'translate3d(0px, 0px, 0px)';
+	const end = `translate3d(${-Math.round(overflow)}px, 0px, 0px)`;
+	return {duration, frames: [{transform: start, offset: 0}, {transform: start, offset: pauseMs / duration}, {transform: end, offset: (pauseMs + travel) / duration}, {transform: end, offset: 1}]};
+}
+
 /** "3'" or "3 min" (callers show an icon for 0). */
 export function countdownText (minutes: number, format: 'tick' | 'min'): string {
 	const m = Math.max(0, minutes);

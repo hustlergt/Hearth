@@ -98,6 +98,13 @@ eq([t.marqueeOffset(0, 90), t.marqueeOffset(2499, 90)], [0, 0], 'marquee: still 
 eq(t.marqueeOffset(2500 + 1000, 90), -45, 'marquee: slides at 45 px/s');
 eq(t.marqueeOffset(2500 + 2000 + 100, 90), -90, 'marquee: stops when the end shows');
 eq(t.marqueeOffset(2500 + 2000 + 2500, 90), 0, 'marquee: back to the start, then again');
+eq(t.marqueeKeyframes(0), null, 'marquee keyframes: none for a name that fits');
+{
+	const k = t.marqueeKeyframes(90);
+	eq(k.duration, 2500 + 2000 + 2500, 'marquee keyframes: one cycle as long as marqueeOffset\'s');
+	eq(k.frames.map((f) => Math.round(f.offset * k.duration)), [0, 2500, 4500, 7000], 'marquee keyframes: still, slide, still at the same times');
+	eq(k.frames.map((f) => f.transform), ['translate3d(0px, 0px, 0px)', 'translate3d(0px, 0px, 0px)', 'translate3d(-90px, 0px, 0px)', 'translate3d(-90px, 0px, 0px)'], 'marquee keyframes: from the start to the end');
+}
 eq(c.cleanTransit({}).shortNames && c.cleanTransit({}).scrollNames, true, 'shorten and scroll: on by default');
 eq([c.cleanTransit({shortNames: false}).shortNames, c.cleanTransit({scrollNames: false}).scrollNames], [false, false], 'shorten and scroll: an explicit Off is kept');
 
