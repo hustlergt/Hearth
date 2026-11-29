@@ -615,10 +615,23 @@ function makeArt (job: Job, done: (entry: string | null) => void): void {
 	});
 }
 
+/** Runs `go` once the page is visible again: at once when it is, else on the next `visibilitychange` (one listener, then gone).
+ *  Nothing polls while an app is in front. Returns true when it had to wait. */
+export function whenVisible (doc: {hidden: boolean; addEventListener: (t: string, f: () => void) => void; removeEventListener: (t: string, f: () => void) => void}, go: () => void): boolean {
+	if (!doc.hidden) { go(); return false; }
+	const on = () => {
+		if (doc.hidden) return;
+		doc.removeEventListener('visibilitychange', on);
+		go();
+	};
+	doc.addEventListener('visibilitychange', on);
+	return true;
+}
+
 function next (): void {
 	const job = queue.shift();
 	if (!job) { busy = false; return; }
-	if (typeof document !== 'undefined' && document.hidden) { queue.unshift(job); window.setTimeout(next, 2000); return; }   // an app is in front: wait
+	if (typeof document !== 'undefined' && document.hidden) { queue.unshift(job); whenVisible(document, next); return; }   // an app is in front: pause until Hearth is shown again (`busy` stays set, so nothing else starts the queue)
 	const id = `${job.key}|${job.tile}`;
 	const finish = (entry: string | null) => {
 		if (entry) { mem[job.key] = entry; remember(job.key, entry); }
