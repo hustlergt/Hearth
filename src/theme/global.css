@@ -1377,3 +1377,18 @@ html, body {
 .rows .row__more--right { right: -24px; background: -webkit-linear-gradient(right, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0)); background: linear-gradient(to left, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0)); }
 .rows .row__more--on { opacity: 1; }
 .rows--quiet .row__more { opacity: 0; }
+
+/* Home screen polish (seen on the TV over a bright wallpaper):
+   - The "more apps" edge fades were 120 px black gradient boxes: over a light picture they read as dirty slabs. The tvOS look drops
+     them, and the rows are no longer clipped 40 px inside the screen: cards slide off the real screen edges, as on Apple TV (and nothing
+     is clipped, which is cheaper for the GPU).
+   - The transit board gets a soft dark panel so it stays readable over any picture (its own colours are unchanged); the highlight is
+     the same panel, darker, instead of a thin outline. Static, no blur. */
+.look-tvos .rows .row__viewport { overflow: visible; }
+.look-tvos .rows .row__more { display: none; }
+.look-tvos .transit { isolation: isolate; }
+.look-tvos .transit::before {
+	content: ''; position: absolute; left: -0.7em; right: -0.7em; top: -0.6em; bottom: -0.5em; z-index: -1;
+	border-radius: 0.6em; background: rgba(12, 12, 14, 0.34); pointer-events: none;
+}
+.look-tvos .transit--focused::before { border: 0; opacity: 1; background: rgba(12, 12, 14, 0.66); }
