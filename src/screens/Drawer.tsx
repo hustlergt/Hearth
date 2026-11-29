@@ -12,7 +12,7 @@ interface Props {
 	items: TileModel[];
 	/** the app list has not arrived yet (first start): say so above the system tiles */
 	loading?: boolean;
-	/** the home row's tile shape id (lib/tileshape.ts), so the drawer's tiles match the row */
+	/** the home row's tile shape id (lib/tileshape.ts), so the drawer's tiles match the row; the wide tvOS card is left out (the grid is square) */
 	shape: string;
 	/** false while a dialog is drawn over the drawer */
 	active: boolean;
@@ -50,7 +50,7 @@ export function Drawer ({items, loading, active, shape, onActivate, onLongPress,
 
 	return (
 		<div class="screen screen--drawer">
-			<div class={`drawer${shape !== 'rounded' ? ' rows--shape-' + shape : ''}`}>
+			<div class={`drawer${shape !== 'rounded' && shape !== 'card' ? ' rows--shape-' + shape : ''}`}>
 				<div class="drawer__head">
 					<h1 class="drawer__title">{tt('drawer.allApps')}</h1>
 					<p class="drawer__hint">{loading ? tt('picker.loading') : tt('drawer.hint')}</p>

@@ -1244,3 +1244,19 @@ html, body {
 	width: 100%; height: 100%;
 	display: block;
 }
+
+/* ---------- tvOS look: the app drawer (Down on the bottom row) ----------
+   The panel colours of the switcher and the banners; the grid's tiles lift like the home row's (1.12, sheen, one shadow).
+   The wide card shape is not used here: the grid is laid out for square tiles (Drawer.tsx drops it). Transform and opacity only. */
+.look-tvos .screen--drawer { background: rgba(0, 0, 0, 0.66); }
+.look-tvos .drawer { border-radius: 36px 36px 0 0; background: rgba(28, 28, 30, 0.96); box-shadow: none; padding: 36px 48px 0; }
+.look-tvos .drawer__title { font-size: 48px; font-weight: 600; line-height: 1.15; color: #F5F5F7; }
+.look-tvos .drawer__hint { margin-top: 8px; font-size: 24px; color: rgba(235, 235, 245, 0.72); }
+.look-tvos .drawer .tile__box { box-shadow: none; }
+.look-tvos .drawer .tile__frame { -webkit-transition: -webkit-transform var(--tvos-focus-ms) ease-out; transition: transform var(--tvos-focus-ms) ease-out; }
+.look-tvos .drawer .tile--focused .tile__frame { -webkit-transform: scale(var(--tvos-focus-scale)); transform: scale(var(--tvos-focus-scale)); }
+.look-tvos .drawer .tile__ring { display: block; box-shadow: var(--tvos-shadow); -webkit-transition: opacity var(--tvos-focus-ms) ease-out; transition: opacity var(--tvos-focus-ms) ease-out; }
+.look-tvos .drawer .tile__sheen { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: var(--tvos-sheen); opacity: 0; -webkit-transition: opacity var(--tvos-focus-ms) ease-out; transition: opacity var(--tvos-focus-ms) ease-out; pointer-events: none; }
+.look-tvos .drawer .tile--focused .tile__sheen { opacity: 1; }
+.look-tvos .drawer .tile__label { color: rgba(235, 235, 245, 0.72); }
+.look-tvos .drawer .tile--focused .tile__label { color: #F5F5F7; }
