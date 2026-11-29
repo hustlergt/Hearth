@@ -31,6 +31,7 @@
 # settings (a file next to this script, one key=value per line): source (a folder or one picture; empty or missing =
 # the bundled photos), interval (seconds between pictures, 5 to 3600), shuffle (1 or 0), dim (1 or 0: a black
 # layer over the picture, about 60% brightness), poweroff (seconds of screen saver before the TV is switched off; 0 = never), care (1 on, 0 off: a thin frame and a slow drift for one picture, GIF or video), fill (0 fit the whole picture, 1 crop to fill the screen; pictures, GIFs and videos).
+# clock (12: the corner texts show 12-hour time; anything else 24-hour).
 # dimlevel (10 to 80: how dark Dim is, % opacity of the black layer; default 40).
 # recursive (1: a folder's sub-folders are used too, all levels; 0: only the folder itself). There is no limit on the number of items.
 # source may also be @photos (the bundled photos), @video (the built-in video), @photo:photo-NN (one bundled photo) or
@@ -155,8 +156,14 @@ build_qml () {
     # the photo caption: only when a folder of the user's own photos plays (not the bundled photos, which also stand in for an empty folder)
     caption=0
     case "$(setting source)" in /*) grep -q -F "$LAUNCHER/wallpapers/" "$list" || caption=1 ;; esac
+    # the caption's second line: a folder on a USB stick says so, photos on the TV's own storage do not
+    captiontext="Your photos"
+    case "$(setting source)" in /tmp/usb/*|/media/usb*) captiontext="Photos from USB" ;; esac
+    # the clock of the corner texts: Hearth's 12 or 24 hour setting (clock=12; anything else, "same as the TV" too, is 24 hour)
+    clockfmt="HH:mm"; [ "$(setting clock)" = 12 ] && clockfmt="h:mm AP"
     # the settings first (one sed), then the photo list in place of its marker line (no program started per line)
     sed -e "s/__INTERVAL__/$interval/" -e "s/__SHUFFLE__/$shuffle/" -e "s/__DIM__/$dim/" -e "s/__CARE__/$care/" -e "s/__FILL__/$fill/" -e "s/__CAPTION__/$caption/" -e "s/__DIMLEVEL__/$dimlevel/" \
+        -e "s/__CAPTION_TEXT__/$captiontext/" -e "s/__CLOCK_FMT__/$clockfmt/" \
         -e "s/__AERIAL_ON__/$aerial/" -e "s|__AERIAL_BASE__|$abase|" -e "s/__AERIAL_SOURCES__/$alist/" -e "s/__AERIAL_QUALITY__/$aq/" \
         -e "s/__AERIAL_TEXT__/$atext/" -e "s/__AERIAL_LANG__/$alang/" "$TEMPLATE" > "$QML.tmp" || return 1
     : > "$QML.new"

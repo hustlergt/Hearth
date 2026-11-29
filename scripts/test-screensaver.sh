@@ -52,6 +52,14 @@ check "care is on or off only (2 counts as on)" "$(run apply >/dev/null; grep -E
 printf 'source=%s\ninterval=20\nshuffle=1\ndim=0\n' "$T/photos" > "$T/dir/settings"
 check "care defaults to on" "$(run apply >/dev/null; grep -E 'property int careMode:' "$T/dir/main.qml" | sed 's/.*: //')" 1
 check "a folder of the user's photos turns the caption on" "$(run apply >/dev/null; grep -E 'property bool captionSrc:' "$T/dir/main.qml" | sed 's/.*: //')" "1 === 1"
+check "photos outside a USB stick say Your photos" "$(run apply >/dev/null; grep -c 'text: "Your photos"' "$T/dir/main.qml")" 1
+check "the clock is 24 hour by default" "$(grep -c 'clockFmt: "HH:mm"' "$T/dir/main.qml")" 1
+printf 'source=%s\ninterval=20\nshuffle=1\ndim=0\nclock=12\n' "$T/photos" > "$T/dir/settings"
+check "clock=12 gives the 12 hour format" "$(run apply >/dev/null; grep -c 'clockFmt: "h:mm AP"' "$T/dir/main.qml")" 1
+printf 'source=/tmp/usb/sda1/Photos\ninterval=20\n' > "$T/dir/settings"
+check "a /tmp/usb path says Photos from USB (the caption text is filled in even when the folder is missing)" "$(run apply >/dev/null; grep -c 'text: "Photos from USB"' "$T/dir/main.qml")" 1
+printf 'source=/media/usb1/Photos\ninterval=20\n' > "$T/dir/settings"
+check "a /media/usb path says Photos from USB" "$(run apply >/dev/null; grep -c 'text: "Photos from USB"' "$T/dir/main.qml")" 1
 printf 'source=@photos\ninterval=20\nshuffle=1\ndim=0\n' > "$T/dir/settings"
 check "the bundled photos have no caption" "$(run apply >/dev/null; grep -E 'property bool captionSrc:' "$T/dir/main.qml" | sed 's/.*: //')" "0 === 1"
 check "@photos plays the bundled photos" "$(run apply >/dev/null; grep -c 'photo-0' "$T/dir/main.qml")" 2

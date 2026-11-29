@@ -19,9 +19,11 @@ eq(['applied\n[exit 0]', 'x\nunsupported', 'no-photos', 'garbage', ''].map(h.par
 eq(h.parseShown('shown\n[exit 0]') && !h.parseShown('failed'), true, 'show: shown or not');
 const cfg0 = (saver) => ({screensaverSource: saver, wallpaper: {mode: 'gradient', path: ''}});
 const s = {source: '/media/internal/Pictures', interval: 20, shuffle: true, dim: false, care: 1, powerOff: 0};
-eq(h.settingsText(s), 'source=/media/internal/Pictures\ninterval=20\nshuffle=1\ndim=0\ncare=1\nfill=0\npoweroff=0\nrecursive=0\ndimlevel=40\naerialsrc=\naerialq=uhd\naerialtext=1\nlang=en\n', 'the settings file text');
-eq(h.settingsText({...s, source: '@aerial', aerialSources: ['apple', 'jetson'], aerialQuality: 'hdr', aerialText: false, lang: 'pt-BR'}).split('\n').slice(-5).join(','), 'aerialsrc=apple,jetson,aerialq=hdr,aerialtext=0,lang=pt-BR,', 'the Aerial settings are written');
-eq(h.settingsText({...s, aerialSources: ['apple', 'x;rm'], aerialQuality: '8k', lang: "e'n"}).split('\n').slice(-5).join(','), 'aerialsrc=apple,aerialq=uhd,aerialtext=1,lang=en,', 'odd Aerial settings are cleaned');
+eq(h.settingsText(s), 'source=/media/internal/Pictures\ninterval=20\nshuffle=1\ndim=0\ncare=1\nfill=0\npoweroff=0\nrecursive=0\ndimlevel=40\naerialsrc=\naerialq=uhd\naerialtext=1\nlang=en\nclock=24\n', 'the settings file text');
+eq(h.settingsText({...s, source: '@aerial', aerialSources: ['apple', 'jetson'], aerialQuality: 'hdr', aerialText: false, lang: 'pt-BR'}).split('\n').slice(-6, -2).join(','), 'aerialsrc=apple,jetson,aerialq=hdr,aerialtext=0,lang=pt-BR', 'the Aerial settings are written');
+eq(h.settingsText({...s, aerialSources: ['apple', 'x;rm'], aerialQuality: '8k', lang: "e'n"}).split('\n').slice(-6, -2).join(','), 'aerialsrc=apple,aerialq=uhd,aerialtext=1,lang=en', 'odd Aerial settings are cleaned');
+eq(h.settingsText({...s, hour12: true}).split('\n').slice(-2, -1).join(), 'clock=12', 'a 12 hour user gets clock=12');
+eq(h.settingsText({...s, hour12: false}).split('\n').slice(-2, -1).join(), 'clock=24', 'anything else is 24 hour');
 eq(h.settingsText({...s, source: '@aerial'}).split('\n')[0], 'source=@aerial', 'the Aerial source is written');
 eq(sc.saverIsSlideshow(cfg0('@aerial')), false, 'Aerial is not a slideshow (no speed or shuffle rows)');
 eq(sc.withAerialSource(['apple', 'amazon'], 'robin', true).join(','), 'apple,amazon,robin', 'a feed is switched on, in the usual order');
