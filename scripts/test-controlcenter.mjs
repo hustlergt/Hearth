@@ -31,7 +31,8 @@ const KEY = 'customlauncher-config-v1';
 }
 
 // ---- the setting ----
-eq(s.loadConfig().controlCenter, 'off', 'default: off (Classic gets no new key behaviour)');
+eq(s.loadConfig().controlCenter, 'up', 'a new install is in the tvOS look: Up opens the Control Center');
+eq(l.applyLookPreset(s.loadConfig(), 'classic').controlCenter, 'off', 'Classic gets no new key behaviour (off)');
 store[KEY] = JSON.stringify({defaultsV: 1, controlCenter: 'blue'});
 eq(s.loadConfig().controlCenter, 'blue', 'a saved trigger is kept');
 store[KEY] = JSON.stringify({defaultsV: 1, controlCenter: 'purple'});
