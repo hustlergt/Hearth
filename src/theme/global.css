@@ -23,35 +23,35 @@
 @font-face { font-family: 'Oswald'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/oswald-latin-400.woff2') format('woff2'); }
 @font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 300; font-display: block; src: url('../assets/cormorant-garamond-latin-300.woff2') format('woff2'); }
 /* more clock fonts (WOFF, subset to Latin) */
-@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 500; font-display: block; src: url('../assets/hearth-poppins-500.woff') format('woff'); }
-@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 700; font-display: block; src: url('../assets/hearth-poppins-700.woff') format('woff'); }
-@font-face { font-family: 'Outfit'; font-style: normal; font-weight: 400 700; font-display: block; src: url('../assets/hearth-outfit.woff') format('woff'); }
-@font-face { font-family: 'Big Shoulders'; font-style: normal; font-weight: 400 700; font-display: block; src: url('../assets/hearth-bigshoulders.woff') format('woff'); }
-@font-face { font-family: 'Lora'; font-style: normal; font-weight: 400 700; font-display: block; src: url('../assets/hearth-lora.woff') format('woff'); }
-@font-face { font-family: 'Poiret One'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/hearth-poiret.woff') format('woff'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 500; font-display: block; src: url('../assets/ember-poppins-500.woff') format('woff'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 700; font-display: block; src: url('../assets/ember-poppins-700.woff') format('woff'); }
+@font-face { font-family: 'Outfit'; font-style: normal; font-weight: 400 700; font-display: block; src: url('../assets/ember-outfit.woff') format('woff'); }
+@font-face { font-family: 'Big Shoulders'; font-style: normal; font-weight: 400 700; font-display: block; src: url('../assets/ember-bigshoulders.woff') format('woff'); }
+@font-face { font-family: 'Lora'; font-style: normal; font-weight: 400 700; font-display: block; src: url('../assets/ember-lora.woff') format('woff'); }
+@font-face { font-family: 'Poiret One'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/ember-poiret.woff') format('woff'); }
 @font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/cormorant-garamond-latin-400.woff2') format('woff2'); }
 
 @font-face { font-family: 'Roboto Mono'; font-style: normal; font-weight: 200; font-display: block; src: url('../assets/roboto-mono-latin-200.woff2') format('woff2'); }
 @font-face { font-family: 'Roboto Mono'; font-style: normal; font-weight: 300; font-display: block; src: url('../assets/roboto-mono-latin-300.woff2') format('woff2'); }
 @font-face { font-family: 'Roboto Mono'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/roboto-mono-latin-400.woff2') format('woff2'); }
-@font-face { font-family: 'Work Sans'; font-style: normal; font-weight: 400 700; font-display: block; src: url('../assets/hearth-worksans.woff') format('woff'); }
-@font-face { font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 400 700; font-display: block; src: url('../assets/hearth-bricolage.woff') format('woff'); }
-@font-face { font-family: 'Jura'; font-style: normal; font-weight: 300 500; font-display: block; src: url('../assets/hearth-jura.woff') format('woff'); }
-@font-face { font-family: 'Tektur'; font-style: normal; font-weight: 400 500; font-display: block; src: url('../assets/hearth-tektur.woff') format('woff'); }
-@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400 700; font-display: block; src: url('../assets/hearth-jetbrains.woff') format('woff'); }
-@font-face { font-family: 'Pixelify Sans'; font-style: normal; font-weight: 500; font-display: block; src: url('../assets/hearth-pixelify.woff') format('woff'); }
+@font-face { font-family: 'Work Sans'; font-style: normal; font-weight: 400 700; font-display: block; src: url('../assets/ember-worksans.woff') format('woff'); }
+@font-face { font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 400 700; font-display: block; src: url('../assets/ember-bricolage.woff') format('woff'); }
+@font-face { font-family: 'Jura'; font-style: normal; font-weight: 300 500; font-display: block; src: url('../assets/ember-jura.woff') format('woff'); }
+@font-face { font-family: 'Tektur'; font-style: normal; font-weight: 400 500; font-display: block; src: url('../assets/ember-tektur.woff') format('woff'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400 700; font-display: block; src: url('../assets/ember-jetbrains.woff') format('woff'); }
+@font-face { font-family: 'Pixelify Sans'; font-style: normal; font-weight: 500; font-display: block; src: url('../assets/ember-pixelify.woff') format('woff'); }
 
 /* more clock fonts, from the Fontsource packages (Latin subset; variable ones keep their weight range) */
-@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 100 900; font-display: block; src: url('../assets/hearth-montserrat.woff2') format('woff2'); }
-@font-face { font-family: 'Jost'; font-style: normal; font-weight: 100 900; font-display: block; src: url('../assets/hearth-jost.woff2') format('woff2'); }
-@font-face { font-family: 'Raleway'; font-style: normal; font-weight: 100 900; font-display: block; src: url('../assets/hearth-raleway.woff2') format('woff2'); }
-@font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 400 900; font-display: block; src: url('../assets/hearth-playfair.woff2') format('woff2'); }
-@font-face { font-family: 'Bebas Neue'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/hearth-bebas.woff2') format('woff2'); }
-@font-face { font-family: 'Bevan'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/hearth-bevan.woff2') format('woff2'); }
-@font-face { font-family: 'Alfa Slab One'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/hearth-alfaslab.woff2') format('woff2'); }
-@font-face { font-family: 'Great Vibes'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/hearth-greatvibes.woff2') format('woff2'); }
-@font-face { font-family: 'Pinyon Script'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/hearth-pinyon.woff2') format('woff2'); }
-@font-face { font-family: 'Kaushan Script'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/hearth-kaushan.woff2') format('woff2'); }
+@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 100 900; font-display: block; src: url('../assets/ember-montserrat.woff2') format('woff2'); }
+@font-face { font-family: 'Jost'; font-style: normal; font-weight: 100 900; font-display: block; src: url('../assets/ember-jost.woff2') format('woff2'); }
+@font-face { font-family: 'Raleway'; font-style: normal; font-weight: 100 900; font-display: block; src: url('../assets/ember-raleway.woff2') format('woff2'); }
+@font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 400 900; font-display: block; src: url('../assets/ember-playfair.woff2') format('woff2'); }
+@font-face { font-family: 'Bebas Neue'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/ember-bebas.woff2') format('woff2'); }
+@font-face { font-family: 'Bevan'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/ember-bevan.woff2') format('woff2'); }
+@font-face { font-family: 'Alfa Slab One'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/ember-alfaslab.woff2') format('woff2'); }
+@font-face { font-family: 'Great Vibes'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/ember-greatvibes.woff2') format('woff2'); }
+@font-face { font-family: 'Pinyon Script'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/ember-pinyon.woff2') format('woff2'); }
+@font-face { font-family: 'Kaushan Script'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/ember-kaushan.woff2') format('woff2'); }
 
 * { box-sizing: border-box; }
 
