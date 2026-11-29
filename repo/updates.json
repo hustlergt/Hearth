@@ -16,7 +16,7 @@
       "version": "2.1.4",
       "date": "2026-11-06",
       "summary": [
-        "LG Home key on webOS 3: Ember learns which device takes it, and never retries.",
+        "LG Home key on webOS 3: Hearth learns which device takes it, and never retries.",
         "Remote buttons stay after a restart; every remote screen shows what to do if the remote stops answering.",
         "Quiet mode: a waking pointer clicks nothing.",
         "Check for updates shows a progress bar and installs the version you chose.",
@@ -62,7 +62,7 @@
       "version": "2.1.0",
       "date": "2026-11-05",
       "summary": [
-        "Check for updates: Ember can install a newer version itself.",
+        "Check for updates: Hearth can install a newer version itself.",
         "Reorder the home row right on the Home screen; new Glyph icon style.",
         "New languages: Russian and Brazilian Portuguese.",
         "Many fixes for webOS 3 TVs and the Home button."
@@ -76,7 +76,7 @@
       "date": "2026-11-03",
       "summary": [
         "New languages: Français and Polski.",
-        "Add Ember as a TV input is back (one On/Off row).",
+        "Add Hearth as a TV input is back (one On/Off row).",
         "New Uninstall apps button; wallpaper Fit or Fill; screen saver Dim 10 to 80 %."
       ]
     },

@@ -8,7 +8,7 @@
   "packages": [
     {
       "id": "tld.my.customlauncher",
-      "title": "Ember for WebOS",
+      "title": "Hearth for WebOS",
       "iconUri": "https://raw.githubusercontent.com/rudra-avatar/Hearth/main/public/largeIcon.png",
       "shortDescription": "Fast, calm home screen: clock, weather, apps, inputs, wallpaper.",
       "fullDescriptionUrl": "https://raw.githubusercontent.com/rudra-avatar/Hearth/main/repo/description.html",
@@ -16,7 +16,7 @@
         "id": "tld.my.customlauncher",
         "version": "2.1.5",
         "type": "web",
-        "title": "Ember for WebOS",
+        "title": "Hearth for WebOS",
         "appDescription": "A fast, calm home screen for LG webOS TVs: clock, weather, your apps and inputs, wallpaper or slideshow.",
         "iconUri": "https://raw.githubusercontent.com/rudra-avatar/Hearth/main/public/largeIcon.png",
         "sourceUrl": "https://github.com/rudra-avatar/Hearth",
