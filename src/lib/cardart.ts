@@ -725,3 +725,34 @@ export function cardArtFor (key: string, iconUrl?: string, tile: string = '#0000
 	enqueue({key: k, tile, url: iconUrl, brand}, ready, false);
 	return undefined;
 }
+
+/** Is the tile's card picture a made one (the icon on a flat colour), rather than an own, theme or app picture? Read after
+ *  cardArtFor. The app switcher draws made cards differently: their 400x250 picture would be stretched to 760 px, blurring the
+ *  icon, while the flat colour and the icon at near its own size stay sharp. */
+export function isMadeCard (key: string): boolean {
+	return !pickArt(own[key], themed[key]) && !modes[key];
+}
+
+/** The flat colour of a made card (read from a corner of its picture, where only the background is), "#rrggbb"; undefined until
+ *  read (`ready` is called then). Kept in memory, keyed by the picture. */
+const artColours: {[art: string]: string} = {};
+export function madeCardColour (art: string, ready?: () => void): string | undefined {
+	if (artColours[art] !== undefined) return artColours[art] || undefined;
+	if (typeof document === 'undefined') return undefined;
+	artColours[art] = '';
+	const img = new Image();
+	img.onload = () => {
+		try {
+			const c = document.createElement('canvas');
+			c.width = 1; c.height = 1;
+			const ctx = c.getContext('2d');
+			if (!ctx) return;
+			ctx.drawImage(img, 4, 4, 1, 1, 0, 0, 1, 1);          // a pixel near the top-left corner: always background on a made card
+			const px = ctx.getImageData(0, 0, 1, 1).data;
+			artColours[art] = rgbHex({r: px[0], g: px[1], b: px[2]});
+			if (ready) ready();
+		} catch { /* a data URI never taints the canvas; on any failure the stretched picture is used */ }
+	};
+	img.src = art;
+	return undefined;
+}

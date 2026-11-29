@@ -1341,3 +1341,10 @@ html, body {
 .look-tvos .rows .tile__tri { display: none; }
 .look-tvos .rows .tile__chev { display: block; fill: none; stroke: #FFFFFF; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 /* ==================== end tvOS: P9 ==================== */
+
+/* App switcher: a made card is its flat colour with the app's own icon (130 px on the TV) at 182 px, centred and keeping its
+   corners, instead of the 400x250 card picture stretched to 760 px, which blurred the icon (Tile `sharp`). */
+.look-tvos .switcher .switcher__card .tile__box .tile__image--sharp,
+.look-tvos .switcher .switcher__card .tile__box .tile__image:not(.tile__image--glyph) {          /* also before the card picture is made */
+	position: absolute; left: 50%; top: 50%; width: 182px; height: 182px; margin: -91px 0 0 -91px; border-radius: 0;
+}

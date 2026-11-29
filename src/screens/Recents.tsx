@@ -134,7 +134,7 @@ export function Recents ({icons, edits, inputs, sourceEdits, width, height, onCl
 						<div class={`switcher__track rows--shape-card${cardVars.cls ? ' ' + cardVars.cls : ''}`} style={`${cardVars.css || ''};-webkit-transform:${slide};transform:${slide}`}>
 							{items.map((m, i) => (
 								<div class={`switcher__card${i === at && !onButton ? ' switcher__card--on' : ''}`} key={m.key}>
-									<Tile model={m} card={card} focused={i === at && !onButton} onHover={() => { setIndex(i); setOnButton(false); }} onActivate={() => open(apps ? apps[i] : undefined)} />
+									<Tile model={m} card={card} sharp focused={i === at && !onButton} onHover={() => { setIndex(i); setOnButton(false); }} onActivate={() => open(apps ? apps[i] : undefined)} />
 								</div>
 							))}
 						</div>
