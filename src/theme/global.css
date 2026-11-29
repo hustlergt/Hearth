@@ -1392,3 +1392,6 @@ html, body {
 	border-radius: 0.6em; background: rgba(12, 12, 14, 0.34); pointer-events: none;
 }
 .look-tvos .transit--focused::before { border: 0; opacity: 1; background: rgba(12, 12, 14, 0.66); }
+/* A row whose apps all fit (e.g. icon size 80 %) was centred, so it no longer lined up with the clock and the board's margin. The tvOS
+   look keeps every row on the same left edge (the side margin, 90 px), as Apple TV does. */
+.look-tvos .rows .row__track--centered { -webkit-justify-content: flex-start; justify-content: flex-start; }
