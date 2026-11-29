@@ -1,6 +1,7 @@
 import {useLayoutEffect, useRef} from 'preact/hooks';
 import {LAYOUT} from '../theme/tokens';
-import {trackOffset} from '../lib/rows';
+import {spreadGap, trackOffset} from '../lib/rows';
+import {varScope} from '../lib/cssvars';
 import {Tile, type TileModel} from './Tile';
 import {hoverMayselect} from '../lib/pointer';
 import {t as tt} from '../i18n';
@@ -18,6 +19,8 @@ interface Props {
 	tileSize?: number;
 	tileGap?: number;
 	viewportWidth?: number;
+	/** tvOS look: a full row (as many cards as fit, or more) spreads its gaps so it ends at the right margin too (rows.ts spreadGap) */
+	spread?: boolean;
 	/** left and right margin of this row, px (the favourites row has its own); undefined: the container's */
 	sideMargin?: number;
 	/** move mode: the key of the picked-up tile (it is lifted and shows arrows, the other tiles show no highlight) */
@@ -40,9 +43,12 @@ function shiftNow (el: HTMLElement): number {
 
 /** Horizontal strip of tiles. Centred when it fits; otherwise a carousel that keeps
  *  the selected tile in the middle (clamped at the ends). */
-export function Row ({label, items, focused, selected, emptyText, onSelect, onActivate, tileSize = LAYOUT.tileSize, tileGap = LAYOUT.tileGap, viewportWidth = LAYOUT.screenWidth - 2 * LAYOUT.edgePadding, sideMargin, liftedKey, arrows, card}: Props) {
+export function Row ({label, items, focused, selected, emptyText, onSelect, onActivate, tileSize = LAYOUT.tileSize, tileGap = LAYOUT.tileGap, viewportWidth = LAYOUT.screenWidth - 2 * LAYOUT.edgePadding, spread, sideMargin, liftedKey, arrows, card}: Props) {
+	const configuredGap = tileGap;
+	tileGap = spread ? spreadGap(items.length, tileSize, configuredGap, viewportWidth) : configuredGap;
+	const gapVars = tileGap !== configuredGap ? varScope(`rowgap-${Math.round(tileGap * 10)}`, {'--layout-tile-gap': `${tileGap}px`}) : null;
 	const step = tileSize + tileGap;
-	const fits = items.length * step - tileGap <= viewportWidth;
+	const fits = items.length * step - tileGap <= viewportWidth + 0.5;
 	const offset = trackOffset(items.length, selected, tileSize, tileGap, viewportWidth);
 	// more apps beyond an edge: a soft fade there (CSS .row__more, home rows only)
 	const moreLeft = !fits && offset > 0.5;
@@ -92,7 +98,7 @@ export function Row ({label, items, focused, selected, emptyText, onSelect, onAc
 			<div class="row__viewport">
 				{items.length === 0
 					? <div class="row__empty">{emptyText || tt('row.nothingHereYet')}</div>
-					: <div ref={trackRef} class={`row__track${fits ? ' row__track--centered' : ''}${last.current.fast ? ' row__track--fast' : ''}`} style={{transform: `translate3d(${-offset}px, 0, 0)`}}>
+					: <div ref={trackRef} class={`row__track${fits ? ' row__track--centered' : ''}${last.current.fast ? ' row__track--fast' : ''}${gapVars && gapVars.cls ? ' ' + gapVars.cls : ''}`} style={{transform: `translate3d(${-offset}px, 0, 0)`, ...(gapVars ? gapVars.obj : {})}}>
 						{items.map((item, i) => (
 							<Tile
 								key={item.key}

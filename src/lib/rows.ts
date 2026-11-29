@@ -25,6 +25,15 @@ export function trackOffset (count: number, selected: number, width: number, gap
 	return Math.min(Math.max(selected * step + width / 2 - viewport / 2, 0), total - viewport);
 }
 
+/** tvOS look: the gap that makes a full row end at the right margin too. The columns are counted with the configured card size and
+ *  gap (so they follow the icon size and spacing settings); a row with at least that many cards gets the leftover width spread over
+ *  its gaps (never narrower than configured). A shorter row keeps the configured gap and starts at the left margin. */
+export function spreadGap (count: number, width: number, gap: number, viewport: number): number {
+	const cols = Math.max(1, Math.floor((viewport + gap) / (width + gap)));
+	if (cols < 2 || count < cols) return gap;
+	return Math.max(gap, (viewport - cols * width) / (cols - 1));
+}
+
 /** Which row has the highlight, and the column last highlighted in each row. */
 export interface RowsPosition {
 	row: number;

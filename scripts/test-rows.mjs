@@ -25,4 +25,13 @@ eq(r.movePosition([5], {row: 0, cols: [2, 0]}, 'down'), {row: 0, cols: [2]}, 'wi
 eq(r.clampPosition([1], {row: 1, cols: [0, 3]}), {row: 0, cols: [0]}, 'a position is made valid when the rows change (two rows -> one)');
 eq(r.clampPosition([4, 3], {row: 0, cols: [9, 9]}), {row: 0, cols: [3, 2]}, 'and columns are kept inside their rows');
 eq(r.movePosition([0], r.initialPosition(), 'right'), {row: 0, cols: [0]}, 'an empty row does not break');
+// tvOS look: full rows end at the right margin too (spreadGap)
+eq(r.spreadGap(7, 200, 38, 1740), (1740 - 7 * 200) / 6, '7 cards of 200 px fit with a 38 px gap: the leftover is spread, the row ends at the right margin');
+eq(r.spreadGap(20, 200, 38, 1740), (1740 - 7 * 200) / 6, 'a longer (scrolling) row uses the same spread gap, so its last card ends at the margin');
+eq(r.spreadGap(3, 200, 38, 1740), 38, 'a short row keeps the set gap and starts at the left margin');
+eq(r.spreadGap(6, 250, 48, 1740), 48, 'the preset cards (250 + 48) already fill 1740 px exactly: nothing changes');
+eq(r.spreadGap(12, 130, 25, 1740) >= 25, true, 'square tiles: never narrower than the set gap');
+const cols = Math.floor((1740 + 25) / (130 + 25));
+eq(Math.round(cols * 130 + (cols - 1) * r.spreadGap(12, 130, 25, 1740)), 1740, 'square tiles: the full row spans the whole width');
+eq(r.spreadGap(1, 300, 40, 1740), 40, 'one tile: unchanged');
 process.exit(fail ? 1 : 0);

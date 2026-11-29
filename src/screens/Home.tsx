@@ -448,6 +448,7 @@ export function Home ({items: allItems, favourites, timeFormat, appearance, acti
 							tileSize={tileSize}
 							tileGap={tileGap}
 							viewportWidth={LAYOUT.screenWidth - 2 * sideOf(r)}
+							spread={appearance.look === 'tvos'}
 							sideMargin={favN > 0 ? sideOf(r) : undefined}
 							liftedKey={picked}
 							arrows={pickedArrows}
