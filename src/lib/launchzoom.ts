@@ -8,9 +8,9 @@ import {TVOS, LAYOUT} from '../theme/tokens';
 import {layoutX, layoutY} from './fitscale';
 import {cornerPx, largestCorner, zoomPlan, zoomTransform, type ZoomPlan} from './zoommath';
 
-/** Safety net: if Hearth is still in front this long after the launch (the app opened over it, or no hidden event came),
+/** Safety net: if Hearth is still in front this long after the launch (the app opened over it, or no hidden event came; a cold Netflix or YouTube start can take a while),
  *  the layer fades away rather than covering the home screen for good. */
-export const HOLD_MAX_MS = 6000;
+export const HOLD_MAX_MS = 12000;
 
 interface Zoom {
 	token: number;
