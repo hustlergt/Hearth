@@ -1260,3 +1260,45 @@ html, body {
 .look-tvos .drawer .tile--focused .tile__sheen { opacity: 1; }
 .look-tvos .drawer .tile__label { color: rgba(235, 235, 245, 0.72); }
 .look-tvos .drawer .tile--focused .tile__label { color: #F5F5F7; }
+
+/* ==================== tvOS: P9 polish ==================== */
+/* B1/B2: the hold-OK menu, notices, confirmations, the tile editor and the pickers (all use .dialog and .picker__row) in the same
+   panel and row style as Settings and the Control Center: a flat panel, soft rows, the focused row a light bar that grows with
+   transform only. No outline, no shadow, no blur. */
+.look-tvos .screen--dialog { background: rgba(0, 0, 0, 0.66); }
+.look-tvos .dialog { width: 900px; padding: 44px 48px 36px; border-radius: 36px; background: rgba(28, 28, 30, 0.96); box-shadow: none; }
+.look-tvos .dialog__title { font-size: 36px; font-weight: 600; line-height: 1.2; color: #F5F5F7; }
+.look-tvos .dialog__text { font-size: 26px; line-height: 1.35; color: rgba(235, 235, 245, 0.72); }
+/* the editor and the pickers sit over the wallpaper like Settings does (Settings is hidden under them, see Settings.tsx) */
+.look-tvos .screen--picker { background: rgba(8, 10, 16, 0.82); }
+.look-tvos .picker__row {
+	border-radius: 18px; background: rgba(255, 255, 255, 0.08); box-shadow: none;
+	-webkit-transition: -webkit-transform var(--tvos-focus-ms) ease-out; transition: transform var(--tvos-focus-ms) ease-out;
+}
+.look-tvos .picker__label { font-size: 28px; color: #F5F5F7; }
+.look-tvos .picker__detail { font-size: 24px; color: rgba(235, 235, 245, 0.72); }
+.look-tvos .picker__icon { stroke: rgba(235, 235, 245, 0.72); }
+.look-tvos .picker__icon--none { display: none; }          /* rows without a picture have no empty gutter */
+.look-tvos .picker__row--info { background: transparent; box-shadow: none; opacity: 1; }
+.look-tvos .picker__row--info .picker__label, .look-tvos .picker__row--info .picker__detail { color: rgba(235, 235, 245, 0.72); }
+.look-tvos .picker__row--done { display: none; }          /* the editor's "Release OK" line, once editing has started */
+/* notice buttons: "light" is the plain row, "danger" keeps a red word so it still warns */
+.look-tvos .picker__row--light, .look-tvos .picker__row--danger { background: rgba(255, 255, 255, 0.08); }
+.look-tvos .picker__row--light .picker__label { color: #F5F5F7; }
+.look-tvos .picker__row--light .picker__detail { color: rgba(235, 235, 245, 0.72); }
+.look-tvos .picker__row--danger .picker__label { color: #FF6961; }
+.look-tvos .picker__row--danger .picker__detail { color: rgba(255, 105, 97, 0.8); }
+.look-tvos .picker__row--focused, .look-tvos .picker__row--light.picker__row--focused, .look-tvos .picker__row--danger.picker__row--focused {
+	background: #F5F5F7; box-shadow: none;
+	-webkit-transform: scale(1.02); transform: scale(1.02);
+}
+.look-tvos .picker__row--focused .picker__label, .look-tvos .picker__row--light.picker__row--focused .picker__label { color: #1C1C1E; }
+.look-tvos .picker__row--focused .picker__detail, .look-tvos .picker__row--light.picker__row--focused .picker__detail { color: #48484A; }
+.look-tvos .picker__row--focused .picker__icon { stroke: #1C1C1E; }
+.look-tvos .picker__row--danger.picker__row--focused .picker__label { color: #B3261E; }
+.look-tvos .picker__row--danger.picker__row--focused .picker__detail { color: #8E2A24; }
+.look-tvos .picker__row--disabled { opacity: 0.4; }
+/* the thumbnail of the current card picture on the editor's Card picture row: 16:10, static */
+.picker__thumb { display: none; }
+.look-tvos .picker__thumb { display: block; flex: 0 0 auto; width: 96px; height: 60px; margin-left: 20px; border-radius: 8px; background: rgba(255, 255, 255, 0.12); }
+/* ==================== end tvOS: P9 ==================== */

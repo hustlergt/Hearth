@@ -3,6 +3,7 @@ import {SourceGlyph} from '../components/Glyph';
 import {useKeys, clamp, type NavKey} from '../hooks/useKeys';
 import {APP_ICON_IDS, appIconLabel, appIconUrl, isAppIcon} from '../config/appicons';
 import {iconLabel, iconPath, MAX_SOURCE_NAME, SOURCE_ICON_IDS, suggestedNames, type SourceEdit} from '../lib/sourceicons';
+import {cardArtFor} from '../lib/cardart';
 import {t as tt} from '../i18n';
 
 interface Props {
@@ -24,14 +25,27 @@ interface Props {
 	onBrowseCard?: () => void;
 	/** P8d (apps): is the app's own artwork a real picture: still being looked at, usable, or not usable / not readable */
 	appArt?: 'checking' | 'yes' | 'no';
+	/** tvOS look: what the card picture row's thumbnail needs (the tile's key, its icon and its card colour); unset = no thumbnail */
+	cardThumb?: {key: string; imageUrl?: string; tile: string};
+}
+
+/** The card picture now in use for a tile, small (own, theme, the app's artwork or the made card: what the home row shows). Hidden
+ *  by CSS outside the tvOS look. */
+function CardThumb ({thumb}: {thumb: {key: string; imageUrl?: string; tile: string}}) {
+	const [, again] = useState(0);
+	const art = cardArtFor(thumb.key, thumb.imageUrl, thumb.tile, () => again((n) => n + 1));
+	return art ? <img class="picker__thumb" src={art} alt="" /> : <span class="picker__thumb" />;
 }
 
 /** Rename a source and pick its icon. The name can be typed (the TV's on-screen keyboard) or stepped through a list of
  *  suggestions with ← →; the icon is stepped with ← → or OK. Changes show on the home row at once. */
-export function SourceEditor ({base, kind = 'source', edit, onChange, onBrowse, canBrowse, onClose, cardShape, onBrowseCard, appArt}: Props) {
+export function SourceEditor ({base, kind = 'source', edit, onChange, onBrowse, canBrowse, onClose, cardShape, onBrowseCard, appArt, cardThumb}: Props) {
 	// starts on a row that does nothing: the OK that opened this screen may still be held down
 	const [index, setIndex] = useState(0);
 	const [typing, setTyping] = useState(false);
+	// the "Release OK ..." line is only for the first moment: once the highlight has left it, it goes (tvOS look, CSS)
+	const [started, setStarted] = useState(false);
+	useEffect(() => { if (index > 0) setStarted(true); }, [index]);
 	const input = useRef<HTMLInputElement>(null);
 	const name = edit.label || base.label;
 	const icon = edit.icon || base.icon;
@@ -126,16 +140,17 @@ export function SourceEditor ({base, kind = 'source', edit, onChange, onBrowse, 
 					{rows.map((row, i) => (
 						<div
 							key={row.label}
-							class={`picker__row${i === index && i > 0 ? ' picker__row--focused' : ''}${i === 0 ? ' picker__row--info' : ''}`}
+							class={`picker__row${i === index && i > 0 ? ' picker__row--focused' : ''}${i === 0 ? ' picker__row--info' : ''}${i === 0 && started ? ' picker__row--done' : ''}`}
 							onMouseEnter={() => { if (!typing && i > 0) setIndex(i); }}
 						>
-							{i === 2 && shownImage ? <img class="picker__icon" src={shownImage} alt="" /> : kind === 'source' && (i === 1 || i === 2) ? <SourceGlyph path={iconPath(icon || 'input')} cls="picker__icon" /> : <span class="picker__icon" />}
+							{i === 2 && shownImage ? <img class="picker__icon" src={shownImage} alt="" /> : kind === 'source' && (i === 1 || i === 2) ? <SourceGlyph path={iconPath(icon || 'input')} cls="picker__icon" /> : <span class="picker__icon picker__icon--none" />}
 							<div class="picker__text">
 								<div class="picker__label">{row.label}</div>
 								{i === 1 && typing
 									? <input ref={input} class="picker__input" type="text" defaultValue={edit.label || ''} placeholder={name} maxLength={MAX_SOURCE_NAME} onKeyDown={onFieldKey} />
 									: row.detail && <div class="picker__detail">{row.detail}{i === index && row.hint ? '   ·   ' + row.hint : ''}</div>}
 							</div>
+							{cardThumb && acts[i] === 'card' && <CardThumb thumb={cardThumb} />}
 						</div>
 					))}
 				</div>
