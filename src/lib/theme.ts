@@ -17,7 +17,7 @@ import {t as tt} from '../i18n';
 
 const KEY = THEME_STORE_KEY;
 
-/** The theme kept by Hearth (null = none): the zip's name and the checked content. */
+/** The theme kept by Ember (null = none): the zip's name and the checked content. */
 export interface LoadedTheme {zip: string; theme: ThemeData}
 
 export function readLoadedTheme (): LoadedTheme | null {
@@ -114,7 +114,7 @@ function keepActive (zip: string, theme: ThemeData, wanted: string[]): Promise<L
 	return buildThemeIcons(theme, wanted).then((iconsFailed) => buildThemeCards(theme, wanted).then((cardsFailed) => ({ok: true, name: theme.name, summary: themeSummary(theme), theme, iconsFailed: iconsFailed + cardsFailed} as LoadOutcome)));
 }
 
-/** P81 Save theme in Hearth: keeps the loaded theme (files and checked data) so it can be picked again. */
+/** P81 Save theme in Ember: keeps the loaded theme (files and checked data) so it can be picked again. */
 export function saveLoadedTheme (): Promise<{ok: boolean; reason?: string}> {
 	const a = activeTheme();
 	const loaded = readLoadedTheme();

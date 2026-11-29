@@ -44,7 +44,7 @@ export function openLgHomeByKey (onListen: () => void): Promise<string> {
 	});
 }
 
-/** Phase 3a: did the button job open Hearth to learn the Home key? At page start the page's own launch parameters say so; a relaunch brings
+/** Phase 3a: did the button job open Ember to learn the Home key? At page start the page's own launch parameters say so; a relaunch brings
  *  its parameters in the event (`detail`) and only those count (the page's launchParams stay from the first start). */
 export function lgHomeLearnRequested (detail?: unknown, atStart = false): boolean {
 	if (!atStart) return isLgHomeLearnRequest(detail);

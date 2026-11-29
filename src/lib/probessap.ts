@@ -1,6 +1,6 @@
 // Probe tests 18-24 (Tests tab only): can a web app on this TV reach LG's remote-control protocol (SSAP) on the TV
 // itself, pair without a computer, and read the full app list? Nothing is changed on the TV. Pairing shows a normal
-// "allow connection" prompt on screen. The saved key is only in this app's web storage (hearth-probe-ssap).
+// "allow connection" prompt on screen. The saved key is only in this app's web storage (ember-probe-ssap).
 
 import {lunaCall} from './luna';
 import type {ProbeResult, ProbeTest} from './probe';
@@ -11,7 +11,7 @@ import type {SvcRoute} from './ssapsvc';
 
 type Json = Record<string, unknown>;
 
-const KEY_STORE = 'hearth-probe-ssap';
+const KEY_STORE = 'ember-probe-ssap';
 
 const clip = (text: string, n = 230): string => (text.length > n ? text.slice(0, n - 1) + '…' : text);
 const ok = (text: string): ProbeResult => ({ok: true, text: clip('OK: ' + text)});
@@ -82,7 +82,7 @@ function register (ws: WebSocket, key: string, ms: number, variant: Variant): Pr
 let counter = 0;
 
 function request (ws: WebSocket, uri: string, ms = 8000): Promise<Json> {
-	const id = 'hearth_' + (++counter);
+	const id = 'ember_' + (++counter);
 	return new Promise((resolve, reject) => {
 		const timer = window.setTimeout(() => reject(new Error('no answer to ' + uri)), ms);
 		ws.onmessage = (ev) => {
@@ -186,7 +186,7 @@ export const SSAP_TESTS: ProbeTest[] = [
 	},
 	{
 		id: 'ssapsvcpair', manual: true, label: '21b. SSAP: pair through the helper service (press OK)',
-		description: 'Hearth\'s helper service (in the app package) opens the remote-control port with other Origin headers. Press OK on the TV if it asks, within 60 seconds.',
+		description: 'Ember\'s helper service (in the app package) opens the remote-control port with other Origin headers. Press OK on the TV if it asks, within 60 seconds.',
 		run: () => {
 			const started = Date.now();
 			return pairViaService(65000).then((r) => {

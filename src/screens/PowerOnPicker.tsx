@@ -41,7 +41,7 @@ interface Row {
 
 const VISIBLE_ROWS = 8;
 
-/** Settings → Options → "When the TV turns on, open…": the TV's default, Hearth, then every app. OK chooses. While a
+/** Settings → Options → "When the TV turns on, open…": the TV's default, Ember, then every app. OK chooses. While a
  *  restart is still needed, the first row offers it. */
 export function PowerOnPicker ({choices, chosen, network, networkKeys, restartNeeded, untilRestart, busy, onChoose, onNetwork, onRestart, onClose}: Props) {
 	// focus is kept by row, not by position: the restart row comes and goes at the top, and the focus must stay on the

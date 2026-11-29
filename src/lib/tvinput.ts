@@ -1,6 +1,6 @@
 // Add the launcher to the TV's inputs (like HDMI 1) or take it out again, through the TV's External Input Manager.
 // 2.0.2 (D1, user): the add call is back as one toggle row; it only runs when the user presses it. Starting the TV on
-// Hearth by another way is the power-on app (poweron.ts). The command runs in the Homebrew Channel's root shell.
+// Ember by another way is the power-on app (poweron.ts). The command runs in the Homebrew Channel's root shell.
 // The removing call (deleteDevice) is not documented anywhere.
 
 import {APP_ID} from '../config/constants';

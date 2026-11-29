@@ -1,4 +1,4 @@
-// Hearth's own key engine for "Home button opens Hearth" (test): the script (src/homehook/homehook.sh) and the bundled
+// Ember's own key engine for "Home button opens Ember" (test): the script (src/homehook/homehook.sh) and the bundled
 // injector and library (public/homehook, from the Input Hook project) start the hook that remaps remote buttons, so no
 // other app is needed. This file writes the script to the TV and runs it. See the script's header for what it does.
 

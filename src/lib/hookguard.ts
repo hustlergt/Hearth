@@ -1,16 +1,16 @@
-// P61i: when the Input Hook app is installed and already holds button settings that are not Hearth's, Hearth's two Remote
-// control rows are greyed out: Hearth leaves someone else's settings alone. Read once when Settings opens (never at start-up).
+// P61i: when the Input Hook app is installed and already holds button settings that are not Ember's, Ember's two Remote
+// control rows are greyed out: Ember leaves someone else's settings alone. Read once when Settings opens (never at start-up).
 
-import {isGuardBind, isHearthBind, type Keybinds} from './homekeycore';
+import {isGuardBind, isEmberBind, type Keybinds} from './homekeycore';
 import {readExtra} from './extrakeyscore';
 import {readBinds, readStatus} from './homekey';
 
-/** Entries in the keybinds file that neither the Home button nor Hearth's extra buttons wrote. */
+/** Entries in the keybinds file that neither the Home button nor Ember's extra buttons wrote. */
 export function foreignCodes (binds: Keybinds, extras: Record<string, unknown>): string[] {
-	return Object.keys(binds).filter((k) => !isHearthBind(binds[k]) && !isGuardBind(binds[k]) && !extras[k]);
+	return Object.keys(binds).filter((k) => !isEmberBind(binds[k]) && !isGuardBind(binds[k]) && !extras[k]);
 }
 
-/** Input Hook is installed, the file has entries that are not Hearth's, and Hearth has none of its own (if it has, the
+/** Input Hook is installed, the file has entries that are not Ember's, and Ember has none of its own (if it has, the
  *  user already said yes earlier and must still be able to remove them). */
 export function inputHookInUse (app: boolean, binds: Keybinds, extras: Record<string, unknown>): boolean {
 	if (!app) return false;

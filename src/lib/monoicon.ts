@@ -6,8 +6,8 @@ import {startDelay, TIER2_MS} from './startup';
 
 // Converted icons are kept between starts (P52c): the result is a white shape with transparency and the theme colour is
 // applied by a CSS mask, so one saved copy serves every theme. The key holds the converter version: bump it when monoPixels changes.
-const STORE_KEY = 'hearth-mono-v3';      // Z3: v3 = masks made at up to 256 px and smoothed (v2 was 128 px, jagged edges without a tile)
-const OLD_STORE_KEY = 'hearth-mono-v2';
+const STORE_KEY = 'ember-mono-v3';      // Z3: v3 = masks made at up to 256 px and smoothed (v2 was 128 px, jagged edges without a tile)
+const OLD_STORE_KEY = 'ember-mono-v2';
 const STORE_MAX_CHARS = 1200000;      // about 1.2 MB of the browser's storage at most
 const STORE_MAX_ENTRIES = 150;
 let stored: {[hash: string]: string} | null = null;   // '-' = this icon cannot be converted

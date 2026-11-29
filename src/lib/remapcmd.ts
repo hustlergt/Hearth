@@ -4,14 +4,14 @@
 //
 // How it works: the TV decides what a remote button does in a chain of small JavaScript "key filters"
 // inside its window manager (surface-manager). That is where LG's Netflix and Prime Video buttons open
-// their apps, for the IR remote and the Magic Remote alike. Hearth adds its own filter to the front of
+// their apps, for the IR remote and the Magic Remote alike. Ember adds its own filter to the front of
 // the chain, in the TV's config service and in memory only, and hands it the map. Buttons that are not
 // in the map go on to the TV's own filters, so they behave exactly as before.
 
 import {writeFileCommands, withStatus} from './homehookcmd';
 
-/** Bump when keyfilter.js or apply.sh change: Hearth then rewrites the copy on the TV. */
-export const REMAP_VERSION = '6';
+/** Bump when keyfilter.js or apply.sh change: Ember then rewrites the copy on the TV. */
+export const REMAP_VERSION = '7';
 export const REMAP_DIR = '/media/developer/launcher-remap';
 export const REMAP_LINK = '/var/lib/webosbrew/init.d/47-launcher-remap';
 export const REMAP_LOG = '/tmp/launcher-remap.log';
@@ -40,7 +40,7 @@ export interface ButtonInfo {
 	common?: boolean;
 }
 
-/** Buttons Hearth knows by name. The names are the TV's own (Qt key names in surface-manager). */
+/** Buttons Ember knows by name. The names are the TV's own (Qt key names in surface-manager). */
 export const BUTTONS: ButtonInfo[] = [
 	{name: 'Key_webOS_Netflix', label: 'Netflix', common: true},
 	{name: 'Key_webOS_Amazon', label: 'Prime Video', common: true},
@@ -75,11 +75,18 @@ export const BUTTONS: ButtonInfo[] = [
 ];
 
 /** One button, different key names on different remotes. The Rakuten TV / Movies button sends Key_webOS_USP on 2019
- *  remotes (the MR19 Magic Remote calls it KEY_MOVIES) and Key_webOS_RakutenTV on later ones. Hearth stores the name on
+ *  remotes (the MR19 Magic Remote calls it KEY_MOVIES) and Key_webOS_RakutenTV on later ones. Ember stores the name on
  *  the right, and the key filter treats the one on the left as the same button. */
 export const ALIASES: Record<string, string> = {Key_webOS_USP: 'Key_webOS_RakutenTV'};
 
 /** The name a button is stored under. */
+/** The button named in the launch parameters the key filter sends. Both names are read: a filter written before the rename sends `hearthRemapKey`. */
+export function buttonFromParams (params: unknown): string | null {
+	const p = params as {emberRemapKey?: unknown; hearthRemapKey?: unknown} | null | undefined;
+	const name = p && typeof p === 'object' ? (p.emberRemapKey || p.hearthRemapKey) : null;
+	return typeof name === 'string' && /^(Key_webOS_[A-Za-z0-9]{1,30}|#[0-9]{1,10})$/.test(name) ? canonicalButton(name) : null;
+}
+
 export function canonicalButton (name: string): string {
 	return ALIASES[name] || name;
 }
@@ -140,7 +147,7 @@ export function sameAction (a: RemapAction | null | undefined, b: RemapAction | 
 	return a.t === b.t && (a.t !== 'app' || (b.t === 'app' && a.id === b.id));
 }
 
-/** What the key filter is handed (and what map.json holds). `capture`: Hearth is waiting for a button press. */
+/** What the key filter is handed (and what map.json holds). `capture`: Ember is waiting for a button press. */
 export function mapJson (remap: RemapConfig, capture = false): string {
 	const clean = cleanRemap(remap);
 	const out: {on: boolean; keys: Record<string, RemapAction>; capture?: number} = {on: clean.on, keys: clean.keys};
@@ -161,7 +168,7 @@ export interface InstallStep {
 }
 
 /** Writes the filter, the apply script and the map, and puts the filter in place (in memory only: a restart of the TV undoes it).
- *  The start-at-boot link is NOT added here: Hearth adds it (REMAP_KEEP_COMMAND) only after the user has seen the remote still
+ *  The start-at-boot link is NOT added here: Ember adds it (REMAP_KEEP_COMMAND) only after the user has seen the remote still
  *  works, so a bad filter can never survive a restart (P61). */
 export function remapInstallSteps (files: RemapFiles, remap: RemapConfig): InstallStep[] {
 	const write = (name: string, path: string, text: string): InstallStep[] => {
@@ -187,7 +194,7 @@ export function saveMapCommand (remap: RemapConfig): string {
 	return withStatus([...writeFileCommands(`${REMAP_DIR}/map.json.new`, mapJson(remap)), `mv -f '${REMAP_DIR}/map.json.new' '${REMAP_DIR}/map.json'`, `sh '${REMAP_DIR}/apply.sh' on`].join(' && '));
 }
 
-/** Tells the filter (in memory only) that Hearth is waiting for a button press, or not any more. */
+/** Tells the filter (in memory only) that Ember is waiting for a button press, or not any more. */
 export function captureCommand (capture: boolean): string {
 	return withStatus(`sh '${REMAP_DIR}/apply.sh' ${capture ? 'capture' : 'nocapture'}`);
 }
@@ -197,7 +204,7 @@ export const REMAP_KEEP_COMMAND = withStatus(`if [ -f '${REMAP_DIR}/apply.sh' ];
 export const CHECK_COMMAND = withStatus(`if [ -f '${REMAP_DIR}/apply.sh' ]; then sh '${REMAP_DIR}/apply.sh' check; else echo files-missing; fi`);
 /** P61e: removes only the boot link (the buttons keep working until the TV restarts). */
 export const REMAP_UNKEEP_COMMAND = withStatus(`rm -f '${REMAP_LINK}'; echo applied`);
-/** P61e: read-only. 'applied' = Hearth's filter is in the TV's chain now, 'removed' = it is not, anything else = unknown.
+/** P61e: read-only. 'applied' = Ember's filter is in the TV's chain now, 'removed' = it is not, anything else = unknown.
  *  Never writes (nothing may come back after a restart without the user's Keep). */
 export const STATE_COMMAND = withStatus(`o="$(luna-send -n 1 luna://com.webos.service.config/getConfigs '{"configNames":["com.webos.surfacemanager.keyFilters"]}' </dev/null 2>/dev/null)"; case "$o" in *'"returnValue":true'*|*'"returnValue": true'*) case "$o" in *hearthRemap*) echo applied;; *) echo removed;; esac;; *) echo failed;; esac`);
 export const VERSION_COMMAND = `cat '${REMAP_DIR}/version' 2>/dev/null; true`;

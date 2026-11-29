@@ -1,4 +1,4 @@
-// P61c: simple vector drawings of remotes, as data (made for Hearth, not traced from LG's artwork). Used only on the two
+// P61c: simple vector drawings of remotes, as data (made for Ember, not traced from LG's artwork). Used only on the two
 // "Remote control" pages to show which button a code is. Pure: no imports. Linux key codes are the same numbers the key hook shows.
 
 export type RemoteModel = 'ir' | 'magic-2016' | 'magic-2019' | 'magic-2021' | 'magic-2025';
@@ -77,7 +77,7 @@ const numbers = (xs: number[], ys: number[], mk: (id: string, t: string, x: numb
 };
 const MORE_CODE = 994;
 
-// 2016 Magic Remote (AN-MR650 / AN-MR650A, webOS 3.x). Positions laid out for Hearth after LG's AN-MR650 product photo; the bottom
+// 2016 Magic Remote (AN-MR650 / AN-MR650A, webOS 3.x). Positions laid out for Ember after LG's AN-MR650 product photo; the bottom
 // row is the AN-MR650A's (TEXT, T.OPT, FOCUS). Codes for 3D, TEXT, T.OPT and FOCUS are the ones an AN-MR650A sent on a 55UH652T
 // (issue #36); keys whose code is not known are drawn with 0 (never highlighted): STB power, the ... key, search, STB MENU, CAPTION.
 const M16: DrawLayout = {

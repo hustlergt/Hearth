@@ -11,7 +11,7 @@ export const NOUPDATE_TARGET = '/usr/sbin/update';
 
 /** The start-up script (no dot in its name; the link lives in the Homebrew Channel's init.d folder). Safe to run again. */
 export const NOUPDATE_SCRIPT = `#!/bin/sh
-# Hearth: Block LG update pop-up. Puts an empty file over LG's updater so it cannot run. The mount is gone after a
+# Ember: Block LG update pop-up. Puts an empty file over LG's updater so it cannot run. The mount is gone after a
 # restart, so this script (linked in /var/lib/webosbrew/init.d) puts it back at every start.
 [ -e ${NOUPDATE_TARGET} ] || exit 0
 grep -q " ${NOUPDATE_TARGET} " /proc/mounts || mount --bind /dev/null ${NOUPDATE_TARGET}

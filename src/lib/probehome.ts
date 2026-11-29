@@ -17,7 +17,7 @@ function start (): Promise<ProbeResult> {
 		const p = parseHomeProbe(out);
 		if (p.nopython) return {ok: false, text: 'FAILED: python3 is not on this TV, the test cannot run'};
 		if (!p.started) return {ok: false, text: 'FAILED: could not start: ' + clip(out.trim(), 120)};
-		return {ok: true, text: `OK: Home button code ${p.code} now only records. Within 100 s: press Home once briefly, wait 3 s, then hold Home for 3 s and let go. Then run test 43.${p.injected === false ? ' Warning: the key hook is not running, nothing will be recorded (turn on "Home button opens Hearth" first).' : ''}`};
+		return {ok: true, text: `OK: Home button code ${p.code} now only records. Within 100 s: press Home once briefly, wait 3 s, then hold Home for 3 s and let go. Then run test 43.${p.injected === false ? ' Warning: the key hook is not running, nothing will be recorded (turn on "Home button opens Ember" first).' : ''}`};
 	}, fail);
 }
 
@@ -32,7 +32,7 @@ function read (): Promise<ProbeResult> {
 export const HOME_TESTS: ProbeTest[] = [
 	{
 		id: 'homestart', manual: true, label: '42. Home button timing: start',
-		description: 'Temporarily makes the Home button write the TV\'s uptime to a file each time the key hook sees it (Hearth\'s Home setting is saved first and put back after 100 s or by test 43). Then press Home briefly once, wait 3 s, hold Home 3 s. Needs a rooted TV with the key hook running and python3.',
+		description: 'Temporarily makes the Home button write the TV\'s uptime to a file each time the key hook sees it (Ember\'s Home setting is saved first and put back after 100 s or by test 43). Then press Home briefly once, wait 3 s, hold Home 3 s. Needs a rooted TV with the key hook running and python3.',
 		run: start
 	},
 	{

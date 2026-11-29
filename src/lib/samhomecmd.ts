@@ -1,14 +1,14 @@
 // Shell commands for "Replace LG Home with SAM" (2.0.3 R3; experimental). Pure string-building (no imports of the
 // bundled files), so it can be tested on its own. See samhome.ts for the part that runs them and src/takeover for the
 // scripts. The method: a small black stand-in app is mounted over LG Home's own folder and the TV's app manager (SAM)
-// reads it, so the TV opens Hearth through LG Home's own place. Old name inside the files: "takeover".
+// reads it, so the TV opens Ember through LG Home's own place. Old name inside the files: "takeover".
 
 import {lastLine, parseExit, withStatus, writeFileCommands, type InstallStep} from './homehookcmd';
 
 export {lastLine, parseExit, withStatus};
 
 /** Bump when takeover.sh or shim.html change: the launcher then rewrites the installed copies. */
-export const SAM_VERSION = '10';
+export const SAM_VERSION = '11';
 export const SAM_DIR = '/media/developer/launcher-takeover';
 export const SAM_LINK = '/var/lib/webosbrew/init.d/47-launcher-takeover';
 export const SAM_SCRIPT = `${SAM_DIR}/takeover.sh`;
@@ -70,7 +70,7 @@ export function samInstallSteps (files: SamFiles): InstallStep[] {
 	];
 }
 
-/** Rewrites only the two files (an update of Hearth): nothing is switched on or off, SAM is not touched. */
+/** Rewrites only the two files (an update of Ember): nothing is switched on or off, SAM is not touched. */
 export function samRewriteSteps (files: SamFiles): InstallStep[] {
 	return samInstallSteps(files).filter((s) => s.name !== 'allow restarting SAM');
 }

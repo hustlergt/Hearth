@@ -17,7 +17,7 @@ const fail = (e: unknown): ProbeResult => ({ok: false, text: clip(`FAILED (${cla
 const REFUSALS: Record<string, string> = {
 	nohome: 'LG Home has no manifest on this TV',
 	noexe: 'LG Home\'s program file was not found',
-	nohearth: 'Hearth\'s own folder was not found under /media/developer/apps',
+	noember: 'Ember\'s own folder was not found under /media/developer/apps',
 	already: 'a stand-in is already mounted: run test 52 first',
 	samhome: 'the SAM method (*Home app: SAM stand-in*) is on: switch it off first, then run this again'
 };
@@ -82,17 +82,17 @@ export const STANDIN_TESTS: ProbeTest[] = [
 	},
 	{
 		id: 'standinon', manual: true, label: '50. Stand-in: set up and mount',
-		description: 'Copies Hearth\'s files into a staging folder, mounts a small script over LG Home\'s program (RAM only, no start-up link), stops LG\'s Home once, and arms an automatic undo after 20 minutes. Then press Home. Needs a rooted TV and the SAM method switched off.',
+		description: 'Copies Ember\'s files into a staging folder, mounts a small script over LG Home\'s program (RAM only, no start-up link), stops LG\'s Home once, and arms an automatic undo after 20 minutes. Then press Home. Needs a rooted TV and the SAM method switched off.',
 		run: setUp
 	},
 	{
 		id: 'standinread', manual: true, label: '51. Stand-in: read the log',
-		description: 'Shows what the stand-in did: how often SAM started it, how many Home presses arrived as events, how long webapp-mgr took to open Hearth, whether it could register with SAM and what was in front two seconds later.',
+		description: 'Shows what the stand-in did: how often SAM started it, how many Home presses arrived as events, how long webapp-mgr took to open Ember, whether it could register with SAM and what was in front two seconds later.',
 		run: read
 	},
 	{
 		id: 'standinoff', manual: true, label: '52. Stand-in: undo',
-		description: 'Stops the stand-in, unmounts it and closes Hearth\'s copy so LG\'s Home is back. Safe to run twice.',
+		description: 'Stops the stand-in, unmounts it and closes Ember\'s copy so LG\'s Home is back. Safe to run twice.',
 		run: undo
 	}
 ];

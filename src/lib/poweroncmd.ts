@@ -13,8 +13,8 @@
 // cannot be opened (uninstalled), the TV falls back to its last input as usual.
 //
 // bootd reads the file only when it starts, which is a full restart of the TV (not waking it from standby), so a
-// change starts working after the TV has restarted once. A small start-up check notes what bootd loaded (so Hearth can
-// say when a restart is still needed), removes the copy again if Hearth is uninstalled, and removes it if a software
+// change starts working after the TV has restarted once. A small start-up check notes what bootd loaded (so Ember can
+// say when a restart is still needed), removes the copy again if Ember is uninstalled, and removes it if a software
 // update changes LG's file (so an old copy never hides the new one). Needs root: both files belong to root.
 
 import {writeFileCommands, type InstallStep} from './homehookcmd';
@@ -87,7 +87,7 @@ export function overrideNetwork (text: string): boolean {
 export interface PowerOnStatus {
 	/** bootd on this TV reads the writable copy, and LG's file has the table */
 	supported: boolean;
-	/** the app chosen now ('' = the TV's default: no copy of Hearth's in place) */
+	/** the app chosen now ('' = the TV's default: no copy of Ember's in place) */
 	chosen: string;
 	/** network wake-ups open the chosen app too */
 	network: boolean;
@@ -95,7 +95,7 @@ export interface PowerOnStatus {
 	loaded: string;
 	/** and whether that included network wake-ups */
 	loadedNetwork: boolean;
-	/** a copy is in place that Hearth did not write (left alone; this method stays off) */
+	/** a copy is in place that Ember did not write (left alone; this method stays off) */
 	foreign: boolean;
 	/** LG's table has the network wake-up keys (not on webOS 7.6: then the network choice is not offered) */
 	networkKeys: boolean;
@@ -103,9 +103,9 @@ export interface PowerOnStatus {
 
 const SEPARATOR = '--- start-up file ---';
 
-/** Shell test: the copy in place is one Hearth wrote. override.md5 lists its sum; while a change is being finished it
- *  lists the old and the new one, so an interruption at any point never makes Hearth's own copy look like someone
- *  else's. An empty copy (a power cut right after writing) is never valid, so it counts as Hearth's to clean up. */
+/** Shell test: the copy in place is one Ember wrote. override.md5 lists its sum; while a change is being finished it
+ *  lists the old and the new one, so an interruption at any point never makes Ember's own copy look like someone
+ *  else's. An empty copy (a power cut right after writing) is never valid, so it counts as Ember's to clean up. */
 const OURS = `{ [ -f '${OVERRIDE_FILE}' ] && { [ ! -s '${OVERRIDE_FILE}' ] || grep -qx "$(md5sum '${OVERRIDE_FILE}' | cut -d ' ' -f 1)" '${POWER_ON_DIR}/override.md5' 2>/dev/null; }; }`;
 
 /** One command for everything Settings shows. Lines of key=value, then the copy itself after SEPARATOR. */
@@ -186,7 +186,7 @@ export function finishCommand (appId: string, network = false): string {
 		`{ cat '${d}/override.md5' 2>/dev/null; echo "$new"; } > '${d}/override.md5.tmp'`,
 		`mv -f '${d}/override.md5.tmp' '${d}/override.md5'`,
 		// the notes and the copy are on different filesystems: the notes (and the new copy's contents) reach storage
-		// before the copy is moved, so a power cut never leaves Hearth's copy without its sum
+		// before the copy is moved, so a power cut never leaves Ember's copy without its sum
 		'sync',
 		`mv -f '${NEW_FILE}' '${OVERRIDE_FILE}'`,
 		`echo "$new" > '${d}/override.md5.tmp'`,
@@ -201,11 +201,11 @@ export function finishCommand (appId: string, network = false): string {
 	].join(' && ');
 }
 
-/** After a failed change: removes what that attempt wrote (the temporary copy; the folder too when no copy of Hearth's
+/** After a failed change: removes what that attempt wrote (the temporary copy; the folder too when no copy of Ember's
  *  is in place). Whatever was in place before stays. */
 export const ABANDON_COMMAND = `rm -f '${NEW_FILE}' '${POWER_ON_DIR}/override.md5.tmp' '${POWER_ON_DIR}/guard.sh.hearth-new'; if ! ${OURS}; then if [ ! -f '${OVERRIDE_FILE}' ]; then rm -f '${POWER_ON_LINK}'; rm -rf '${POWER_ON_DIR}'; fi; fi; true`;
 
-/** Back to the TV's own behaviour (from the next start): Hearth's copy and the check are removed. A copy Hearth did not
+/** Back to the TV's own behaviour (from the next start): Ember's copy and the check are removed. A copy Ember did not
  *  write is left alone. */
 export const REMOVE_COMMAND = [
 	`rm -f '${NEW_FILE}'`,

@@ -1,5 +1,5 @@
 import {t as tt} from '../i18n';
-// Clean-up of the removed "Replace LG Home with a script and SAM" method (removed in P28r). Older versions of Hearth wrote
+// Clean-up of the removed "Replace LG Home with a script and SAM" method (removed in P28r). Older versions of Ember wrote
 // a script, a black stand-in page and a start-up link to the TV; a TV that still has them is cleaned once, at start.
 // Pure string-building, so it can be tested on its own. See takeover.ts for the part that runs it.
 

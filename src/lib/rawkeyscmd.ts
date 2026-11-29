@@ -7,13 +7,13 @@
 // Each event is 16 bytes on a 32-bit system (sec4 usec4 type2 code2 value4), 24 on a 64-bit one (unverified on a TV).
 // A key press is type 1, value 1; the code is the Linux key code (Netflix 1037, Settings 139, Volume up 115, Home 773).
 
-export const RAW_PREFIX = '/tmp/hearth-keys.';
+export const RAW_PREFIX = '/tmp/ember-keys.';
 /** How long the readers run (seconds); they stop by themselves, nothing keeps polling. */
 export const RAW_WINDOW_S = 45;
 /** W1: the files are deleted by a timer this long after the readers' window (a press read late still finds them). */
 export const RAW_KEEP_S = 60;
 /** W1: names the newest start, so an older timer never deletes the files of a newer start. */
-export const RAW_ID_FILE = '/tmp/hearth-keyid';
+export const RAW_ID_FILE = '/tmp/ember-keyid';
 
 /* Z4: the per-file cap (a `head -c` stage in each reader) is gone: on the TV nothing was detected with it (cause unverified, buffering suspected); the readers are plain `timeout cat > file` again. */
 /** Z: a poll reads only the newest bytes of each file (also a multiple of 48), so its cost stops growing during the window. */
@@ -40,11 +40,11 @@ export const RAW_READ_COMMAND =
 	`tail -c ${RAW_READ_BYTES} "$f" 2>/dev/null | od -An -tx1 -w$w -v | awk -v o=$o '$o=="01" && $(o+1)=="00" && $(o+4)=="01" {print $(o+3) $(o+2)}'; done; true`;
 
 /** Z (idea 1): the line between the two halves of one combined poll (the raw key files, then Input Hook's new log lines). */
-export const POLL_SPLIT = '##hearth-hook-log##';
+export const POLL_SPLIT = '##ember-hook-log##';
 
 /** Z5: the line before the Home guard's hits (codes the recorder wrote, one per line). */
-export const HITS_SPLIT = '##hearth-hits##';
-const HITS_FILE = '/tmp/hearth-hkguard.hits';
+export const HITS_SPLIT = '##ember-hits##';
+const HITS_FILE = '/tmp/ember-hkguard.hits';
 
 /** Z (idea 1): one shell call for all reads; `hookCommand` is the Input Hook read (may be empty when there is no baseline). */
 export const pollCommand = (hookCommand: string): string =>

@@ -10,9 +10,9 @@ import preact from '@preact/preset-vite';
 //     everything (dependencies included) is compiled down to the chrome53 target.
 const BROWSER_TARGET = 'chrome53';
 
-// HEARTH_LEGACY=1 builds the bundle for Chromium 38 (webOS 3.x) into dist-legacy/; scripts/legacy.mjs turns it into
+// EMBER_LEGACY=1 builds the bundle for Chromium 38 (webOS 3.x) into dist-legacy/; scripts/legacy.mjs turns it into
 // dist/assets/app.legacy.js (ES5 plus polyfills). The page picks the bundle at start (see `classicScriptTag`).
-const LEGACY = !!((globalThis as unknown as {process?: {env: Record<string, string | undefined>}}).process || {env: {}}).env.HEARTH_LEGACY;
+const LEGACY = !!((globalThis as unknown as {process?: {env: Record<string, string | undefined>}}).process || {env: {}}).env.EMBER_LEGACY;
 
 /** Replaces Vite's module entry tag with a classic loader script that picks the bundle (see below). */
 function classicScriptTag (): Plugin {
@@ -33,14 +33,14 @@ function classicScriptTag (): Plugin {
 	};
 }
 
-// HEARTH_WEATHER=0 builds without the weather widget (the code is removed from the bundle).
+// EMBER_WEATHER=0 builds without the weather widget (the code is removed from the bundle).
 const env = (globalThis as unknown as {process?: {env: Record<string, string | undefined>}}).process;
-const WEATHER = !(env && env.env.HEARTH_WEATHER === '0');
-// HEARTH_TRANSIT=0 builds without the transit departure board (same mechanism as the weather switch).
-const TRANSIT = !(env && env.env.HEARTH_TRANSIT === '0');
+const WEATHER = !(env && env.env.EMBER_WEATHER === '0');
+// EMBER_TRANSIT=0 builds without the transit departure board (same mechanism as the weather switch).
+const TRANSIT = !(env && env.env.EMBER_TRANSIT === '0');
 
 export default defineConfig({
-	define: {__LEGACY__: JSON.stringify(LEGACY), __WEATHER__: JSON.stringify(WEATHER), __TRANSIT__: JSON.stringify(TRANSIT), __NOROOT__: JSON.stringify(!!(env && env.env.HEARTH_NOROOT === '1')), __PROBE__: JSON.stringify(!!(env && env.env.HEARTH_PROBE === '1'))},
+	define: {__LEGACY__: JSON.stringify(LEGACY), __WEATHER__: JSON.stringify(WEATHER), __TRANSIT__: JSON.stringify(TRANSIT), __NOROOT__: JSON.stringify(!!(env && env.env.EMBER_NOROOT === '1')), __PROBE__: JSON.stringify(!!(env && env.env.EMBER_PROBE === '1'))},
 	base: './',            // the app is loaded from a local file path on the TV
 	plugins: [preact(), classicScriptTag()],
 	build: {

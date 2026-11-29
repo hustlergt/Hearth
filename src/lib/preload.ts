@@ -1,5 +1,5 @@
 // "LG preloaded apps" (rooted TVs): reads LG's list of preloaded apps, switches one off or back, and tells the TV's preload
-// manager again at each start of Hearth. See preloadcmd.ts for the pure parts and src/preload/preload.sh for the script.
+// manager again at each start of Ember. See preloadcmd.ts for the pure parts and src/preload/preload.sh for the script.
 
 import preloadSh from '../preload/preload.sh?raw';
 import {exec} from './apps';
@@ -40,7 +40,7 @@ function ensureScript (): Promise<void> {
 	return exec(VERSION_COMMAND, 6000).then((out) => (out.trim() === PRELOAD_VERSION ? undefined : runSteps(installSteps(SCRIPT)).then(() => undefined)));
 }
 
-/** LG's list as it is now, with what Hearth switched off. `titles` maps an app id to its name (an app with no name is not installed). */
+/** LG's list as it is now, with what Ember switched off. `titles` maps an app id to its name (an app with no name is not installed). */
 export function readPreload (titles: Record<string, string>): Promise<PreloadView> {
 	if (!isWebOS()) return Promise.reject(new Error('This only works on a TV.'));
 	return exec(READ_COMMAND, 12000).then((output) => {
@@ -64,7 +64,7 @@ export function resetPreload (view: PreloadView): Promise<SetResult | 'unsupport
 	return send(planReset(view.read));
 }
 
-/** At each start of Hearth while apps are switched off: tells the preload manager again. Never throws. */
+/** At each start of Ember while apps are switched off: tells the preload manager again. Never throws. */
 export function applyPreload (): Promise<void> {
 	if (!isWebOS()) return Promise.resolve();
 	return exec(APPLY_COMMAND, 10000).then(() => undefined, () => undefined);

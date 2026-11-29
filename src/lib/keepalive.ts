@@ -1,4 +1,4 @@
-// "Keep Hearth ready", page side: a web app that was launched without keepAlive is closed by the TV when
+// "Keep Ember ready", page side: a web app that was launched without keepAlive is closed by the TV when
 // another app is launched (webOS App Lifecycle: "keepAlive false: terminated when another app launches"). The launcher
 // asks the TV once per page start to launch it again WITH keepAlive. A relaunch while in front raises `webOSRelaunch`
 // (which the launcher would read as a Home press), so the time of the request is kept and that event is ignored for 4 s.
@@ -11,7 +11,7 @@ import {isWebOS, lunaCall} from './luna';
 import {KEEP_LOG} from './keepreadycmd';
 import {previousLife} from './lifemark';
 
-const KEY = 'hearth-keepask-v1';
+const KEY = 'ember-keepask-v1';
 let askedAt = 0;
 
 /** Did the launcher ask the TV to relaunch it less than `ms` ago? */
@@ -30,11 +30,11 @@ export function askKeepAlive (): Promise<void> {
 	if (now - lastAsk() < 60000) { log('keep: asked less than a minute ago, not again'); return Promise.resolve(); }
 	try { localStorage.setItem(KEY, String(now)); } catch { /* ignore */ }
 	askedAt = now;
-	// the TV's log gets the same facts as the debug report (what the page before this one was doing), for /tmp/hearth-keep.log
+	// the TV's log gets the same facts as the debug report (what the page before this one was doing), for /tmp/ember-keep.log
 	const note = `page: asked for keepAlive (page age ${Math.round(performance.now())} ms; ${previousLife()})`.replace(/[^\x20-\x7e]/g, '?').replace(/"/g, "'");
 	exec(`echo "$(date '+%H:%M:%S') up=$(cut -d. -f1 /proc/uptime)s keep: ${note}" >> ${KEEP_LOG}`, 4000).catch(() => undefined);
 	return lunaCall(LUNA.launch, {id: APP_ID, keepAlive: true}).then(
-		() => { log('keep: asked the TV to keep Hearth alive'); },
+		() => { log('keep: asked the TV to keep Ember alive'); },
 		(e: Error) => { log(`keep: the TV refused the keepAlive request: ${(e && e.message) || 'no answer'}`); }
 	);
 }

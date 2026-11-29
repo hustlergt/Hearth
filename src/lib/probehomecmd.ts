@@ -1,14 +1,14 @@
 // Pure parts of probe tests 42-43 (2.0.3 R7): can the Home button's key hook tell a short press from a long one?
-// 42 swaps Hearth's Home binding in Input Hook's keybinds file for a harmless `exec` that writes the TV's uptime to a
+// 42 swaps Ember's Home binding in Input Hook's keybinds file for a harmless `exec` that writes the TV's uptime to a
 // file each time the hook runs it (a backup is kept; the original is put back after 100 s, or by test 43). The user then
 // presses Home short and holds it. 43 reads how many times and when the hook ran the command, and restores the file.
 // Kept apart from probehome.ts so scripts/test-probehome.mjs can load them on their own.
 
-export const HOME_DIR = '/tmp/hearth-homeprobe';
+export const HOME_DIR = '/tmp/ember-homeprobe';
 
 // ASCII only, POSIX sh. Needs python3 (the reference TV has it) to edit the JSON.
 export const HOME_PROBE_SH = `#!/bin/sh
-# Hearth Home-button timing probe (tests 42 / 43). start: binds the Home code to a command that appends the uptime to
+# Ember Home-button timing probe (tests 42 / 43). start: binds the Home code to a command that appends the uptime to
 # hits.txt, after saving a copy of the keybinds file; read: prints the hits and puts the saved file back; restore: only the latter.
 KEYS=\${KEYS:-/home/root/.config/lginputhook/keybinds.json}
 DIR=\${HP_DIR:-${HOME_DIR}}
@@ -134,6 +134,6 @@ export function homeVerdict (groups: HomeGroup[]): string {
 export function homeProbeText (p: HomeProbe): string {
 	const gtext = p.groups.map((g) => `${g.hits} hit${g.hits === 1 ? '' : 's'} over ${g.span.toFixed(2)} s`).join(' | ');
 	const tail = (p.restored === null ? '' : p.restored ? '; keybinds restored' : '; nothing to restore');
-	if (p.hits === 0) return `NOTHING: no hit recorded (hook ${p.injected === false ? 'not running: turn on Home button opens Hearth first' : 'running, but the command did not run for this button'})${tail}`;
+	if (p.hits === 0) return `NOTHING: no hit recorded (hook ${p.injected === false ? 'not running: turn on Home button opens Ember first' : 'running, but the command did not run for this button'})${tail}`;
 	return `OK: ${p.hits} hits in ${p.groups.length} press group${p.groups.length === 1 ? '' : 's'}: ${gtext}; ${homeVerdict(p.groups)}${p.log.length ? '; hook log: ' + p.log.join(' / ') : ''}${tail}`;
 }

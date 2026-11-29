@@ -11,7 +11,7 @@ import {t as tt} from '../i18n';
 
 export {lastLine, withStatus};
 
-export const PRELOAD_VERSION = '3';
+export const PRELOAD_VERSION = '4';
 export const PRELOAD_KEY = 'com.webos.service.preloadmanager.supportAppList';
 export const PRELOAD_DIR = '/media/developer/launcher-preload';
 export const PRELOAD_SCRIPT = `${PRELOAD_DIR}/preload.sh`;
@@ -28,7 +28,7 @@ export interface LgEntry {
 	[field: string]: unknown;
 }
 
-/** What Hearth keeps on the TV: the ids switched off, and LG's list as it was before the first change (null: none yet). */
+/** What Ember keeps on the TV: the ids switched off, and LG's list as it was before the first change (null: none yet). */
 export interface PreloadState {
 	off: string[];
 	lg: LgEntry[] | null;
@@ -55,7 +55,7 @@ const MARK_LG = '@@lg';
 const MARK_LIST = '@@list';
 const MARK_RUNNING = '@@running';
 
-/** One command that prints Hearth's files, LG's list now and the running apps, each after a marker line. */
+/** One command that prints Ember's files, LG's list now and the running apps, each after a marker line. */
 export const READ_COMMAND = withStatus([
 	`cat '${PRELOAD_DIR}/off.txt' 2>/dev/null`,
 	`echo '${MARK_LG}'`,
@@ -215,7 +215,7 @@ export function parseSetResult (output: string): SetResult {
 	return m ? (m[1] as SetResult) : 'failed';
 }
 
-/** At every start of Hearth while something is switched off: tell the manager again. A no-op when the script is not there. */
+/** At every start of Ember while something is switched off: tell the manager again. A no-op when the script is not there. */
 export const APPLY_COMMAND = `[ -f '${PRELOAD_SCRIPT}' ] && { sh '${PRELOAD_SCRIPT}' once || sh '${PRELOAD_SCRIPT}' apply; }; true`;   // once per TV start (P52); an older script on the TV has no `once` and just applies
 /** LG's list back and everything of ours deleted. */
 export const RESTORE_COMMAND = `[ -f '${PRELOAD_SCRIPT}' ] && sh '${PRELOAD_SCRIPT}' restore; true`;

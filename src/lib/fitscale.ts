@@ -1,4 +1,4 @@
-// Screen fit (2.1.5, issue #47): Hearth is drawn on a fixed 1920x1080 layout. On a TV whose web view window is smaller (an HD set
+// Screen fit (2.1.5, issue #47): Ember is drawn on a fixed 1920x1080 layout. On a TV whose web view window is smaller (an HD set
 // reports 1280x720) the edges were cut off. Once at start, when the window is smaller than 1920x1080, `#root` is drawn at 1920x1080
 // and scaled down to fit, centred. Nothing is saved, nothing runs while idle, a window that is 1920x1080 or bigger is not touched.
 // Not used by the legacy bundle (webOS 3, Chromium 38). Pure rule: `fitFor`; `applyFit` does the one DOM write.

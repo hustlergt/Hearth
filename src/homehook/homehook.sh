@@ -1,5 +1,5 @@
 #!/bin/sh
-# Hearth key engine (test): starts the key hook that lets a remote button open Hearth, without any other app.
+# Ember key engine (test): starts the key hook that lets a remote button open Ember, without any other app.
 # Written to the TV by the launcher; nothing to copy by hand. Runs as root through the Homebrew Channel.
 #
 # What it does: injects the bundled library libinputhookpp.so (Input Hook's, GPL-3.0) into the TV's input processes with
@@ -9,8 +9,8 @@
 # The injection lives in memory only; a restart removes it. The "boot" link starts it again at every start while a button
 # is mapped. Nothing on the TV's flash is changed except the settings file and the link.
 #
-# Failsafe: if Hearth is no longer installed, the start-up link (which outlives an uninstall) cleans up instead of starting the
-# hook: Hearth's own button entry is taken out of the settings file (otherwise the Home button would try to open an app that
+# Failsafe: if Ember is no longer installed, the start-up link (which outlives an uninstall) cleans up instead of starting the
+# hook: Ember's own button entry is taken out of the settings file (otherwise the Home button would try to open an app that
 # is gone), its start-up link and its files are removed. When the Input Hook app is not installed either, what is left of it
 # is removed too: the whole settings file and Input Hook's start-up script. A separately installed Input Hook app (and
 # the buttons set in it) is never touched.
@@ -18,7 +18,7 @@
 # Usage: sh homehook.sh status | start | boot | enable | disable
 #   status   one line per fact: injected=0|1 files=0|1 ready=<n> link=0|1 hookapp=0|1
 #   start    inject if not yet done this boot. Last line: result=already|started|nofiles|notarget|failed
-#   cleanup  what the failsafe does (only when Hearth is not installed)
+#   cleanup  what the failsafe does (only when Ember is not installed)
 #   boot     (also: no argument, as run from the startup folder) start in the background, after waiting until the TV's input
 #            service is up
 #   enable   create the start-up link      disable   remove it
@@ -38,7 +38,7 @@ HOOK_APP="${HOOK_APP:-$APPS/org.webosbrew.inputhook}"
 KEYS="${KEYS:-/home/root/.config/lginputhook/keybinds.json}"
 HOOK_LINK="${HOOK_LINK:-/var/lib/webosbrew/init.d/inputhook}"
 ENGINE_DIR="${ENGINE_DIR:-/media/developer/launcher-homekey}"
-LOGF="${LOGF:-/tmp/hearth-homehook.log}"
+LOGF="${LOGF:-/tmp/ember-homehook.log}"
 
 have_files () { [ -f "$DIR/ezinject" ] && [ -f "$DIR/libinputhookpp.so" ]; }
 ready_count () { n=0; for f in /tmp/lginput-hook-*.log; do [ -f "$f" ] && grep -q 'InputHook initialized' "$f" 2>/dev/null && n=$((n+1)); done; echo $n; }
@@ -78,26 +78,26 @@ do_start () {
 
 log () { echo "$(date +%H:%M:%S) up=$(cut -d. -f1 /proc/uptime 2>/dev/null)s $*" >> "$LOGF" 2>/dev/null; }
 
-# Hearth is gone only when the apps folder is there and our appinfo.json is not (checked twice, so a slow mount cannot fool it).
-hearth_gone () {
+# Ember is gone only when the apps folder is there and our appinfo.json is not (checked twice, so a slow mount cannot fool it).
+ember_gone () {
     [ -d "$APPS" ] || return 1
     [ -f "$LAUNCHER/appinfo.json" ] && return 1
     sleep "${GONE_WAIT:-15}"
     [ -d "$APPS" ] && [ ! -f "$LAUNCHER/appinfo.json" ]
 }
 
-drop_hearth_entries () {   # takes every "launch Hearth" entry out of the settings file
+drop_ember_entries () {   # takes every "launch Ember" entry out of the settings file
     [ -f "$KEYS" ] || return 0
     if command -v node >/dev/null 2>&1; then
         node -e 'var fs=require("fs"),f=process.argv[1],o;try{o=JSON.parse(fs.readFileSync(f,"utf8"))}catch(e){process.exit(3)}Object.keys(o).forEach(function(k){var b=o[k];if(b&&((b.action==="launch"&&b.id==="'"$LAUNCHER_ID"'")||(b.action==="exec"&&typeof b.command==="string"&&b.command.indexOf("launcher-homekey/open.sh")>-1)))delete o[k]});fs.writeFileSync(f,JSON.stringify(o))' "$KEYS" 2>/dev/null && return 0
     fi
-    # no node (or unreadable): the compact form Hearth itself writes
+    # no node (or unreadable): the compact form Ember itself writes
     sed -i -e 's/"[0-9]*":{"action":"launch","id":"'"$LAUNCHER_ID"'"},\{0,1\}//g' -e 's/"[0-9]*":{"action":"exec","command":"sh [^"]*launcher-homekey\/open.sh"},\{0,1\}//g' -e 's/,}/}/g' "$KEYS" 2>/dev/null
 }
 
 cleanup () {
-    log "Hearth is not installed: cleaning up"
-    drop_hearth_entries
+    log "Ember is not installed: cleaning up"
+    drop_ember_entries
     if [ ! -d "$HOOK_APP" ]; then
         rm -f "$KEYS" "$HOOK_LINK"
         log "Input Hook is not installed either: its settings file and start-up script were removed"
@@ -116,7 +116,7 @@ inject_one () {   # name pid
     "$DIR/ezinject" -l "/tmp/lginput-hook-$1.log" "$2" "$DIR/libinputhookpp.so" > "/tmp/ezinject-$1.log" 2>&1 < /dev/null &
 }
 
-JOBPID="${JOBPID:-/tmp/hearth-hook-job.pid}"
+JOBPID="${JOBPID:-/tmp/ember-hook-job.pid}"
 
 boot_job () {
     # one job at a time (the boot link and the launcher may both start it)
@@ -124,7 +124,7 @@ boot_job () {
     if [ -n "$other" ] && [ "$other" != "$$" ] && kill -0 "$other" 2>/dev/null; then log "boot: a job is already running ($other)"; return 0; fi
     echo $$ > "$JOBPID"
     log "boot: key engine start-up began"
-    if hearth_gone; then cleanup; return 0; fi
+    if ember_gone; then cleanup; return 0; fi
     if [ -f "$MARK" ] && [ "$(ready_count)" -gt 0 ]; then log "boot: a hook is already running"; return 0; fi
     if ! have_files; then log "boot: files missing in $DIR"; return 0; fi
     mkdir -p "$(dirname "$KEYS")" 2>/dev/null
@@ -135,11 +135,11 @@ boot_job () {
     log "boot: poll step ${fast}s"
     rounds=0
     while [ $rounds -lt 150 ]; do
-        find_pids > /tmp/hearth-hook-pids
+        find_pids > /tmp/ember-hook-pids
         now="$(date +%s)"
         while read -r name pid; do
             [ -n "$pid" ] || continue
-            f="/tmp/hearth-hooked-$name-$pid"
+            f="/tmp/ember-hooked-$name-$pid"
             if [ -f "$f" ]; then
                 # injected: if its log shows no start after 10 s, one more try
                 if [ ! -f "$f.retry" ] && [ $((now - $(cat "$f" 2>/dev/null || echo "$now"))) -gt 10 ] && ! grep -q 'InputHook initialized' "/tmp/lginput-hook-$name.log" 2>/dev/null; then
@@ -151,7 +151,7 @@ boot_job () {
             inject_one "$name" "$pid"
             echo "$now" > "$f"
             log "boot: injecting into $name ($pid)"
-        done < /tmp/hearth-hook-pids
+        done < /tmp/ember-hook-pids
         if [ ! -f "$MARK" ] && [ "$(ready_count)" -gt 0 ]; then : > "$MARK"; log "boot: hook ready ($(ready_count) process(es))"; fi
         rounds=$((rounds+1))
         if [ $rounds -lt 40 ]; then sleep "$fast"; elif [ $rounds -lt 90 ]; then sleep 1; else sleep 4; fi
@@ -166,7 +166,7 @@ case "${1:-boot}" in
     start) do_start ;;
     boot) do_boot ;;
     bootjob) boot_job ;;
-    cleanup) if hearth_gone; then cleanup; echo result=cleaned; else echo result=kept; fi ;;
+    cleanup) if ember_gone; then cleanup; echo result=cleaned; else echo result=kept; fi ;;
     enable)
         # an older version put its link under the helper's name: take it away only when it points at this script
         case "$(readlink "$OLD_LINK" 2>/dev/null)" in */launcher-homehook/homehook.sh) rm -f "$OLD_LINK" ;; esac

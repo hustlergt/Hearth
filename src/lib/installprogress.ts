@@ -1,5 +1,5 @@
 // 2.1.4: progress of the update install. Pure functions (no TV calls), so a node test can run them.
-// The install script (probeinstallcmd.ts) writes /tmp/hearth-install.log and downloads into the first install place:
+// The install script (probeinstallcmd.ts) writes /tmp/ember-install.log and downloads into the first install place:
 // while it downloads, the size of that file against the size listed in updates.json gives the percentage; after that
 // the log lines say which step it is on. The bar is steps, not a promise: the install service gives no percentage.
 

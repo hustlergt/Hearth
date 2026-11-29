@@ -1,4 +1,4 @@
-// Hearth helper service (S3). A web page cannot choose its own Origin header, and newer LG firmware closes the page's
+// Ember helper service (S3). A web page cannot choose its own Origin header, and newer LG firmware closes the page's
 // connection to the TV's remote-control port (SSAP, 127.0.0.1:3000) with code 1008 before anything is said. This service
 // opens the same websocket from plain Node, where the Origin can be set. Plain ES5 (old webOS runs Node 0.12).
 // It only talks to the TV itself (127.0.0.1) and only sends: the register message the page gives, and two read-only
@@ -128,9 +128,9 @@ function attempt (t, registerText, uri, waitMs, done) {
 			if (m.type === 'response' && p.pairingType) { r.prompted = true; arm(waitMs, 'nobody pressed OK in time'); }
 			else if (m.type === 'registered') {
 				r.key = String(p['client-key'] || '');
-				if (uri) { arm(15000, 'no answer to the request'); ws.sendText(JSON.stringify({id: 'hearth_svc', type: 'request', uri: uri, payload: {}})); }
+				if (uri) { arm(15000, 'no answer to the request'); ws.sendText(JSON.stringify({id: 'ember_svc', type: 'request', uri: uri, payload: {}})); }
 				else finish({ok: true});
-			} else if (m.id === 'hearth_svc') {
+			} else if (m.id === 'ember_svc') {
 				if (m.type === 'error') finish({error: String(m.error || 'error')});
 				else finish({ok: true, payload: p});
 			} else if (m.type === 'error') finish({error: String(m.error || 'the TV refused')});
@@ -156,7 +156,7 @@ function keeping (fn) {
 		released = true;
 		try { if (act) service.activityManager.complete(act, function () {}); } catch (e) { /* ignore */ }
 	}
-	try { service.activityManager.create('hearth-ssap-' + Date.now(), function (a) { act = a; if (released) release(); }); } catch (e) { /* ignore */ }
+	try { service.activityManager.create('ember-ssap-' + Date.now(), function (a) { act = a; if (released) release(); }); } catch (e) { /* ignore */ }
 	fn(release);
 }
 
@@ -204,7 +204,7 @@ service.register('list', function (message) {
 
 // ---- Probe tests 55-57 (Tests tab only; V probe 2.0.3): what can this helper do WITHOUT root? ----
 // evdev {watchMs, launch}: reads the TV's key devices (/dev/input) read-only and counts the key events seen for watchMs
-// (0 = only list the devices). With launch: the first Home key (codes 773, 774, 125) asks the TV to open Hearth
+// (0 = only list the devices). With launch: the first Home key (codes 773, 774, 125) asks the TV to open Ember
 // (public applicationManager/launch) and the time that took is answered. Nothing is written, grabbed or kept; the
 // service ends itself after a watch so no reader stays behind.
 var fs = require('fs');

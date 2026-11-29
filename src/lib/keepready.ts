@@ -1,4 +1,4 @@
-// "Keep Hearth ready" (experimental), the part that runs on the TV through the Homebrew Channel's root shell. See
+// "Keep Ember ready" (experimental), the part that runs on the TV through the Homebrew Channel's root shell. See
 // keepreadycmd.ts (commands) and src/keepready/keepready.sh (what it does).
 
 import keepSh from '../keepready/keepready.sh?raw';

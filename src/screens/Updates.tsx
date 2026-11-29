@@ -2,7 +2,7 @@ import {useEffect, useState} from 'preact/hooks';
 import {useKeys, clamp, type NavKey} from '../hooks/useKeys';
 import {checkUpdates} from '../lib/updates';
 import {newerThan, type UpdateEntry} from '../lib/updatecore';
-import {HEARTH_VERSION} from '../config/version';
+import {EMBER_VERSION} from '../config/version';
 import {SYSTEM_APP} from '../config/constants';
 import {rootState} from '../lib/failure';
 import {canInstall, installUpdate} from '../lib/install';
@@ -49,7 +49,7 @@ export function Updates ({onClose, debug, paused, notify, closeNotice}: Props) {
 		return () => { cancelled = true; };
 	}, [round]);
 
-	const current = debug && pretend ? PRETEND[pretend] : HEARTH_VERSION;
+	const current = debug && pretend ? PRETEND[pretend] : EMBER_VERSION;
 	const list = state === 'done' || state === 'installing' ? newerThan(current, entries) : [];
 	const at = clamp(index, 0, Math.max(0, list.length - 1));
 	const shown = list[at];

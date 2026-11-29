@@ -171,26 +171,26 @@ export interface UserConfig {
 	closeHome: boolean;
 	/** EXPERIMENTAL: read the app list from the TV's remote-control service when there is no root (Options row) */
 	tvApps: boolean;
-	/** P86 (experimental, no root): the Home service opens Hearth when LG Home shows */
-	/** Hearth's interface language id (T0; only 'en' so far; System tab, first row) */
+	/** P86 (experimental, no root): the Home service opens Ember when LG Home shows */
+	/** Ember's interface language id (T0; only 'en' so far; System tab, first row) */
 	language: string;
 	/** show the Debug tab in Settings (Options → last row) */
 	showDebug: boolean;
 	/** a watcher opens this launcher whenever LG Home comes to the front (kept running whenever the launcher opens) */
 	replaceHome: boolean;
-	/** "Set Hearth as the TV's Home app" (experimental, webOS 4.x; PR #18): Hearth's id is in the TV's Home app setting; see src/homeapp */
+	/** "Set Ember as the TV's Home app" (experimental, webOS 4.x; PR #18): Ember's id is in the TV's Home app setting; see src/homeapp */
 	homeApp: boolean;
-	/** the app that setting named before Hearth, put back when it is switched off ('' when not known) */
+	/** the app that setting named before Ember, put back when it is switched off ('' when not known) */
 	homeAppPrevious: string;
 	/** how many LG preloaded apps are switched off (Settings -> System -> Memory); 0 = LG's own setting */
 	preloadOff: number;
-	/** P69 keep Hearth ready (experimental): 0 off, 1 keep alive, 2 + load again, 3 + memory list */
+	/** P69 keep Ember ready (experimental): 0 off, 1 keep alive, 2 + load again, 3 + memory list */
 	keepReady: boolean;
-	/** P75 (experimental): with keepReady on, open Hearth once with keepAlive when the TV closed it and LG Home is in front */
+	/** P75 (experimental): with keepReady on, open Ember once with keepAlive when the TV closed it and LG Home is in front */
 	keepRelaunch: boolean;
 	/** LEGACY: the removed SAM method was on (set by an older version). Cleaned up once at start, then false. Never set by this version. */
 	takeoverHome: boolean;
-	/** 2.0.3 (R3): Hearth sits in LG Home's place through SAM (experimental, rooted); additive, off by default */
+	/** 2.0.3 (R3): Ember sits in LG Home's place through SAM (experimental, rooted); additive, off by default */
 	samHome: boolean;
 	/** the TV's screen saver plays the wallpaper photos (experimental, rooted TVs) */
 	screensaver: boolean;
@@ -269,7 +269,7 @@ export interface UserConfig {
 	labelWeight: number;
 	/** how fast a held Left/Right key moves along the home row */
 	scrollSpeed: ScrollSpeed;
-	/** where the highlight lands when Hearth comes back to the front (Home): the first tile, or the app or input opened last (PR #20) */
+	/** where the highlight lands when Ember comes back to the front (Home): the first tile, or the app or input opened last (PR #20) */
 	homeFocus: HomeFocus;
 	/** app names on the home row: all, the focused tile's only, or off (replaces the older `showLabels` switch: false reads as 'off') */
 	labelMode: LabelMode;
@@ -281,12 +281,12 @@ export interface UserConfig {
 	controlCenter: ControlTrigger;
 	/** minimalist look: no borders around icons or on the selected one; the selected icon is simply larger */
 	minimal: boolean;
-	/** the LG Home and System Settings tiles at the end of the row (Hearth's own Settings tile is always there) */
+	/** the LG Home and System Settings tiles at the end of the row (Ember's own Settings tile is always there) */
 	showLgHome: boolean;
 	/** inputs with nothing plugged in are greyed out and HDMI-CEC device names are shown (P62, PR #16) */
 	inputStatus: boolean;
 	showSystem: boolean;
-	/** R10: the Hearth Settings tile is hidden (hold OK on an app opens Settings; Down x5 on Home shows the tile until the next start) */
+	/** R10: the Ember Settings tile is hidden (hold OK on an app opens Settings; Down x5 on Home shows the tile until the next start) */
 	hideSettings: boolean;
 	/** Down on the bottom row of the home screen opens the app drawer (every app, hidden ones too) */
 	drawer: boolean;
@@ -484,7 +484,7 @@ export function withDefaultLook (c: UserConfig): UserConfig {
 }
 
 /** P106: the look, widget, wallpaper, home-row and quiet-mode values from before the P41f reset, kept once so one row in Look can bring them back. */
-const BACKUP_KEY = 'hearth-prefs-backup-v1';
+const BACKUP_KEY = 'ember-prefs-backup-v1';
 let backupSeen: boolean | null = null;
 
 function lookOnly (c: UserConfig): Record<string, unknown> {
@@ -582,7 +582,7 @@ export function cleanLookBackup (raw: unknown): LookBackup | null {
 	return Object.keys(values).length || Object.keys(clock).length ? {values: values as Partial<UserConfig>, clock: clock as Partial<ClockConfig>} : null;
 }
 
-const RESCUE_KEY = 'hearth-config-rescue-v1';
+const RESCUE_KEY = 'ember-config-rescue-v1';
 
 export function loadConfig (): UserConfig {
 	flushConfig();          // a save still waiting (saveConfigSoon) is written first, so this reads the newest settings

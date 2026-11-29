@@ -1,16 +1,16 @@
 #!/bin/sh
 # Boot guard for webOS 3 (2.0.3 S3b). Written to the TV by the launcher (rooted TVs, legacy bundle only); nothing to copy by hand.
-# It runs from the Homebrew start-up folder at every TV start while "Add Hearth as a TV input" or "When the TV turns on,
+# It runs from the Homebrew start-up folder at every TV start while "Add Ember as a TV input" or "When the TV turns on,
 # open..." is on. State is plain key=value lines in $STATE (input, powerOn, tries, reverted), the same text as
 # src/lib/bootguardcmd.ts. At each start:
 #   1. nothing in $STATE or both rows off: stop at once;
-#   2. tries = tries + 1 (Hearth sets it back to 0 when it reaches its screen: action "reached");
-#   3. tries <= RETRY_BOOTS: wait for the TV's app manager, start Hearth if it is not in front;
-#   4. more: revert. Delete the Hearth input (proved by reading the input list, deleteDevice gives no answer), then remove
-#      the power-on app copy (only Hearth's own). A step counts as done only when the read proves it; `reverted=1` says so.
+#   2. tries = tries + 1 (Ember sets it back to 0 when it reaches its screen: action "reached");
+#   3. tries <= RETRY_BOOTS: wait for the TV's app manager, start Ember if it is not in front;
+#   4. more: revert. Delete the Ember input (proved by reading the input list, deleteDevice gives no answer), then remove
+#      the power-on app copy (only Ember's own). A step counts as done only when the read proves it; `reverted=1` says so.
 # While a row is on, a boot trace goes to $TRACE (on /media/developer, so it survives a hang and a restart): per start a
-# header, then one line each ROUND_SECS (uptime, app in front, Hearth input listed?), the guard's own log lines, and the
-# bootd.log lines about the first app. It stops when Hearth has been in front twice, or after TRACE_ROUNDS lines. Two
+# header, then one line each ROUND_SECS (uptime, app in front, Ember input listed?), the guard's own log lines, and the
+# bootd.log lines about the first app. It stops when Ember has been in front twice, or after TRACE_ROUNDS lines. Two
 # files (trace + .old), each cut at 60 KB. No memory figures. Nothing is traced when both rows are off.
 # The work runs in the background (the start-up folder must not wait). Usage: sh guard.sh [start|check|reached]
 #   start (default, from the startup folder)  check: the same, in the foreground, printing the decision.  reached: tries=0.
@@ -39,9 +39,9 @@ val () { sed -n "s/^$1=\([0-9]*\)\$/\1/p" "$STATE" 2>/dev/null | head -n 1; }
 put () { # input powerOn tries reverted: write the state, then flush
     printf 'input=%s\npowerOn=%s\ntries=%s\nreverted=%s\n' "$1" "$2" "$3" "$4" > "$STATE.tmp" && mv -f "$STATE.tmp" "$STATE"; sync
 }
-# Hearth's own power-on copy is in place (its sum is listed in override.md5), same test as src/poweron/guard.sh
+# Ember's own power-on copy is in place (its sum is listed in override.md5), same test as src/poweron/guard.sh
 po_ours () { [ -s "$OVERRIDE" ] && grep -qx "$(md5sum "$OVERRIDE" 2>/dev/null | cut -d ' ' -f 1)" "$PO_DIR/override.md5" 2>/dev/null; }
-# the input list: yes (Hearth listed), no (list read, Hearth not in it), unknown (no readable answer: proves nothing)
+# the input list: yes (Ember listed), no (list read, Ember not in it), unknown (no readable answer: proves nothing)
 listed () {
     r=$($SEND -n 1 "$EIM/getAllInputStatus" '{}' 2>&1)
     case "$r" in *'"returnValue":true'*|*'"returnValue": true'*) ;; *) echo unknown; return 0 ;; esac
@@ -57,9 +57,9 @@ retry () {
         case "$fg" in *'"returnValue":true'*|*'"returnValue": true'*) break ;; esac
         n=$((n + 1)); $NAP 2
     done
-    case "$fg" in *"$APP_ID"*) log "retry: Hearth is in front"; return 0 ;; esac
+    case "$fg" in *"$APP_ID"*) log "retry: Ember is in front"; return 0 ;; esac
     $SEND -n 1 luna://com.webos.applicationManager/launch "{\"id\":\"$APP_ID\"}" >/dev/null 2>&1
-    log "retry: started Hearth"
+    log "retry: started Ember"
 }
 
 revert () { # input powerOn
@@ -71,7 +71,7 @@ revert () { # input powerOn
             $SEND -n 1 "$EIM/deleteDevice" "$(cat "$DIR/input.json" 2>/dev/null)" >/dev/null 2>&1
             i=$((i + 1)); $NAP 2
         done
-        if [ "$(listed)" = no ]; then in=0; log "revert: the Hearth input is gone (read from the input list)"; else log "revert: the Hearth input is still listed or unreadable: kept in the state"; fi
+        if [ "$(listed)" = no ]; then in=0; log "revert: the Ember input is gone (read from the input list)"; else log "revert: the Ember input is still listed or unreadable: kept in the state"; fi
     fi
     if [ "$po" = 1 ]; then
         if po_ours; then rm -f "$OVERRIDE"; fi
@@ -99,11 +99,11 @@ trace () { # tries
         fg=$($SEND -n 1 luna://com.webos.applicationManager/getForegroundAppInfo '{}' 2>&1 | tr -d '\n' | sed -n 's/.*"appId" *: *"\([^"]*\)".*/\1/p')
         tr_line "round $n: front=${fg:-none} input=$(listed)"
         if [ "$fg" = "$APP_ID" ]; then front=$((front + 1)); else front=0; fi
-        [ "$front" -ge 2 ] && { tr_line "Hearth is in front: trace ends"; return 0; }
+        [ "$front" -ge 2 ] && { tr_line "Ember is in front: trace ends"; return 0; }
         [ "$n" = 6 ] && bootd_excerpt
         n=$((n + 1)); $NAP "$ROUND_SECS"
     done
-    tr_line "trace ends (Hearth not in front after $TRACE_ROUNDS rounds)"
+    tr_line "trace ends (Ember not in front after $TRACE_ROUNDS rounds)"
     bootd_excerpt
 }
 
@@ -123,7 +123,7 @@ main () { # mode: start | check
     put "$in" "$po" "$tries" "$rv"
     TRACING=1
     if [ "$tries" -le "$RETRY_BOOTS" ]; then d=retry; else d=revert; fi
-    log "boot $tries without Hearth reaching its screen: $d"
+    log "boot $tries without Ember reaching its screen: $d"
     [ "$1" = check ] && echo "$d"
     if [ "$1" = check ]; then ( trace "$tries" ) & work "$d" "$in" "$po"; wait
     else ( trace "$tries" ) >/dev/null 2>&1 & ( work "$d" "$in" "$po" ) >/dev/null 2>&1 & fi

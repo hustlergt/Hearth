@@ -50,11 +50,11 @@ export const CLOCK_FONTS: ClockFontInfo[] = BUILTIN_FONTS.slice();
 export const CLOCK_FONT_IDS: ClockFont[] = BUILTIN_FONT_IDS.slice();
 /** the Name font choices: Default + every font (kept in step with CLOCK_FONT_IDS) */
 export const LABEL_FONT_IDS: string[] = ['default'].concat(BUILTIN_FONT_IDS);
-export const THEME_FONT_PREFIX = 'Hearth Theme ';
+export const THEME_FONT_PREFIX = 'Ember Theme ';
 /** the loaded theme (localStorage, written by lib/theme.ts) */
-export const THEME_STORE_KEY = 'hearth-theme-v1';
+export const THEME_STORE_KEY = 'ember-theme-v1';
 /** P81: just the theme's font ids and labels (small, read at start-up instead of the whole theme) */
-export const THEME_FONTS_KEY = 'hearth-theme-fonts-v1';
+export const THEME_FONTS_KEY = 'ember-theme-fonts-v1';
 
 /** Replaces the theme's fonts in the lists (none = removes them). Built-in ids are never touched. */
 export function setThemeFonts (list: {id: string; label: string}[]): void {

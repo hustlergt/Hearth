@@ -1,6 +1,6 @@
 // tvOS look (P4): the launch zoom. OK on a home tile sends the launch at once (app.tsx); this then draws one layer, a copy of the
 // focused tile, over it and scales it up to cover the screen (transform only, CSS `.launchzoom` in global.css). The layer stays
-// until Hearth goes to the background (app.tsx calls clearLaunchZoom on visibilitychange / webOSRelaunch), so coming back Home
+// until Ember goes to the background (app.tsx calls clearLaunchZoom on visibilitychange / webOSRelaunch), so coming back Home
 // finds the normal home screen. A refused launch shrinks it back to the tile and removes it.
 // Plain DOM, not a Preact component: starting and stopping it must not redraw the whole app (and the copy is a clone of the tile).
 import {KEY} from '../config/constants';
@@ -8,7 +8,7 @@ import {TVOS, LAYOUT} from '../theme/tokens';
 import {layoutX, layoutY} from './fitscale';
 import {cornerPx, largestCorner, zoomPlan, zoomTransform, type ZoomPlan} from './zoommath';
 
-/** Safety net: if Hearth is still in front this long after the launch (the app opened over it, or no hidden event came; a cold Netflix or YouTube start can take a while),
+/** Safety net: if Ember is still in front this long after the launch (the app opened over it, or no hidden event came; a cold Netflix or YouTube start can take a while),
  *  the layer fades away rather than covering the home screen for good. */
 export const HOLD_MAX_MS = 12000;
 
@@ -69,7 +69,7 @@ function listen (z: Zoom, on: boolean): void {
  *  mode, another screen). */
 function focusedBox (): HTMLElement | null {
 	const body = document.body;
-	if (body.classList.contains('hearth-quiet') || body.classList.contains('hearth-move')) return null;
+	if (body.classList.contains('ember-quiet') || body.classList.contains('ember-move')) return null;
 	const drawn = document.querySelector('.drawer .tile--focused .tile__box') as HTMLElement | null;
 	return drawn || document.querySelector('.rows .row--focused .tile--focused .tile__box') as HTMLElement | null;
 }
@@ -149,7 +149,7 @@ export function launchZoomFailed (token: number): void {
 	endSoon(z);
 }
 
-/** Removes the layer at once (Hearth went to the background or came back to the front). Safe to call any time. */
+/** Removes the layer at once (Ember went to the background or came back to the front). Safe to call any time. */
 export function clearLaunchZoom (): void {
 	const z = cur;
 	if (!z) return;

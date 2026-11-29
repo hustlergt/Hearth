@@ -5,17 +5,17 @@
 export interface Store { getItem (k: string): string | null; setItem (k: string, v: string): void; removeItem (k: string): void; key (i: number): string | null; readonly length: number }
 
 export const FREE_ORDER: ReadonlyArray<readonly string[]> = [
-	['hearth-probe-fill'],          // J: a leftover of test 44 (only if the page was killed during it)
-	['hearth-mono-v3'],
-	['hearth-cardart-v3', 'hearth-cardart-v2', 'hearth-cardart-v1'],          // P8a: made card pictures (made again from the icons)
-	['hearth-ssap-icondata-v1'],
+	['ember-probe-fill'],          // J: a leftover of test 44 (only if the page was killed during it)
+	['ember-mono-v3'],
+	['ember-cardart-v3', 'ember-cardart-v2', 'ember-cardart-v1'],          // P8a: made card pictures (made again from the icons)
+	['ember-ssap-icondata-v1'],
 	['customlauncher-weather-v1'],
 	['customlauncher-transit-v1'],
 	['launcher-icon-cache-v1', 'launcher-icon-stamps-v1'],
 	['customlauncher-apps-v1'],
 	['customlauncher-wallpaper-id-v1', 'customlauncher-wallpaper-data-v1'],
-	['hearth-bundled-id-v1', 'hearth-bundled-data-v1'],
-	['hearth-own-cards-v1']          // C1: the user's own card pictures are their work: freed only when nothing else is left, and storage.ts then says so
+	['ember-bundled-id-v1', 'ember-bundled-data-v1'],
+	['ember-own-cards-v1']          // C1: the user's own card pictures are their work: freed only when nothing else is left, and storage.ts then says so
 ];
 
 export interface WriteResult { ok: boolean; freed: string[] }
@@ -53,6 +53,6 @@ export function storeReport (store: Store): string[] {
 		}
 	} catch { /* partial figures are still useful */ }
 	sizes.sort((a, b) => b[1] - a[1]);
-	const top = sizes.slice(0, 5).map((z) => `${z[0].replace(/^(customlauncher|hearth|launcher)-/, '').replace(/-v\d$/, '')}:${Math.round(z[1] / 1000)}k`).join(' ');
+	const top = sizes.slice(0, 5).map((z) => `${z[0].replace(/^(customlauncher|ember|launcher)-/, '').replace(/-v\d$/, '')}:${Math.round(z[1] / 1000)}k`).join(' ');
 	return [`store: ${sizes.length} keys, ${Math.round(total / 1000)}k chars`, `store top: ${top}`];
 }

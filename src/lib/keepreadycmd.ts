@@ -1,4 +1,4 @@
-// "Keep Hearth ready" (experimental): one On/Off switch, its texts and the shell commands that install and read it. Pure (no
+// "Keep Ember ready" (experimental): one On/Off switch, its texts and the shell commands that install and read it. Pure (no
 // imports of bundled files), so it can be tested on its own. The part that runs them is keepready.ts, the TV script is
 // src/keepready/keepready.sh (see its header for what it does), the page side is keepalive.ts.
 
@@ -7,10 +7,10 @@ import {t as tt} from '../i18n';
 
 export const KEEP_DIR = '/media/developer/launcher-keepready';
 export const KEEP_LINK = '/var/lib/webosbrew/init.d/51-launcher-keepready';
-export const KEEP_LOG = '/tmp/hearth-keep.log';
+export const KEEP_LOG = '/tmp/ember-keep.log';
 
 /** Shown before the switch is turned on (P73). */
-export const KEEP_WARNING = 'Hearth then stays in the TV\'s memory all the time, about 30-55 MB of the TV\'s RAM, so the TV may close other apps sooner or reload them more often. It also changes the TV\'s memory-manager list and restarts that service once at start-up (not permanent: Off or a restart of the TV undoes it). Experimental: turn it Off if the TV acts oddly.';
+export const KEEP_WARNING = 'Ember then stays in the TV\'s memory all the time, about 30-55 MB of the TV\'s RAM, so the TV may close other apps sooner or reload them more often. It also changes the TV\'s memory-manager list and restarts that service once at start-up (not permanent: Off or a restart of the TV undoes it). Experimental: turn it Off if the TV acts oddly.';
 
 /** Writes the script and turns the switch on (the script's own `apply on` adds the start-up link and starts the watcher). */
 export function installSteps (scriptSh: string, relaunch = false): InstallStep[] {
@@ -51,11 +51,11 @@ export interface KeepStatus {
 	state: string;
 }
 
-/** P74: what the script's failure codes mean, in plain words (each follows "Keep Hearth ready is off again: "). */
+/** P74: what the script's failure codes mean, in plain words (each follows "Keep Ember ready is off again: "). */
 const KEEP_PROBLEMS: {[code: string]: string} = {
 	'no-list': "this TV's memory list was not found",
-	'no-home-entry': "the TV's memory list has a layout Hearth does not know, nothing was changed",
-	'bad-copy': "the changed memory list failed Hearth's own check, nothing was changed",
+	'no-home-entry': "the TV's memory list has a layout Ember does not know, nothing was changed",
+	'bad-copy': "the changed memory list failed Ember's own check, nothing was changed",
 	'bad-json': "the changed memory list was not valid, nothing was changed",
 	'mount-failed': 'the TV refused the changed memory list',
 	'not-applied': 'the TV did not take the changed memory list, it was undone',

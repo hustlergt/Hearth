@@ -6,7 +6,7 @@
 import {cardDataOk} from './cardart';
 import type {SourceEdits} from './sourceicons';
 
-export const OWN_CARDS_KEY = 'hearth-own-cards-v1';
+export const OWN_CARDS_KEY = 'ember-own-cards-v1';
 
 /** What the key holds: "app:<id>" or "input:<id>" -> the picture (a data URI). */
 export type OwnCardStore = {[key: string]: string};

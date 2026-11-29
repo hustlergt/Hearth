@@ -1,11 +1,11 @@
 #!/bin/sh
-# Start-up check for "Set Hearth as the TV's Home app" (Settings, Options). Written to the TV by the launcher (rooted
+# Start-up check for "Set Ember as the TV's Home app" (Settings, Options). Written to the TV by the launcher (rooted
 # TVs only); nothing to copy by hand.
 #
-# That setting writes Hearth's id into the TV's own Home app setting (general.defaultApps.home). If Hearth is then
+# That setting writes Ember's id into the TV's own Home app setting (general.defaultApps.home). If Ember is then
 # uninstalled without switching it off, the Home button names an app that is gone. At the next start this script sees
 # that, puts back the app that was the Home app before (kept in $DIR/previous), and deletes itself and its folder.
-# While Hearth is installed it does nothing.
+# While Ember is installed it does nothing.
 #
 # Usage: sh guard.sh [check]
 #   (no argument, as run from the startup folder) the check, in the background, so the start is not held up.
@@ -24,7 +24,7 @@ SETTINGS=luna://com.webos.settingsservice
 log () { echo "$(date '+%H:%M:%S') homeapp: $*" >> "$LOG"; }
 
 check () {
-    [ -f "$LAUNCHER/appinfo.json" ] && { echo installed; return 0; }   # Hearth is still there: nothing to do
+    [ -f "$LAUNCHER/appinfo.json" ] && { echo installed; return 0; }   # Ember is still there: nothing to do
     n=0
     while :; do
         reply=$("$LUNA" -n 1 "$SETTINGS/getSystemSettings" '{"category":"general","keys":["defaultApps"]}' 2>/dev/null | tr -d '\n ')
@@ -38,7 +38,7 @@ check () {
             previous=$(cat "$DIR/previous" 2>/dev/null)
             case "$previous" in ""|"$LAUNCHER_ID"|*[!A-Za-z0-9._-]*) previous=com.webos.app.home ;; esac
             "$LUNA" -n 1 "$SETTINGS/setSystemSettings" "{\"category\":\"general\",\"settings\":{\"defaultApps\":{\"home\":\"$previous\"}}}" >/dev/null 2>&1
-            log "Hearth is not installed: the Home button opens $previous again"
+            log "Ember is not installed: the Home button opens $previous again"
             echo "restored $previous"
             ;;
         *) echo "left alone" ;;                                         # someone else changed it since: leave it

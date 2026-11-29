@@ -6,7 +6,7 @@ import {THEME_STORE} from './themecmd';
 import {log} from './log';
 import type {ThemeData} from './themefile';
 
-const KEY = 'hearth-theme-icons-v1';
+const KEY = 'ember-theme-icons-v1';
 let cache: Record<string, string> | null = null;
 
 /** The theme's picture for an app id, or undefined. */
@@ -16,7 +16,7 @@ export function themeIcon (id: string): string | undefined {
 		// P94a: one Debug line per start (a loaded theme with no kept pictures is the case to look for)
 		const n = Object.keys(cache!).length;
 		let active = false;
-		try { active = !!localStorage.getItem('hearth-theme-active-v1'); } catch (e) { /* nothing */ }
+		try { active = !!localStorage.getItem('ember-theme-active-v1'); } catch (e) { /* nothing */ }
 		if (n || active) log(`theme icons: ${n} in storage${active && !n ? ' (a theme is loaded but none are kept)' : ''}`);
 	}
 	return cache![id];
@@ -24,7 +24,7 @@ export function themeIcon (id: string): string | undefined {
 
 // P94a: the theme's pictures come first in the storage. When they do not fit, the TV-icon copies (P91) and then the mono
 // conversions and the made card pictures (P8a) are given up (all are made again later); the pictures stay in memory for this session even if nothing fits.
-const GIVE_UP_FIRST = ['hearth-ssap-icondata-v1', 'hearth-mono-v3', 'hearth-cardart-v3', 'hearth-cardart-v2', 'hearth-cardart-v1'];
+const GIVE_UP_FIRST = ['ember-ssap-icondata-v1', 'ember-mono-v3', 'ember-cardart-v3', 'ember-cardart-v2', 'ember-cardart-v1'];
 
 /** Keeps the pictures (null = none). False when they could not be kept in the storage (storage full). */
 export function setThemeIcons (map: Record<string, string> | null): boolean {

@@ -1,8 +1,6 @@
 /** This launcher's version. Keep in step with package.json and public/appinfo.json (scripts/test-about.mjs checks that). */
-export const HEARTH_VERSION = '2.1.5';
+export const EMBER_VERSION = '2.1.5';
 
-/** This build is an unofficial variant of Hearth (not a release of the original project): the edition is shown next to the
- *  version wherever people read it. The version number itself stays plain x.y.z (webOS and the update check need that). */
-export const HEARTH_EDITION = 'Transit edition';
-/** "2.1.5 Transit edition": for display only, never compared. */
-export const HEARTH_LABEL = HEARTH_EDITION ? HEARTH_VERSION + ' ' + HEARTH_EDITION : HEARTH_VERSION;
+/** This build is Ember, an unofficial fork of Hearth 2.1.5 (not a release of the original project): the label names it wherever
+ *  people read the version. The version number itself stays plain x.y.z (webOS and the update check need that). */
+export const EMBER_LABEL = 'Ember ' + EMBER_VERSION;       // "Ember 2.1.5": for display only, never compared

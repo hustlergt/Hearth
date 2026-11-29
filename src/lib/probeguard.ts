@@ -1,4 +1,4 @@
-// Tests 45-48 (L2 probe): see probeguardcmd.ts. 45 reads only; 46 shows a pop-up; 47 opens another input; 48 removes the Hearth input.
+// Tests 45-48 (L2 probe): see probeguardcmd.ts. 45 reads only; 46 shows a pop-up; 47 opens another input; 48 removes the Ember input.
 import {exec} from './apps';
 import {classifyFailure} from './failure';
 import {alertVerdict, ALERT_COMMAND, deleteCommand, FACTS_COMMAND, launchCommand, LAUNCH_IDS, outLines} from './probeguardcmd';
@@ -12,7 +12,7 @@ const fail = (e: unknown): ProbeResult => ({ok: false, text: clip(`FAILED (${cla
 export const GUARD_TESTS: ProbeTest[] = [
 	{
 		id: 'guardfacts', label: '45. Boot guard: what answers',
-		description: 'Reads the uptime, the webOS build, whether the Hearth input is listed, and what the TV\'s input and power methods answer. Reads only. Needs a rooted TV. Send the full line.',
+		description: 'Reads the uptime, the webOS build, whether the Ember input is listed, and what the TV\'s input and power methods answer. Reads only. Needs a rooted TV. Send the full line.',
 		run: () => exec(FACTS_COMMAND, 25000).then((out) => { const l = outLines(out); return l.length > 2 ? {ok: true, text: clip('OK: ' + l.join(' | '))} : {ok: false, text: 'NOTHING: no answer'}; }, fail)
 	},
 	{
@@ -26,8 +26,8 @@ export const GUARD_TESTS: ProbeTest[] = [
 		run: () => exec(LAUNCH_IDS.map(launchCommand).join('; '), 30000).then((out) => { const l = outLines(out); return l.length > 3 ? {ok: true, text: clip('OK: ' + l.join(' | '))} : {ok: false, text: 'NOTHING: no answer'}; }, fail)
 	},
 	{
-		id: 'guarddelete', manual: true, label: '48. Boot guard: delete the Hearth input',
-		description: 'Run it while the TV is on the Hearth input (add the input in Settings, switch to it, open Hearth from it). Reads the TV\'s last input, deletes the Hearth input, reads again. This REMOVES the Hearth input (add it again in Settings). Send the full line.',
+		id: 'guarddelete', manual: true, label: '48. Boot guard: delete the Ember input',
+		description: 'Run it while the TV is on the Ember input (add the input in Settings, switch to it, open Ember from it). Reads the TV\'s last input, deletes the Ember input, reads again. This REMOVES the Ember input (add it again in Settings). Send the full line.',
 		run: () => exec(deleteCommand(removeInputCommand()), 30000).then((out) => { const l = outLines(out); return l.length > 3 ? {ok: true, text: clip('OK: ' + l.join(' | '))} : {ok: false, text: 'NOTHING: no answer'}; }, fail)
 	}
 ];

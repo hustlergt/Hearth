@@ -25,7 +25,7 @@ const TOOLS = [
 	'echo "arch=$(uname -m) bits=$(getconf LONG_BIT 2>/dev/null)"'
 ].join('; ');
 
-const KEY_FILES = '/tmp/hearth-pk.';
+const KEY_FILES = '/tmp/ember-pk.';
 const KEY_WINDOW_S = 22;
 const KEYS_START = `rm -f ${KEY_FILES}*; for d in /dev/input/event*; do [ -e "$d" ] && (timeout ${KEY_WINDOW_S} cat "$d" > "${KEY_FILES}\${d##*/}" 2>/dev/null < /dev/null &); done; true`;
 // per device "#eventN", then "<hex code> <value hex>" for every key event (type 1): value 00 up, 01 down, 02 repeat
@@ -66,7 +66,7 @@ export function summariseKeys (out: string): {text: string; keys: number; hook: 
 
 export const APPS_JSON = 'https://raw.githubusercontent.com/rudra-avatar/Hearth/main/repo/apps.json';
 const IPK_URL = /^https:\/\/github\.com\/rudra-avatar\/Hearth\/releases\/download\/[A-Za-z0-9._\/-]+$/;
-export const FETCH = (url: string, out: string): string => `(wget -q -O ${out} "${url}" 2>/tmp/hearth-probe.err || curl -s -L -o ${out} "${url}" 2>>/tmp/hearth-probe.err)`;
+export const FETCH = (url: string, out: string): string => `(wget -q -O ${out} "${url}" 2>/tmp/ember-probe.err || curl -s -L -o ${out} "${url}" 2>>/tmp/ember-probe.err)`;
 
 /** The newest release's address, size and SHA-256 from the Homebrew list, or why not. */
 export function readRelease (json: string): {url: string; sha: string; size: number} | string {
@@ -82,14 +82,14 @@ export function readRelease (json: string): {url: string; sha: string; size: num
 
 function download (): Promise<ProbeResult> {
 	const t0 = Date.now();
-	return exec(`${FETCH(APPS_JSON, '/tmp/hearth-probe.json')}; head -c 6000 /tmp/hearth-probe.json; rm -f /tmp/hearth-probe.json; echo; echo "err=$(head -c 120 /tmp/hearth-probe.err 2>/dev/null)"; rm -f /tmp/hearth-probe.err`, 30000).then((out) => {
+	return exec(`${FETCH(APPS_JSON, '/tmp/ember-probe.json')}; head -c 6000 /tmp/ember-probe.json; rm -f /tmp/ember-probe.json; echo; echo "err=$(head -c 120 /tmp/ember-probe.err 2>/dev/null)"; rm -f /tmp/ember-probe.err`, 30000).then((out) => {
 		const cut = out.lastIndexOf('\nerr=');
 		const rel = readRelease(cut === -1 ? out : out.slice(0, cut));
 		if (typeof rel === 'string') return {ok: false, text: clip(`FAILED: ${rel}. ${cut === -1 ? '' : out.slice(cut + 1).trim()}`)};
-		const cmd = `rm -f /tmp/hearth-probe.ipk; s=$(date +%s); ${FETCH(rel.url, '/tmp/hearth-probe.ipk')}; e=$(date +%s); ` +
-			'echo "secs=$((e-s))"; echo "size=$(wc -c < /tmp/hearth-probe.ipk 2>/dev/null)"; ' +
-			'echo "sha=$( (sha256sum /tmp/hearth-probe.ipk || openssl dgst -sha256 /tmp/hearth-probe.ipk) 2>/dev/null | grep -o -E "[0-9a-f]{64}" | head -1)"; ' +
-			'echo "err=$(head -c 120 /tmp/hearth-probe.err 2>/dev/null)"; rm -f /tmp/hearth-probe.ipk /tmp/hearth-probe.err';
+		const cmd = `rm -f /tmp/ember-probe.ipk; s=$(date +%s); ${FETCH(rel.url, '/tmp/ember-probe.ipk')}; e=$(date +%s); ` +
+			'echo "secs=$((e-s))"; echo "size=$(wc -c < /tmp/ember-probe.ipk 2>/dev/null)"; ' +
+			'echo "sha=$( (sha256sum /tmp/ember-probe.ipk || openssl dgst -sha256 /tmp/ember-probe.ipk) 2>/dev/null | grep -o -E "[0-9a-f]{64}" | head -1)"; ' +
+			'echo "err=$(head -c 120 /tmp/ember-probe.err 2>/dev/null)"; rm -f /tmp/ember-probe.ipk /tmp/ember-probe.err';
 		return exec(cmd, 110000).then((res) => {
 			const get = (k: string): string => { const m = new RegExp('^' + k + '=(.*)$', 'm').exec(res); return m ? m[1].trim() : ''; };
 			const size = Number(get('size')) || 0;

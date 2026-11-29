@@ -1,4 +1,4 @@
-// Build-time switches. The weather widget can be left out of a build (HEARTH_WEATHER=0 npm run build): its code is
+// Build-time switches. The weather widget can be left out of a build (EMBER_WEATHER=0 npm run build): its code is
 // then removed from the bundle, not just hidden.
 
 declare const __WEATHER__: boolean | undefined;
@@ -7,7 +7,7 @@ export const WEATHER_ENABLED: boolean = typeof __WEATHER__ === 'undefined' ? tru
 
 declare const __TRANSIT__: boolean | undefined;
 
-/** The Basel departure board (HEARTH_TRANSIT=0 npm run build leaves it out: widget, fetching and the Settings tab are removed from the bundle). */
+/** The Basel departure board (EMBER_TRANSIT=0 npm run build leaves it out: widget, fetching and the Settings tab are removed from the bundle). */
 export const TRANSIT_ENABLED: boolean = typeof __TRANSIT__ === 'undefined' ? true : __TRANSIT__;
 
 /** The "Tests" tab (what a TV allows a web app to do) is in every build; Settings shows it with the Debug tab (Options → Show the Debug tab). */
@@ -20,5 +20,5 @@ export const LEGACY: boolean = typeof __LEGACY__ === 'undefined' ? false : __LEG
 
 declare const __NOROOT__: boolean | undefined;
 
-/** TEST BUILD ONLY (HEARTH_NOROOT=1): every root (Homebrew Channel) call fails at once without being made, to mock a non-root TV. */
+/** TEST BUILD ONLY (EMBER_NOROOT=1): every root (Homebrew Channel) call fails at once without being made, to mock a non-root TV. */
 export const NOROOT_MOCK: boolean = typeof __NOROOT__ === 'undefined' ? false : __NOROOT__;

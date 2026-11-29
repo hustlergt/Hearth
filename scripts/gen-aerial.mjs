@@ -6,7 +6,7 @@
 //
 // Writes public/saver/aerial/videos.json (one entry per clip: id, source, name key, place-name timestamps and one URL per
 // quality, the fall-backs worked out here so the QML only picks a key) and public/saver/aerial/strings-<lang>.json (only
-// the names those clips use, one file per Hearth language). The videos themselves are not copied: they are streamed
+// the names those clips use, one file per Ember language). The videos themselves are not copied: they are streamed
 // from Apple, Amazon and the AerialCommunity releases when the saver plays.
 
 import {mkdirSync, readFileSync, writeFileSync} from 'fs';
@@ -19,7 +19,7 @@ mkdirSync(out, {recursive: true});
 
 /** The feed's source names, as the short ids the settings and the QML use. */
 const SOURCES = {'Apple Aerials': 'apple', 'Amazon Fire OS': 'amazon', 'Jetson Creative': 'jetson', 'Robin Fourcade': 'robin'};
-/** Hearth's languages, and the aabytt locale file for each. */
+/** Ember's languages, and the aabytt locale file for each. */
 const LOCALES = {en: 'en-US', ar: 'ar-AE', de: 'de-DE', es: 'es-ES', fr: 'fr-FR', id: 'id-ID', pl: 'pl-PL', 'pt-BR': 'pt-BR', ru: 'ru-RU'};
 
 const feed = JSON.parse(readFileSync(join(src, 'assets/videos.json'), 'utf8'));

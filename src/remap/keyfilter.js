@@ -1,24 +1,24 @@
-// Hearth: reassignable remote buttons. A key filter for the TV's own window manager (surface-manager).
+// Ember: reassignable remote buttons. A key filter for the TV's own window manager (surface-manager).
 //
 // The TV decides what a remote button does in a chain of small JavaScript "key filters" that run inside
 // surface-manager (LG's Netflix / Prime Video / Disney+ buttons are handled there, for the IR remote and the
-// Magic Remote alike). Hearth's apply.sh adds this file to the front of that chain, in memory only
-// (configd setConfigs with "volatile": true), so a reboot without the boot link, or "Off" in Hearth,
+// Magic Remote alike). Ember's apply.sh adds this file to the front of that chain, in memory only
+// (configd setConfigs with "volatile": true), so a reboot without the boot link, or "Off" in Ember,
 // gives back the TV's own behaviour.
 //
 // Cost: one object lookup per key press. No timers, no polling, no extra process. The button map comes
 // from configd (tld.my.customlauncher.remap), pushed to this filter by a subscription, so a change in
-// Hearth applies at once.
+// Ember applies at once.
 //
 // Runs in the Qt JS engine of webOS 4 (ES5 only). Each filter file has its own scope; init() is called
 // when the chain is loaded. Every handler returns KeyPolicy.NextPolicy for anything it does not own,
 // so the rest of the chain (LG's filters) behaves exactly as before.
 
-var HEARTH_ID = 'tld.my.customlauncher';
+var EMBER_ID = 'tld.my.customlauncher';
 var CONFIG_NAME = 'tld.my.customlauncher.remap';
 var CAPTURE_MS = 60000;
 
-// Buttons known by name. The name (not the number) is what Hearth stores, so a map keeps working if a
+// Buttons known by name. The name (not the number) is what Ember stores, so a map keeps working if a
 // firmware numbers its keys differently. Any other button is stored as "#<code>".
 var KNOWN = ['Key_webOS_Netflix', 'Key_webOS_Amazon', 'Key_webOS_Disneyplus', 'Key_webOS_RakutenTV', 'Key_webOS_LGChannels',
 	'Key_webOS_USP', 'Key_webOS_New', 'Key_webOS_IVI', 'Key_webOS_Hotstar', 'Key_webOS_Globoplay', 'Key_webOS_Okko',
@@ -28,7 +28,7 @@ var KNOWN = ['Key_webOS_Netflix', 'Key_webOS_Amazon', 'Key_webOS_Disneyplus', 'K
 	'Key_webOS_LiveTVMenu', 'Key_webOS_ProgramList', 'Key_webOS_AspectRatio', 'Key_webOS_MagicLink', 'Key_webOS_LiveZoom'];
 
 // One button, different key names on different remotes: the Rakuten TV / Movies button is Key_webOS_USP on 2019
-// remotes (MR19, "KEY_MOVIES") and Key_webOS_RakutenTV on later ones. Hearth stores the name on the right.
+// remotes (MR19, "KEY_MOVIES") and Key_webOS_RakutenTV on later ones. Ember stores the name on the right.
 var ALIASES = {'Key_webOS_USP': 'Key_webOS_RakutenTV'};
 
 // Never taken over, so the remote can always be used to get out of a bad map: arrows, OK, Back, Exit,
@@ -40,113 +40,114 @@ var PROTECTED_WEBOS = ['Key_webOS_Back', 'Key_webOS_Exit', 'Key_webOS_Recent', '
 	'Key_webOS_Power', 'Key_webOS_LocalLeft', 'Key_webOS_LocalRight', 'Key_webOS_LocalUp', 'Key_webOS_LocalDown',
 	'Key_webOS_LocalEnter', 'Key_webOS_LocalPower', 'Key_webOS_VoiceBack', 'Key_webOS_VoiceExit'];
 
-var hearthNames = {};       // key code -> name
-var hearthProtected = {};   // key code -> true
-var hearthMap = {};         // name -> action
-var hearthCapture = 0;      // when Hearth asked for "press a button" (0: not waiting)
-var hearthHeld = {};        // key code -> true while a press this filter took is down (its release is taken too)
+var emberNames = {};       // key code -> name
+var emberProtected = {};   // key code -> true
+var emberMap = {};         // name -> action
+var emberCapture = 0;      // when Ember asked for "press a button" (0: not waiting)
+var emberHeld = {};        // key code -> true while a press this filter took is down (its release is taken too)
 
-function hearthLog (msgId, info) {
+function emberLog (msgId, info) {
 	try { pmLog.info(msgId, info || {}); } catch (e) { /* logging is best effort */ }
 	try { console.log(msgId + ' ' + JSON.stringify(info || {})); } catch (e2) { /* the second route (P61b): pmLog may not exist here */ }
 }
 
 function init () {
 	try {
-	hearthNames = {};
-	hearthProtected = {};
-	hearthHeld = {};
+	emberNames = {};
+	emberProtected = {};
+	emberHeld = {};
 	var i, code;
 	for (i = 0; i < KNOWN.length; i++) {
 		code = WebOS[KNOWN[i]];
-		if (typeof code === 'number' && !hearthNames[code]) hearthNames[code] = KNOWN[i];
+		if (typeof code === 'number' && !emberNames[code]) emberNames[code] = KNOWN[i];
 	}
 	for (i = 0; i < PROTECTED_QT.length; i++) {
 		code = Qt[PROTECTED_QT[i]];
-		if (typeof code === 'number') hearthProtected[code] = true;
+		if (typeof code === 'number') emberProtected[code] = true;
 	}
 	for (i = 0; i < PROTECTED_WEBOS.length; i++) {
 		code = WebOS[PROTECTED_WEBOS[i]];
-		if (typeof code === 'number') hearthProtected[code] = true;
+		if (typeof code === 'number') emberProtected[code] = true;
 	}
 	lunaCall.subscribe('com.webos.service.config', '/getConfigs',
-		JSON.stringify({'configNames': [CONFIG_NAME], 'subscribe': true}), hearthOnConfig);
-	hearthLog('HEARTH_REMAP_LOADED', {});
+		JSON.stringify({'configNames': [CONFIG_NAME], 'subscribe': true}), emberOnConfig);
+	emberLog('EMBER_REMAP_LOADED', {});
 	} catch (e) {
 		// a TV whose key filter objects differ: stay out of the way, every key goes on to the TV's own filters
-		hearthMap = {};
-		hearthLog('HEARTH_REMAP_INIT_ERROR', {'error': String(e)});
+		emberMap = {};
+		emberLog('EMBER_REMAP_INIT_ERROR', {'error': String(e)});
 	}
 }
 
-function hearthOnConfig (payload) {
+function emberOnConfig (payload) {
 	try {
 		var ret = JSON.parse(payload);
 		var c = ret && ret.configs ? ret.configs[CONFIG_NAME] : null;
-		hearthMap = c && c.on && c.keys ? c.keys : {};
-		hearthCapture = c && c.on && c.capture ? Date.now() : 0;
-		hearthLog('HEARTH_REMAP_MAP', {'buttons': Object.keys(hearthMap).length, 'capture': !!hearthCapture});
+		emberMap = c && c.on && c.keys ? c.keys : {};
+		emberCapture = c && c.on && c.capture ? Date.now() : 0;
+		emberLog('EMBER_REMAP_MAP', {'buttons': Object.keys(emberMap).length, 'capture': !!emberCapture});
 	} catch (e) {
-		hearthMap = {};
-		hearthCapture = 0;
+		emberMap = {};
+		emberCapture = 0;
 	}
 }
 
-function hearthNameOf (key) {
-	var name = hearthNames[key] || ('#' + key);
+function emberNameOf (key) {
+	var name = emberNames[key] || ('#' + key);
 	return ALIASES[name] || name;
 }
 
-function hearthLaunch (id, params) {
+function emberLaunch (id, params) {
 	applicationManager.launch(id, JSON.stringify(params || {}));
 }
 
-function hearthRun (action) {
-	if (action.t === 'app' && action.id) hearthLaunch(action.id, action.p);
+function emberRun (action) {
+	if (action.t === 'app' && action.id) emberLaunch(action.id, action.p);
 	else if (action.t === 'mute') volume.mute();
 	// 't: none' does nothing: the button is switched off
 }
 
+// The handler keeps its old name on purpose: the TV's key filter list (and apply.sh, which removes it again) refer to it by name.
 function hearthRemap (key, pressed, autoRepeat) {
 	try {
 		// the release (and repeats) of a press this filter took belong to it too; a new press starts over
 		// (in case a release was ever lost)
-		if (pressed && !autoRepeat) delete hearthHeld[key];
-		if (hearthHeld[key]) {
-			if (!pressed) delete hearthHeld[key];
+		if (pressed && !autoRepeat) delete emberHeld[key];
+		if (emberHeld[key]) {
+			if (!pressed) delete emberHeld[key];
 			return KeyPolicy.Accepted;
 		}
-		if (!pressed || hearthProtected[key]) return KeyPolicy.NextPolicy;
+		if (!pressed || emberProtected[key]) return KeyPolicy.NextPolicy;
 
-		var name = hearthNameOf(key);
+		var name = emberNameOf(key);
 
-		// "Press the button to reassign": only while Hearth is in front and asked for it, for one minute
-		if (hearthCapture) {
-			if (Date.now() - hearthCapture > CAPTURE_MS) hearthCapture = 0;
+		// "Press the button to reassign": only while Ember is in front and asked for it, for one minute
+		if (emberCapture) {
+			if (Date.now() - emberCapture > CAPTURE_MS) emberCapture = 0;
 			else {
 				// (P61b: no check of the app in front: that property may not exist on every firmware; the wait lasts
-				// one minute at most and Hearth cancels it when its screen closes)
-				hearthCapture = 0;
-				hearthHeld[key] = true;
-				hearthLog('HEARTH_REMAP_CAPTURED', {'button': name});
-				hearthLaunch(HEARTH_ID, {'hearthRemapKey': name});
+				// one minute at most and Ember cancels it when its screen closes)
+				emberCapture = 0;
+				emberHeld[key] = true;
+				emberLog('EMBER_REMAP_CAPTURED', {'button': name});
+				emberLaunch(EMBER_ID, {'emberRemapKey': name});
 				return KeyPolicy.Accepted;
 			}
 		}
 
-		var action = hearthMap[name] || hearthMap[hearthNames[key] || ''];
+		var action = emberMap[name] || emberMap[emberNames[key] || ''];
 		if (!action || !action.t) return KeyPolicy.NextPolicy;
 		// the TV is not taking app launches just now (first-time setup, an alert on screen): leave it to the TV
 		if (action.t === 'app' && !access.keyAction.launchApp) return KeyPolicy.NextPolicy;
 
-		hearthHeld[key] = true;
+		emberHeld[key] = true;
 		if (!autoRepeat) {
-			hearthLog('HEARTH_REMAP_PRESS', {'button': name, 'action': action.t, 'id': action.id || ''});
-			hearthRun(action);
+			emberLog('EMBER_REMAP_PRESS', {'button': name, 'action': action.t, 'id': action.id || ''});
+			emberRun(action);
 		}
 		return KeyPolicy.Accepted;
 	} catch (e) {
-		hearthLog('HEARTH_REMAP_ERROR', {'error': String(e)});
+		emberLog('EMBER_REMAP_ERROR', {'error': String(e)});
 		return KeyPolicy.NextPolicy;
 	}
 }

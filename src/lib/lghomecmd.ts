@@ -1,10 +1,10 @@
-// Opening LG's own Home screen from Hearth (tile and button job), the part that needs no TV: the small script and its names.
+// Opening LG's own Home screen from Ember (tile and button job), the part that needs no TV: the small script and its names.
 // Pure strings (no imports), so a shell test can run the script on a fake TV. See lghome.ts for the part that runs it.
 //
 // webOS 4 and later: LG Home is an app (com.webos.app.home); the script launches it.
 // webOS 3: there is no such app, Home is an overlay of the window manager. The script then sends the Home key (773) to the key
 // device the TV itself reads, the way a real Home press arrives; the key hook sits before that point, so a Home button mapped
-// to Hearth does not catch it (reported on a 3.4.3 TV by James18232, issue #36; 2.1.3: the remote-named device comes first).
+// to Ember does not catch it (reported on a 3.4.3 TV by James18232, issue #36; 2.1.3: the remote-named device comes first).
 
 export const LGHOME_ID = 'com.webos.app.home';
 export const LGHOME_DIR = '/media/developer/launcher-homekey';
@@ -12,34 +12,34 @@ export const LGHOME_SCRIPT = `${LGHOME_DIR}/lghome.sh`;
 /** a hand-written device name (one line, e.g. event3) overrides the automatic choice */
 export const LGHOME_DEVICE_FILE = `${LGHOME_DIR}/lghome.dev`;
 export const LGHOME_MARK = 'lghome-v4';
-/** Hearth's own app id and the launch parameter that asks it to learn the Home key (phase 3a: the button job has no screen of its own). */
-export const LGHOME_HEARTH_ID = 'tld.my.customlauncher';
-export const LGHOME_LEARN_PARAM = 'hearthLgHomeLearn';
-export const LGHOME_LOG = '/tmp/hearth-lghome.log';
+/** Ember's own app id and the launch parameter that asks it to learn the Home key (phase 3a: the button job has no screen of its own). */
+export const LGHOME_EMBER_ID = 'tld.my.customlauncher';
+export const LGHOME_LEARN_PARAM = 'emberLgHomeLearn';
+export const LGHOME_LOG = '/tmp/ember-lghome.log';
 /** The command a remote button runs (key hook `exec` entry). */
 export const LGHOME_COMMAND = `sh ${LGHOME_SCRIPT}`;
 export const HOME_KEY = 773;
 
 /** The script. Without an argument: launch LG Home, and when the TV refuses (no such app) send the Home key. With `inject`: only the key.
- *  Phase 3a: when the launch is refused and no `lghome.dev` exists, the script opens Hearth with the parameter `hearthLgHomeLearn` instead of
- *  guessing (`lghome=ok learn-prompt`); Hearth then asks for one real Home press and learns the device (the button job has no screen of its own).
+ *  Phase 3a: when the launch is refused and no `lghome.dev` exists, the script opens Ember with the parameter `emberLgHomeLearn` instead of
+ *  guessing (`lghome=ok learn-prompt`); Ember then asks for one real Home press and learns the device (the button job has no screen of its own).
  *  With `learn [seconds]`: listen for a real Home press (773) on the devices that can send it and store the device that heard it in
  *  `lghome.dev` (2.1.4, issue #36); prints `lghome=learned <device>` or `lghome=fail nothing heard`.
- *  Prints one line `lghome=ok launch|key <device>` or `lghome=fail <reason>` and logs it. HEARTH_PROC / HEARTH_DEVDIR / HEARTH_LOG /
- *  HEARTH_DEVFILE / HEARTH_SLEEP / HEARTH_TMP point it at a fake TV in tests.
+ *  Prints one line `lghome=ok launch|key <device>` or `lghome=fail <reason>` and logs it. EMBER_PROC / EMBER_DEVDIR / EMBER_LOG /
+ *  EMBER_DEVFILE / EMBER_SLEEP / EMBER_TMP point it at a fake TV in tests.
  *  Key device: `lghome.dev` when it exists; otherwise the first device that can send 773, devices named like a remote FIRST (a 3.4.3 TV
  *  reads its remote from `LGE M-RCU - Builtin [0]`; another device listed before it took the key and did nothing). ONE key to ONE device
  *  per press (2.1.4: the 2.1.3 retry on the next device sent a second Home key, which closed LG Home again: `tried event1 event3`). */
 export const LGHOME_SCRIPT_TEXT = [
 	'#!/bin/sh',
-	`# ${LGHOME_MARK}: open LG Home (launch; on webOS 3 send the Home key). Written by Hearth.`,
+	`# ${LGHOME_MARK}: open LG Home (launch; on webOS 3 send the Home key). Written by Ember.`,
 	'PATH=/usr/sbin:/usr/bin:/sbin:/bin:$PATH',
-	`LOG=\${HEARTH_LOG:-${LGHOME_LOG}}`,
-	'PROC=${HEARTH_PROC:-/proc/bus/input/devices}',
-	'DEVDIR=${HEARTH_DEVDIR:-/dev/input}',
-	`DEVFILE=\${HEARTH_DEVFILE:-${LGHOME_DEVICE_FILE}}`,
-	'SLP=${HEARTH_SLEEP:-sleep}',
-	'TMP=${HEARTH_TMP:-/tmp/hearth-lghome-learn}',
+	`LOG=\${EMBER_LOG:-${LGHOME_LOG}}`,
+	'PROC=${EMBER_PROC:-/proc/bus/input/devices}',
+	'DEVDIR=${EMBER_DEVDIR:-/dev/input}',
+	`DEVFILE=\${EMBER_DEVFILE:-${LGHOME_DEVICE_FILE}}`,
+	'SLP=${EMBER_SLEEP:-sleep}',
+	'TMP=${EMBER_TMP:-/tmp/ember-lghome-learn}',
 	'say() { echo "$1"; echo "$(date \'+%H:%M:%S\') up=$(cut -d. -f1 /proc/uptime 2>/dev/null)s $1" >> "$LOG" 2>/dev/null; }',
 	'if [ "$1" != inject ] && [ "$1" != learn ]; then',
 	'\tU=luna://com.webos.applicationManager',
@@ -47,9 +47,9 @@ export const LGHOME_SCRIPT_TEXT = [
 	'\tcase "$r" in',
 	'\t\t*\'"returnValue": true\'*|*\'"returnValue":true\'*) say "lghome=ok launch"; exit 0 ;;',
 	'\tesac',
-	// phase 3a: the TV refused LG Home (webOS 3) and no key device is known yet: open Hearth, which asks for one real Home press and learns it
+	// phase 3a: the TV refused LG Home (webOS 3) and no key device is known yet: open Ember, which asks for one real Home press and learns it
 	'\tif [ ! -s "$DEVFILE" ]; then',
-	`\t\tr=$(luna-send -n 1 -w 5000 $U/launch '{"id":"${LGHOME_HEARTH_ID}","params":{"${LGHOME_LEARN_PARAM}":true}}' 2>&1 </dev/null | tr -d '\\n')`,
+	`\t\tr=$(luna-send -n 1 -w 5000 $U/launch '{"id":"${LGHOME_EMBER_ID}","params":{"${LGHOME_LEARN_PARAM}":true}}' 2>&1 </dev/null | tr -d '\\n')`,
 	'\t\tcase "$r" in',
 	'\t\t\t*\'"returnValue": true\'*|*\'"returnValue":true\'*) say "lghome=ok learn-prompt"; exit 0 ;;',
 	'\t\tesac',
@@ -57,7 +57,7 @@ export const LGHOME_SCRIPT_TEXT = [
 	'fi',
 	`dev=$(cat "$DEVFILE" 2>/dev/null | head -n 1 | tr -cd 'A-Za-z0-9')`,
 	'[ "$1" = learn ] && dev=',
-	'bits=${HEARTH_BITS:-$(getconf LONG_BIT 2>/dev/null)}; [ "$bits" = 64 ] || bits=32',
+	'bits=${EMBER_BITS:-$(getconf LONG_BIT 2>/dev/null)}; [ "$bits" = 64 ] || bits=32',
 	'list=$dev',
 	'if [ -z "$dev" ]; then',
 	`\tlist=$(awk -v W=$bits -v B=${HOME_KEY} '`,

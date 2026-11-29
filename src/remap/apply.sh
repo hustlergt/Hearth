@@ -1,5 +1,5 @@
 #!/bin/sh
-# Hearth: reassignable remote buttons. Puts Hearth's key filter (keyfilter.js) at the front of the TV's key
+# Ember: reassignable remote buttons. Puts Ember's key filter (keyfilter.js) at the front of the TV's key
 # filter chain and hands it the button map, or takes it out again. Everything is set in configd's memory
 # ("volatile": true): nothing on the TV's storage is changed, and without the boot link a restart gives back
 # the TV's own behaviour.
@@ -13,11 +13,11 @@
 #                   keyfilter.js changed: the TV only reads the file when the chain changes)
 #   apply.sh off    take the filter and the map out
 #   apply.sh capture / nocapture
-#                   tell the filter that Hearth is waiting for one button press ("Press a button"), or not any more
+#                   tell the filter that Ember is waiting for one button press ("Press a button"), or not any more
 #
 # Prints one word: applied, removed, launcher-missing, files-missing, unsupported (this TV has no key filter list in
 # configd, so there is nothing to add to) or failed.
-# Run at boot by a link in /var/lib/webosbrew/init.d, and by Hearth when the setting changes or Hearth opens.
+# Run at boot by a link in /var/lib/webosbrew/init.d, and by Ember when the setting changes or Ember opens.
 
 REMAP="${REMAP:-/media/developer/launcher-remap}"
 LAUNCHER="${LAUNCHER:-/media/developer/apps/usr/palm/applications/tld.my.customlauncher}"
@@ -108,7 +108,7 @@ if [ -z "$list" ]; then
     echo failed
     exit 1
 fi
-# the list without Hearth's entry (wherever it is, whatever its path)
+# the list without Ember's entry (wherever it is, whatever its path)
 stock="$(printf '%s' "$list" | sed -e 's/{[^}]*"hearthRemap"[^}]*}//g' -e 's/,,*/,/g' -e 's/\[,/[/' -e 's/,\]/]/')"
 
 if [ "$mode" = reload ] && [ "$stock" != "$list" ]; then
@@ -142,7 +142,7 @@ if ! readmap; then
 fi
 
 if [ "$stock" = "$list" ]; then
-    # not in place yet: Hearth's filter goes first, the TV's own filters follow unchanged
+    # not in place yet: Ember's filter goes first, the TV's own filters follow unchanged
     if [ "$stock" = "[]" ]; then wanted="[$ENTRY]"; else wanted="[$ENTRY,${stock#[}"; fi
     payload="{\"volatile\":true,\"configs\":{\"$FILTERS\":$wanted,\"$MAPNAME\":$map}}"
 else

@@ -7,7 +7,7 @@ import {
 	type HookStatus, type Outcome
 } from '../lib/homekey';
 import {
-	DETECT_KEEP_MS, HOME_CODES, autoPick, describeBind, hearthCodes, isGuardBind, isHearthBind, isHomeCode, stripGuard, isProtected, keyLabel, rankDetected, type AutoResult,
+	DETECT_KEEP_MS, HOME_CODES, autoPick, describeBind, emberCodes, isGuardBind, isEmberBind, isHomeCode, stripGuard, isProtected, keyLabel, rankDetected, type AutoResult,
 	type DetectedKey, type Keybinds
 } from '../lib/homekeycore';
 import {beginListening, endListening, listening, pressedKeys, resumeListening} from '../lib/keydetect';
@@ -18,17 +18,17 @@ import {RemoteDrawing} from '../components/RemoteDrawing';
 import {REMOTE_NAMES, nextModel, remoteLayout, type RemoteModel} from '../lib/remotedraw';
 import {t as tt} from '../i18n';
 
-// "Home button opens Hearth" (test build). Hearth starts its own key engine when this screen opens (no other app needed).
+// "Home button opens Ember" (test build). Ember starts its own key engine when this screen opens (no other app needed).
 // The screen finds which button number the remote's Home button sends by reading the engine's log while the user presses
 // it, offers what it saw (and, as a fallback when the Home button is not seen, LG's three known Home codes, 773 first),
-// asks once, and then writes Hearth's entry into the keybinds file.
+// asks once, and then writes Ember's entry into the keybinds file.
 
 interface Props {
 	onClose: () => void;
 	/** P61c: the remote drawn beside the list, and how to change it */
 	model: RemoteModel;
 	onModel: (m: RemoteModel) => void;
-	/** the button that now opens Hearth (null: none), so the Options row can show it */
+	/** the button that now opens Ember (null: none), so the Options row can show it */
 	onChanged: (code: number | null) => void;
 	onToast: (text: string, kind?: 'info' | 'error') => void;
 	/** K1/U3: a mapping ended, automatic or chosen (also when this screen was left meanwhile): the app shows the pop-up and the row */
@@ -64,7 +64,7 @@ export function HomeKey ({onClose: closeScreen, model, onModel, onChanged, onToa
 	// gate: 'check' = reading the state; 'ask' = button settings or a running hook already exist, the user must say yes first; 'go'
 	const [gate, setGate] = useState<'check' | 'ask' | 'go'>(isWebOS() ? 'check' : 'go');
 	const [foreign, setForeign] = useState<string[]>([]);
-	// a button was just set: Hearth stopped listening and does not start again until the screen is opened again (or asked to)
+	// a button was just set: Ember stopped listening and does not start again until the screen is opened again (or asked to)
 	const [stopped, setStopped] = useState(false);
 	const [busy, setBusy] = useState('');
 	const [result, setResult] = useState<Outcome | null>(null);
@@ -75,7 +75,7 @@ export function HomeKey ({onClose: closeScreen, model, onModel, onChanged, onToa
 	const onTv = isWebOS();
 
 	useEffect(() => () => { alive.current = false; }, []);
-	// Z: leaving by Back or *No, go back* ends the listening (the key files go, a later start of Hearth does not reopen this screen); a Home press does not come through here
+	// Z: leaving by Back or *No, go back* ends the listening (the key files go, a later start of Ember does not reopen this screen); a Home press does not come through here
 	const onClose = () => { if (onTv) endListening(); closeScreen(); };
 
 	/** Input Hook's state and its keybinds file. */
@@ -102,7 +102,7 @@ export function HomeKey ({onClose: closeScreen, model, onModel, onChanged, onToa
 	/** Start the key engine if it is not running in this boot, then look at its state and start listening to its log. */
 	const go = (s: HookStatus, mapped = false) => {
 		setGate('go');
-		if (mapped) setStopped(true);       // a button of Hearth's is set: the engine stays (it is the Home key), but nothing listens until asked
+		if (mapped) setStopped(true);       // a button of Ember's is set: the engine stays (it is the Home key), but nothing listens until asked
 		(s.injected && s.ready ? Promise.resolve(null) : startEngine())
 			.then((o) => { if (o && alive.current) setEngine(o); })
 			.catch((e) => { if (alive.current) setProblem(failureText(e, tt('homekey.startTheKeyEngine'))); })
@@ -110,15 +110,15 @@ export function HomeKey ({onClose: closeScreen, model, onModel, onChanged, onToa
 	};
 
 	// First look at what is already there. Nothing is started while button settings of someone else exist and the user has
-	// not said yes (unless Hearth already has a button of its own set: the user said yes then).
+	// not said yes (unless Ember already has a button of its own set: the user said yes then).
 	useEffect(() => {
 		if (!onTv) return;
 		Promise.all([readStatus(), readBinds()]).then(([s, r]) => {
 			if (!alive.current) return;
 			setStatus(s);
 			if (r.ok) { setBinds(stripGuard(r.binds)); setBindsWhy(''); } else { setBinds(null); setBindsWhy(r.why); }
-			const others = r.ok ? Object.keys(r.binds).filter((k) => !isHearthBind(r.binds[k]) && !isGuardBind(r.binds[k])) : [];
-			const ours = r.ok && hearthCodes(stripGuard(r.binds)).length > 0;
+			const others = r.ok ? Object.keys(r.binds).filter((k) => !isEmberBind(r.binds[k]) && !isGuardBind(r.binds[k])) : [];
+			const ours = r.ok && emberCodes(stripGuard(r.binds)).length > 0;
 			if (r.ok && others.length && !ours) {
 				setForeign(others.slice(0, 3).map((k) => `button ${/^\d+$/.test(k) ? keyLabel(Number(k)) : k} ${describeBind(r.binds[k])}`).concat(others.length > 3 ? [`and ${others.length - 3} more`] : []));
 				setGate('ask');
@@ -203,13 +203,13 @@ export function HomeKey ({onClose: closeScreen, model, onModel, onChanged, onToa
 	const codeDetail = (code: number, lead: string): string => {
 		if (isProtected(code)) return tt('homekey.notUsableThisButtonIs');
 		const b = bindOf(code);
-		if (isHearthBind(b)) return tt('homekey.hearthOpensFromThisButton');
+		if (isEmberBind(b)) return tt('homekey.hearthOpensFromThisButton');
 		if (b) return tt('homekey.thisButtonAlreadyV1Choosing', {v1: describeBind(b)});
 		return lead;
 	};
 
 	// ----- the rows -----
-	const mapped = binds ? hearthCodes(binds) : [];
+	const mapped = binds ? emberCodes(binds) : [];
 	const rows: Row[] = [];
 
 	if (gate === 'check' && onTv) {
@@ -223,7 +223,7 @@ export function HomeKey ({onClose: closeScreen, model, onModel, onChanged, onToa
 		const existing = bindOf(pending);
 		rows.push({
 			key: 'yes', label: tt('homekey.yesMakeButtonOpen', {keyLabel: keyLabel(pending)}), icon: 'pin',
-			detail: existing && !isHearthBind(existing) ? tt('homekey.itNowRemoveHere', {describeBind: describeBind(existing)}) : tt('homekey.youCanRemoveThis'),
+			detail: existing && !isEmberBind(existing) ? tt('homekey.itNowRemoveHere', {describeBind: describeBind(existing)}) : tt('homekey.youCanRemoveThis'),
 			run: () => apply(pending)
 		});
 		rows.push({key: 'no', label: tt('homekey.noGoBack2'), detail: tt('homekey.nothingIsChanged'), icon: 'default', run: () => { setPending(null); setIndex(0); }});

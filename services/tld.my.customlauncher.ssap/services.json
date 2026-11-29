@@ -1,10 +1,10 @@
 {
   "id": "tld.my.customlauncher.ssap",
-  "description": "Hearth SSAP helper",
+  "description": "Ember SSAP helper",
   "services": [
     {
       "name": "tld.my.customlauncher.ssap",
-      "description": "Hearth SSAP helper"
+      "description": "Ember SSAP helper"
     }
   ]
 }

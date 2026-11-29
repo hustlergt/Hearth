@@ -1,10 +1,10 @@
 // Probe tests 56-57 (Tests tab only, 2.0.3 R2-b1): install the newest GitHub release through root exec, then read what
-// happened. 56 REPLACES the running Hearth with the release (the release is older than this build; Hearth may close or
+// happened. 56 REPLACES the running Ember with the release (the release is older than this build; Ember may close or
 // restart; settings should stay). The work runs in a detached script, so the answer can be read afterwards (57).
 
 import {exec} from './apps';
 import {classifyFailure} from './failure';
-import {HEARTH_VERSION} from '../config/version';
+import {EMBER_VERSION} from '../config/version';
 import {APPS_JSON, FETCH} from './probemore';
 import {INSTALL_ID, INSTALL_LOG, installLaunch, installTarget, installText, installWorked, parseInstallLog} from './probeinstallcmd';
 import type {ProbeResult, ProbeTest} from './probe';
@@ -24,12 +24,12 @@ function poll (until: number): Promise<string> {
 }
 
 function install (): Promise<ProbeResult> {
-	return exec(`${FETCH(APPS_JSON, '/tmp/hearth-probe.json')}; head -c 6000 /tmp/hearth-probe.json; rm -f /tmp/hearth-probe.json /tmp/hearth-probe.err`, 30000).then((json) => {
+	return exec(`${FETCH(APPS_JSON, '/tmp/ember-probe.json')}; head -c 6000 /tmp/ember-probe.json; rm -f /tmp/ember-probe.json /tmp/ember-probe.err`, 30000).then((json) => {
 		const target = installTarget(json);
 		if (typeof target === 'string') return {ok: false, text: `FAILED: ${target}`};
 		return exec(installLaunch(target), 15000).then(() => poll(Date.now() + 110000)).then((out) => {
 			const l = parseInstallLog(out);
-			return {ok: installWorked(l), text: clip(`${installWorked(l) ? 'OK' : l.ended || l.stopped ? 'FAILED' : 'UNKNOWN'}: ${installText(l)}. Was running ${HEARTH_VERSION}`)};
+			return {ok: installWorked(l), text: clip(`${installWorked(l) ? 'OK' : l.ended || l.stopped ? 'FAILED' : 'UNKNOWN'}: ${installText(l)}. Was running ${EMBER_VERSION}`)};
 		});
 	}, fail);
 }
@@ -40,19 +40,19 @@ function read (): Promise<ProbeResult> {
 		const l = parseInstallLog(cut === -1 ? out : out.slice(0, cut));
 		const info = out.indexOf('#appinfo');
 		const installed = info === -1 ? '' : out.slice(info + 8).trim().replace(/\n/g, ' ');
-		return {ok: installWorked(l), text: clip(`${installWorked(l) ? 'OK' : 'NO RESULT'}: ${installText(l)}. Running ${HEARTH_VERSION}; installed files say ${installed || 'unknown'}`)};
+		return {ok: installWorked(l), text: clip(`${installWorked(l) ? 'OK' : 'NO RESULT'}: ${installText(l)}. Running ${EMBER_VERSION}; installed files say ${installed || 'unknown'}`)};
 	}, fail);
 }
 
 export const INSTALL_TESTS: ProbeTest[] = [
 	{
 		id: 'installrel', manual: true, label: '56. Install the GitHub release (replaces this build)',
-		description: 'Downloads the newest release .ipk from GitHub (into /media/developer, then /tmp if the service does not find it), checks its SHA-256, installs it over Hearth (appInstallService dev/install) through root commands and deletes the file (detached, 20 MB, up to 2 minutes). The release is OLDER than this build, so Hearth may close or restart and this build is gone afterwards. Make a settings backup first. Needs a rooted TV and internet.',
+		description: 'Downloads the newest release .ipk from GitHub (into /media/developer, then /tmp if the service does not find it), checks its SHA-256, installs it over Ember (appInstallService dev/install) through root commands and deletes the file (detached, 20 MB, up to 2 minutes). The release is OLDER than this build, so Ember may close or restart and this build is gone afterwards. Make a settings backup first. Needs a rooted TV and internet.',
 		run: install
 	},
 	{
 		id: 'installlog', label: '57. Read the install log',
-		description: 'Reads /tmp/hearth-install.log from test 56 and the installed version. Use it when Hearth was closed or restarted during 56. Reads only. Needs a rooted TV.',
+		description: 'Reads /tmp/ember-install.log from test 56 and the installed version. Use it when Ember was closed or restarted during 56. Reads only. Needs a rooted TV.',
 		run: read
 	}
 ];
