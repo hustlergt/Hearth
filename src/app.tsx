@@ -22,6 +22,7 @@ import {Recents} from './screens/Recents';
 import {ControlCenter} from './screens/ControlCenter';
 import {colorOpens} from './lib/controlcenter';
 import {Drawer} from './screens/Drawer';
+import {powerOnReason, showPowerOnSplash, startParams} from './lib/poweronsplash';
 import {lazyTab} from './lib/lazytab';
 import {SourceEditor} from './screens/SourceEditor';
 import {cardFromFile, iconFromFile} from './lib/customicon';
@@ -557,6 +558,11 @@ export function App () {
 				log(`remap: relaunch while waiting: event ${(shown || 'none').slice(0, 80)}, button ${pressed || 'none'}`);
 			}
 			if (pressed && captureOn.current) { setCaptured((c) => ({name: pressed, seq: (c ? c.seq : 0) + 1})); return; }
+			// the TV was switched on while Ember was kept in memory: the power-on splash. The params come in the event; PalmSystem's are
+			// read only when the event has none (they may still hold the power-on reason of the page's own start, which a later Home
+			// press must not repeat)
+			const onReason = detail !== undefined && detail !== null ? powerOnReason(detail) : powerOnReason(startParams());
+			if (onReason) showPowerOnSplash(onReason, true);
 			setScreen(keepKeyMapper); setMenu(null); setRecents(false); setControl(false); setDrawer(false); setWakes((n) => n + 1);
 			clearLaunchZoom();
 			// a burst of presses makes one note and one touch set per 2.5 s

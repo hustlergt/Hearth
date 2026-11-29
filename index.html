@@ -8,6 +8,9 @@
       /* First paint: the splash picture (the same one the TV shows while the app opens) until the app draws into #root */
       .boot-splash { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000 url(./splash.png) 50% 50% no-repeat; background-size: contain; }
       #root:not(:empty) + .boot-splash { display: none; }
+      /* the power-on splash (lib/poweronsplash.ts): the same picture over the home screen until LG's start-up cover has lifted, then a fade */
+      .poweron-splash { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1000; background: #000 url(./splash.png) 50% 50% no-repeat; background-size: contain; opacity: 1; -webkit-transition: opacity 450ms ease-out; transition: opacity 450ms ease-out; }
+      .poweron-splash--out { opacity: 0; }
     </style>
     <script type="module" src="./src/main.tsx"></script>
   </head>
