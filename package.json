@@ -1,8 +1,8 @@
 {
-  "name": "custom-launcher",
+  "name": "ember",
   "version": "2.1.5",
   "private": true,
-  "description": "Custom home screen for LG webOS TVs: clock, apps row, wallpaper and USB slideshow",
+  "description": "Ember: a custom home screen for LG webOS TVs, an unofficial fork of Hearth: clock, apps row, wallpaper and USB slideshow",
   "type": "module",
   "scripts": {
     "dev": "vite",
