@@ -47,7 +47,7 @@ rm -f /home/root/.config/lginputhook/keybinds.json
 
 - **Check for updates says *Could not check*.** The TV could not reach the internet or the list. Check the TV's internet and press OK again. It never looks by itself.
 - **The update bar stays at 0 or the install fails.** Wait a minute first; the TV can be slow. If it fails, nothing is changed and a button opens the Homebrew Channel, where you can update by hand.
-- **The Settings tile is gone.** You hid it on purpose. Hold OK on any app and choose **Hearth Settings**, or press Down five times on the Home screen to show the tile until Hearth restarts. Then turn off **Hide the Hearth Settings tile** in Look -> Home row.
+- **The Settings tile is gone.** You hid it on purpose. Hold OK on any app and choose **Hearth Settings**, or press Down on the bottom row of the Home screen and choose **Hearth Settings** at the end of the app drawer. Then turn off **Hide the Hearth Settings tile** in Look -> Home row.
 - **Hold OK does nothing.** Turn the TV off and on again (unplug it for a minute). That fixed it for users. The cause is not known.
 - **The LG Home tile does not open on webOS 3.** Reported on one TV; the cause is not known.
 - **A picture will not show.** The message says why: over 8 MB, over 25 megapixels, or not a picture.

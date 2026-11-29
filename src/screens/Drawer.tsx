@@ -1,0 +1,69 @@
+import {useCallback, useRef, useState} from 'preact/hooks';
+import {Grid} from '../components/Grid';
+import type {TileModel} from '../components/Tile';
+import {useKeys, clamp, type NavKey} from '../hooks/useKeys';
+import {useOkPress} from '../hooks/useOkPress';
+import {LAYOUT} from '../theme/tokens';
+import {drawerStep} from '../lib/drawer';
+import {t as tt} from '../i18n';
+
+interface Props {
+	/** every app, hidden ones too, A-Z, then LG Home and Settings */
+	items: TileModel[];
+	/** the app list has not arrived yet (first start): say so above the system tiles */
+	loading?: boolean;
+	/** the home row's tile shape id (lib/tileshape.ts), so the drawer's tiles match the row */
+	shape: string;
+	/** false while a dialog is drawn over the drawer */
+	active: boolean;
+	onActivate: (item: TileModel) => void;
+	/** OK held on a tile: the app's menu (Show on the home screen for a hidden app, Uninstall, ...) */
+	onLongPress: (item: TileModel) => void;
+	onClose: () => void;
+}
+
+/** Grid height at 1080p: the screen less the sheet's top gap, its header and the padding under it. */
+const GRID_HEIGHT = 840;
+
+/** The app drawer (Down on the bottom row of the home screen): every installed app in a grid, hidden ones too.
+ *  The arrows move, OK opens, holding OK opens the app's menu, Up on the top line or Back closes it. */
+export function Drawer ({items, loading, active, shape, onActivate, onLongPress, onClose}: Props) {
+	const [index, setIndex] = useState(0);
+	const count = items.length;
+	const cols = LAYOUT.gridColumns;
+	const at = clamp(index, 0, Math.max(0, count - 1));
+
+	// the handler reads the position from a ref and moves with functional updates, so quick presses never act on a stale one
+	const atRef = useRef(at);
+	atRef.current = at;
+	const closeRef = useRef(onClose);
+	closeRef.current = onClose;
+	const handleKey = useCallback((key: NavKey): boolean => {
+		if (key === 'back') { closeRef.current(); return true; }
+		if (key === 'enter') return true;            // OK is handled by useOkPress below (press vs hold)
+		if (drawerStep(atRef.current, key, count, cols) === 'close') { closeRef.current(); return true; }
+		setIndex((i) => { const n = drawerStep(i, key, count, cols); const to = n === 'close' ? i : n; atRef.current = to; return to; });
+		return true;
+	}, [count, cols]);
+	useKeys(handleKey, active);
+	useOkPress({onPress: () => { if (items[at]) onActivate(items[at]); }, onLongPress: () => { if (items[at]) onLongPress(items[at]); }}, active);
+
+	return (
+		<div class="screen screen--drawer">
+			<div class={`drawer${shape !== 'rounded' ? ' rows--shape-' + shape : ''}`}>
+				<div class="drawer__head">
+					<h1 class="drawer__title">{tt('drawer.allApps')}</h1>
+					<p class="drawer__hint">{loading ? tt('picker.loading') : tt('drawer.hint')}</p>
+				</div>
+				<Grid
+					items={items}
+					focused={active}
+					selected={at}
+					viewportHeight={GRID_HEIGHT}
+					onSelect={setIndex}
+					onActivate={(i) => { if (items[i]) onActivate(items[i]); }}
+				/>
+			</div>
+		</div>
+	);
+}

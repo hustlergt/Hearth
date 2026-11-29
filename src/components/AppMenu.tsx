@@ -13,7 +13,10 @@ interface Props {
 	blockedReason: string | null;
 	/** P102b: whether the tile is a favourite (the entry then reads Remove) */
 	isFavourite: boolean;
-	onFavourite: () => void;
+	/** left out for an app hidden from the home screen (opened from the app drawer): a hidden favourite would show nowhere */
+	onFavourite?: () => void;
+	/** the Hide entry's text; an app hidden from the home screen gets "Show on the home screen" instead */
+	hideLabel?: string;
 	/** 2.0.3 T2: starts the home row's move mode with this tile picked up; not given while the row follows the last opened apps */
 	onReorder?: () => void;
 	onHide: () => void;
@@ -38,14 +41,14 @@ interface MenuRow {
 
 /** What opens when OK is held on an app or input: reorder the home row, hide it, or (apps) uninstall it.
  *  Uninstall asks for confirmation, and the confirmation starts on Cancel. */
-export function AppMenu ({title, hideDetail, showUninstall, blockedReason, isFavourite, onFavourite, onReorder, onHide, onUninstall, onClose, startAtConfirm, settingsDetail, onSettings}: Props) {
+export function AppMenu ({title, hideDetail, showUninstall, blockedReason, isFavourite, onFavourite, hideLabel, onReorder, onHide, onUninstall, onClose, startAtConfirm, settingsDetail, onSettings}: Props) {
 	const [step, setStep] = useState<Step>(startAtConfirm ? 'confirm' : 'menu');
 
 	const menuRows = (): MenuRow[] => {
 		const rows: MenuRow[] = [
 			...(onReorder ? [{key: 'reorder', label: tt('appmenu.reorderRow'), run: onReorder}] : []),
-			{key: 'favourite', label: isFavourite ? tt('appmenu.removeFromFavourites') : tt('appmenu.addToFavourites'), detail: isFavourite ? undefined : tt('appmenu.shownAloneOnThe'), run: onFavourite},
-			{key: 'hide', label: tt('appmenu.hideFromTheHome'), detail: hideDetail, run: onHide}
+			...(onFavourite ? [{key: 'favourite', label: isFavourite ? tt('appmenu.removeFromFavourites') : tt('appmenu.addToFavourites'), detail: isFavourite ? undefined : tt('appmenu.shownAloneOnThe'), run: onFavourite}] : []),
+			{key: 'hide', label: hideLabel || tt('appmenu.hideFromTheHome'), detail: hideDetail || undefined, run: onHide}
 		];
 		if (showUninstall) {
 			rows.push({

@@ -60,7 +60,7 @@ export interface TransitConfig {
 
 export const TRANSIT_CYCLE_VALUES: readonly number[] = [0, 5, 8, 10, 15, 20, 30, 60];
 export const TRANSIT_ROW_VALUES: readonly number[] = [2, 3, 4, 5, 6];
-export const TRANSIT_SIZE_VALUES: readonly number[] = [70, 80, 90, 100, 110, 120, 130, 140, 150];
+export const TRANSIT_SIZE_VALUES: readonly number[] = [40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 175, 200];
 export const TRANSIT_OPACITY_VALUES: readonly number[] = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 export const TRANSIT_LEFT_VALUES: readonly number[] = steps(0, 100, 2);
 export const TRANSIT_TOP_VALUES: readonly number[] = steps(0, 90, 2);
