@@ -538,6 +538,10 @@ Details and undo steps: [`src/poweron/README.md`](src/poweron/README.md).
 - A failing step switches it off with the reason.
 - *Reopen Hearth if the TV closed it* works only together with it.
 - Both rows are greyed out on a TV that has no memory list.
+- How it adds Hearth to the TV's memory list depends on the TV. Nothing is written to the TV's disk, and *Off* or a restart of the TV undoes it.
+  - webOS 7 has the list as a file under `/etc/palm`: Hearth covers it with a changed copy (a bind mount) and restarts the memory manager once.
+  - On webOS 11 the memory manager gets the list from the TV's config service instead (`/etc/configd/layers/base/com.webos.memorymanager.json`). Hearth asks that service to add Hearth in its memory only (`setConfigs` with `volatile`), then restarts the memory manager once. *Off* sets the entry back to LG's own list.
+  - Restarting the memory manager also restarts LG's preload manager. Log: `/tmp/hearth-keep.log`.
 
 ### Set Hearth as the TV's Home app (experimental, webOS 4.x)
 

@@ -27,6 +27,24 @@ eq(k.parseListAnswer('keep-list=yes\n'), true, 'K2: list found');
 eq(k.parseListAnswer('keep-list=no'), false, 'K2: no list');
 eq(k.parseListAnswer('') === null && k.parseListAnswer(undefined) === null && k.parseListAnswer('error') === null, true, 'K2: no answer greys nothing');
 eq(/KeepOnLaunchEx/.test(k.LIST_COMMAND) && /\/etc\/palm/.test(k.LIST_COMMAND) && !/ > |rm |mount/.test(k.LIST_COMMAND), true, 'K2: the list command only reads');
+eq(/com\.webos\.service\.config\/getConfigs/.test(k.LIST_COMMAND) && !/setConfigs/.test(k.LIST_COMMAND), true, 'K2: webOS 11: the list command asks the config service, and only reads');
+{   // K2 on webOS 11: run the list command with a fake luna-send (no /etc/palm list here)
+	const {execFileSync} = await import('node:child_process');
+	const {mkdtempSync, writeFileSync, chmodSync, rmSync, existsSync} = await import('node:fs');
+	const {tmpdir} = await import('node:os');
+	const dir = mkdtempSync(tmpdir() + '/keeplist-');
+	const fake = (answer) => { writeFileSync(dir + '/luna-send', `#!/bin/sh\ncat <<'EOT'\n${answer}\nEOT\n`); chmodSync(dir + '/luna-send', 0o755); };
+	const run = () => execFileSync('sh', ['-c', k.LIST_COMMAND], {env: {...process.env, PATH: dir + ':' + process.env.PATH}, encoding: 'utf8'});
+	if (!existsSync('/etc/palm')) {
+		fake('{"subscribed":false,"configs":{"com.webos.memorymanager.KeepOnLaunchEx":["com.webos.app.home","google.assistant"]},"returnValue":true}');
+		eq(k.parseListAnswer(run()), true, 'K2: webOS 11: the config service\'s list with LG Home counts as found');
+		fake('{"returnValue":false,"errorText":"no such config"}');
+		eq(k.parseListAnswer(run()), false, 'K2: webOS 11: no list from the config service: not found');
+		fake('{"configs":{"com.webos.memorymanager.KeepOnLaunchEx":["google.assistant"]},"returnValue":true}');
+		eq(k.parseListAnswer(run()), false, 'K2: webOS 11: a list without LG Home: not found');
+	} else console.log('skip K2 webOS 11 run (this machine has /etc/palm)');
+	rmSync(dir, {recursive: true, force: true});
+}
 const steps = k.installSteps('#!/bin/sh\necho hi\n');
 eq(steps[steps.length - 1].command.endsWith("keepready.sh' apply on"), true, 'the last step turns it on');
 eq(k.installSteps('x', true).pop().command.endsWith('apply on relaunch'), true, 'the relaunch choice goes to the script');
