@@ -9,7 +9,8 @@ export const INSTALL_OUT = '/tmp/ember-install.out';
 export const INSTALL_PLACES = ['/media/developer/ember-install.ipk', '/tmp/ember-install.ipk'];
 export const INSTALL_ID = 'tld.my.customlauncher';
 const SHA = /^[0-9a-f]{64}$/;
-const URL_OK = /^https:\/\/github\.com\/rudra-avatar\/Hearth\/releases\/download\/[A-Za-z0-9._\/-]+$/;
+// Ember's releases (the update list accepts only these), or the original's (the debug probe of its Homebrew listing)
+const URL_OK = /^https:\/\/github\.com\/(hustlergt|rudra-avatar)\/Hearth\/releases\/download\/[A-Za-z0-9._\/-]+$/;
 const VER = /^\d{1,3}\.\d{1,3}\.\d{1,3}$/;
 
 export interface InstallTarget {url: string; sha: string; version: string}

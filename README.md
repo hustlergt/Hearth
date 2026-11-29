@@ -8,7 +8,7 @@
 > - **Aerial screen saver:** streamed aerial videos (Apple, Amazon Fire TV, Jetson Creative, Robin Fourcade) with place names, as a new choice in the screen saver ([Screen saver](docs/features/screensaver.md#aerial-videos)). The video list, place names and playback approach come from [custom-screensaver-aerial](https://github.com/aabytt/custom-screensaver-aerial) by aabytt (MIT); the videos are streamed from their owners and are not part of this project.
 > - **Lower memory and CPU use** on the TV (wallpaper, app icons, settings saves, transit board).
 >
-> Tested on an LG TV with webOS 26 (11.2.0). Branches: `feature/transit-aerial` has everything; `feature/transit-board` and `feature/aerial-saver` have one feature each; `main` follows the original. Ember's own in-app update check still lists the releases of the original Hearth: installing one of those replaces this fork's build. Licences: Hearth's [MIT licence](LICENSE) and every credit in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) apply unchanged; the additions are under the same MIT licence.
+> Tested on an LG TV with webOS 26 (11.2.0). Branches: `feature/tvos-look` is the main line (the tvOS look is the default style); `feature/transit-aerial`, `feature/transit-board` and `feature/aerial-saver` are older feature branches; `main` follows the original. The in-app update check lists Ember's own releases (this repository), never the original's. Licences: Hearth's [MIT licence](LICENSE) and every credit in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) apply unchanged; the additions are under the same MIT licence.
 
 **The transit board in this fork:** live departures beside the clock, with delays (`+2'`), set up in its own Settings tab with a live preview and a miniature of the whole screen.
 

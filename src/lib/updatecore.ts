@@ -2,7 +2,8 @@
 // each with a very small summary; only the newest entry also carries the install facts (used by the install step).
 // Everything here is plain functions (no TV calls), so a node test can run it.
 
-export const UPDATES_URL = 'https://raw.githubusercontent.com/rudra-avatar/Hearth/main/repo/updates.json';
+// Ember's own releases: the list on the fork's default branch (HEAD follows it), downloads only from the fork's GitHub releases.
+export const UPDATES_URL = 'https://raw.githubusercontent.com/hustlergt/Hearth/HEAD/repo/updates.json';
 
 export interface UpdateEntry {
 	version: string;
@@ -15,7 +16,7 @@ export interface UpdateEntry {
 }
 
 const VERSION = /^\d{1,3}\.\d{1,3}\.\d{1,3}$/;
-const IPK_URL = /^https:\/\/github\.com\/rudra-avatar\/Hearth\/releases\/download\/[A-Za-z0-9._\/-]+\.ipk$/;
+const IPK_URL = /^https:\/\/github\.com\/hustlergt\/Hearth\/releases\/download\/[A-Za-z0-9._\/-]+\.ipk$/;
 const SHA256 = /^[0-9a-f]{64}$/;
 const CONTROL = /[\u0000-\u001f\u007f]/g;
 const MAX_VERSIONS = 30;

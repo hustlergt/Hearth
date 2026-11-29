@@ -15,8 +15,8 @@ eq(c.compareVersions('2.0.3-beta', '2.0.2'), 0, 'a suffix is not a version');
 
 const good = readFileSync(new URL('../repo/updates.json', import.meta.url), 'utf8');
 const list = c.parseUpdates(good);
-eq(list && list.map((e) => e.version), ['2.1.5', '2.1.4', '2.1.3', '2.1.2', '2.1.1', '2.1.0', '2.0.2', '2.0.1', '2.0.0'], 'repo/updates.json reads: nine versions');
-eq(list && list.map((e) => e.ipkUrl !== '' && e.sha256.length === 64 && e.size > 0), [true, true, true, true, true, true, false, false, false], '2.1.0 and later carry install facts (each can be chosen); older ones do not');
+eq(list && list.map((e) => e.version), ['2.1.5'], 'repo/updates.json reads: Ember\'s own list (2.1.5, the first release of the fork)');
+eq(list && list.map((e) => e.ipkUrl), [''], 'no download published yet: nothing can be installed from the list');
 eq(list && list.filter((e) => e.ipkUrl).every((e) => e.ipkUrl.indexOf('/v' + e.version + '/') > 0 && e.ipkUrl.indexOf('_' + e.version + '_all.ipk') > 0), true, 'every address names its own version');
 eq(list && list.every((e) => e.summary.length > 0 && e.summary.every((l) => l.length <= 160)), true, 'every entry has a short summary');
 
@@ -27,7 +27,7 @@ eq(c.parseUpdates('{"format":1,"versions":[]}'), [], 'an empty list is a list');
 eq(c.parseUpdates('\uFEFF{"format":1,"versions":[]}'), [], 'a byte-order mark is ignored');
 
 const sha = 'a'.repeat(64);
-const url = 'https://github.com/rudra-avatar/Hearth/releases/download/v9.9.9/x.ipk';
+const url = 'https://github.com/hustlergt/Hearth/releases/download/v9.9.9/x.ipk';
 const mixed = c.parseUpdates(JSON.stringify({format: 1, versions: [
   {version: '9.9.9', summary: ['ok'], ipkUrl: url, sha256: sha, size: 100},
   {version: '9.9.9', summary: ['duplicate']},
@@ -45,7 +45,9 @@ eq([mixed[4].summary.length, mixed[4].summary[0].length, mixed[4].summary[1]], [
 const shuffled = [{version: '2.0.1'}, {version: '2.0.3'}, {version: '2.0.2'}].map((e) => ({...e, date: '', summary: [], ipkUrl: '', sha256: '', size: 0}));
 eq(c.newerThan('2.0.1', shuffled).map((e) => e.version), ['2.0.3', '2.0.2'], 'newer versions only, newest first');
 eq(c.newerThan('2.0.3', shuffled), [], 'nothing newer: empty list');
-eq(c.newerThan('2.0.0', list).map((e) => e.version), ['2.1.5', '2.1.4', '2.1.3', '2.1.2', '2.1.1', '2.1.0', '2.0.2', '2.0.1'], 'from 2.0.0 the list shows 2.1.5, 2.1.4, 2.1.3, 2.1.2, 2.1.1, 2.1.0, 2.0.2 and 2.0.1');
+eq(c.newerThan('2.1.5', list), [], 'Ember 2.1.5 is up to date');
+eq(c.newerThan('2.1.4', list).map((e) => e.version), ['2.1.5'], 'an older Ember sees 2.1.5');
+eq(c.parseUpdates(JSON.stringify({format: 1, versions: [{version: '9.9.9', ipkUrl: 'https://github.com/rudra-avatar/Hearth/releases/download/v9.9.9/x.ipk', sha256: 'a'.repeat(64), size: 10}]}))[0].ipkUrl, '', 'a download from the original Hearth is refused (only Ember\'s releases)');
 
 // the address passes the shell-fetch safety pattern of weathernet.ts (used on rooted TVs)
 const SAFE_URL = /^https:\/\/[A-Za-z0-9._\/?=&,%-]+$/;

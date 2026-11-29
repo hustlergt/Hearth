@@ -10,6 +10,8 @@ The first row. It tells you if a newer Ember exists and, on a rooted TV, can ins
 
 **Looking.** Press **OK** on the row. Ember asks the internet for a small list of Ember versions. This screen shows every version newer than yours, newest first. Press **Up** and **Down** to choose a version; on the right you read a short summary of what changed in it. If yours is already the newest, the screen says *Ember is up to date*. If the TV cannot reach the internet, it says *Could not check*; press **OK** to try again.
 
+**Where it looks.** The list is `repo/updates.json` on this repository's default branch, and Ember installs only files from this repository's GitHub releases (each checked against its SHA-256). To publish a version: raise the version in `public/appinfo.json` and `package.json`, build and package (`npm run build && npm run package`), create a GitHub release with the `.ipk` (e.g. `gh release create v2.1.6 build/*.ipk`), then add an entry at the top of `repo/updates.json` with `version`, `date`, a short `summary`, the release's `ipkUrl`, the file's `sha256` (`shasum -a 256 build/*.ipk`) and its `size` in bytes, and push.
+
 **Installing (rooted TV).** Choose the version you want and press **OK**. Ember asks *Install Ember ...?*. Choose **Install**. Ember then:
 
 1. downloads the file (a bar shows the percent),
