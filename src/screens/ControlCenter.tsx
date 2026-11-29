@@ -7,7 +7,7 @@ import type {WeatherView} from '../lib/weather';
 import type {InputSource} from '../lib/inputs';
 import type {SourceEdits} from '../lib/sourceicons';
 import {inputTile} from '../lib/tiles';
-import {gridMove, listMove, nextSleepStep, sleepLeft, TILES, type SleepState, type TileId} from '../lib/controlcenter';
+import {gridMove, listMove, nextSleepStep, sleepEndText, sleepLeft, TILES, type SleepState, type TileId} from '../lib/controlcenter';
 import {checkSleep, readSleep, setSleep, turnOffTv} from '../lib/tvpower';
 import {WeatherGlyph} from '../components/Glyph';
 import {t as tt} from '../i18n';
@@ -79,7 +79,7 @@ export function ControlCenter ({format, weather, inputs, sourceEdits, lastOpened
 	const applySleep = (step: number) => {
 		settle.current = 0;
 		setSleep(step).then((r) => {
-			if (r.ok) onToast(step ? tt('cc.sleepSet', {n: step}) : tt('cc.sleepOff'));
+			if (r.ok) onToast(step ? tt('cc.sleepSet', {time: sleepEndText(r.state ? r.state.end : Date.now() + step * 60000, format)}) : tt('cc.sleepOff'));
 			else onToast(tt('cc.sleepFailed'), 'error');
 			if (!live.current) return;
 			setSleepState(r.state);

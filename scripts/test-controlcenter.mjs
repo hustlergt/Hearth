@@ -23,6 +23,13 @@ let fail = 0;
 const eq = (a, b, m) => { const ok = JSON.stringify(a) === JSON.stringify(b); if (!ok) { fail++; console.log('FAIL', m, JSON.stringify(a), '!=', JSON.stringify(b)); } else console.log('ok  ', m); };
 const KEY = 'customlauncher-config-v1';
 
+// ---- sleep timer: the banner names the clock time it ends ----
+{
+	const end = new Date(2026, 10, 29, 23, 40, 0).getTime();
+	eq([c.sleepEndText(end, '24h'), c.sleepEndText(end, '12h')], ['23:40', '11:40 PM'], 'the end time follows the 24 / 12 hour setting');
+	eq(c.sleepEndText(new Date(2026, 10, 29, 0, 5).getTime(), '12h'), '12:05 AM', 'and midnight reads 12:05 AM');
+}
+
 // ---- the setting ----
 eq(s.loadConfig().controlCenter, 'off', 'default: off (Classic gets no new key behaviour)');
 store[KEY] = JSON.stringify({defaultsV: 1, controlCenter: 'blue'});

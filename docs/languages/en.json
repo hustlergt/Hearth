@@ -1277,7 +1277,7 @@
     "cc.inputsFooter": "OK switches to the input. Back returns.",
     "cc.noInputs": "No inputs found.",
     "cc.notConnected": "Not connected",
-    "cc.sleepSet": "The TV turns off in {n} min, also while another app is open.",
+    "cc.sleepSet": "The TV turns off at {time}, also while another app is open.",
     "cc.sleepOff": "Sleep timer off.",
     "cc.sleepFailed": "The sleep timer could not be changed. It needs root access (Homebrew Channel).",
     "cc.powerFailed": "The TV did not turn off. On most TVs this needs root access (Homebrew Channel).",
