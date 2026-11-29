@@ -38,5 +38,11 @@ h.samRewriteSteps(files).forEach((s) => execSync(fix(s.command), {shell: '/bin/s
 eq(existsSync(join(dir, 'allow-restart')), false, 'rewrite: does not grant the restart permission');
 eq(h.SAM_ON_COMMAND.includes('takeover.sh'), true, 'on command runs the script');
 rmSync(root, {recursive: true, force: true});
+
+// the real stand-in page: carried as base64 of ASCII text (writeFileCommands), and a page with LG Home's id cannot run script
+const shim = readFileSync(new URL('../src/takeover/shim.html', import.meta.url), 'utf8');
+eq(/^[\x00-\x7f]*$/.test(shim), true, 'shim: ASCII only (it is written with btoa)');
+eq(/<script/i.test(shim), false, 'shim: no script');
+eq(/<svg[^>]*viewBox="0 0 1920 1080"/.test(shim) && !/<image|href=/.test(shim), true, 'shim: the splash is drawn inline (no other file to load)');
 console.log(fail ? 'FAILED' : 'samhomecmd: all passed');
 process.exit(fail ? 1 : 0);
