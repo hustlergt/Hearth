@@ -1,5 +1,5 @@
 #!/bin/sh
-# R6: the repair lines in docs/troubleshooting.md (and README) are RUN on a fake TV: /media, /var and /home are a temp folder,
+# R6: the repair lines in docs/troubleshooting.md (and README, if it has any) are RUN on a fake TV: /media, /var and /home are a temp folder,
 # luna-send is a fake that records the call.   Run: npm test
 D="$(cd "$(dirname "$0")/.." && pwd)"
 T="$(mktemp -d)"; fail=0
@@ -8,9 +8,10 @@ check () { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1 (got '$2'
 # the command lines exactly as the guide shows them (a line starting with sh /media/... or rm -f /var/... or rm -f /home/...)
 lines () { grep -E '^ *(sh /media/developer/launcher-remap/apply\.sh off|rm -f /(var|home)/)' "$1" | sed 's/^ *//'; }
 lines "$D/docs/troubleshooting.md" > "$T/guide.txt"
-lines "$D/README.md" > "$T/readme.txt"
 check "the guide shows 4 command lines" "$(wc -l < "$T/guide.txt" | tr -d ' ')" "4"
-check "README shows the same lines as the guide" "$(cmp -s "$T/guide.txt" "$T/readme.txt" && echo same)" "same"
+# Ember's README covers only what Ember adds and links to the guides; when it shows repair lines, they must match the guide's
+lines "$D/README.md" > "$T/readme.txt"
+if [ -s "$T/readme.txt" ]; then check "README shows the same lines as the guide" "$(cmp -s "$T/guide.txt" "$T/readme.txt" && echo same)" "same"; fi
 
 # the fake TV
 mkdir -p "$T/media/developer/launcher-remap" "$T/var/lib/webosbrew/init.d" "$T/home/root/.config/lginputhook" "$T/bin"
