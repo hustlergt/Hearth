@@ -7,6 +7,11 @@
 # What it does (one switch, P73):
 #   - adds Hearth to the memory manager's keep list (the file that names KeepOnLaunchEx), through a bind mount of a
 #     changed copy (nothing on the TV's disk changes), and restarts memchute.service once;
+#   - webOS 11 has no such file under /etc/palm: the memory manager asks the config service (configd) for its settings once
+#     when it starts, and configd reads /etc/configd/layers/base/com.webos.memorymanager.json only at its own start (it
+#     keeps the result, also in /var/preferences/configd_db.json), so a covered file would not be seen. There Hearth is added through configd's setConfigs with "volatile" (held in configd's memory
+#     only, never written to a file), then memchute.service is restarted once; Off sets the key back to null (configd then
+#     serves LG's own list again), and a restart of the TV forgets it as well;
 #   - with the file "relaunch" (apply on relaunch): when Hearth is not in memory afterwards and LG Home is in front, opens it once
 #     with keepAlive (never when another app is in front);
 #   - a watcher that logs what is in front and whether Hearth is still in memory (no memory figures).
@@ -41,6 +46,9 @@ DISCOVERED="${DISCOVERED:-/tmp/hearth-keep-discovered}"   # once per start: the 
 FRONT_URI="luna://com.webos.applicationManager/getForegroundAppInfo"
 RUNNING_URI="luna://com.webos.applicationManager/running"
 HOME_ID="com.webos.app.home"
+CONFIG_URI="luna://com.webos.service.config"             # webOS 11: configd, which serves the memory manager its settings
+MEMCFG_URI="luna://com.webos.memorymanager/getConfigs"   # what the running memory manager itself uses (for the check)
+KEEP_KEY="com.webos.memorymanager.KeepOnLaunchEx"
 LAUNCH_URI="luna://com.webos.applicationManager/launch"
 
 log () { echo "$(date '+%H:%M:%S') up=$(cut -d. -f1 /proc/uptime 2>/dev/null)s keep: $*" >> "$LOG"; }
@@ -80,7 +88,7 @@ discover_one () {                        # what the memory manager's list looks 
 
 discover () {
     files=$(find_memfiles)
-    if [ -z "$files" ]; then log "discover: no text file with KeepOnLaunchEx under $SEARCH_DIRS"; return 0; fi
+    if [ -z "$files" ]; then log "discover: no text file with KeepOnLaunchEx under $SEARCH_DIRS; the config service lists: $(configd_items | cut -c1-600)"; return 0; fi
     for f in $files; do discover_one "$f"; done
 }
 
@@ -124,8 +132,74 @@ fast_mount () {                          # P75b: a restart of the TV removes the
     after_mount "$f" || return 2             # 2: mounted, but the restart or the check failed (the state is set)
 }
 
+# ----- webOS 11: the list as the config service (configd) serves it -----
+
+items_of () { sed -n "s/.*\"$1\":\[\([^]]*\)\].*/\1/p" | head -n 1; }    # the items of one JSON list ("a","b") from a one-line answer
+
+configd_items () {                       # KeepOnLaunchEx as configd serves it, as "a","b" (empty when it is not served)
+    out=$("$LUNA" -n 1 "$CONFIG_URI/getConfigs" "{\"configNames\":[\"$KEEP_KEY\"]}" 2>/dev/null | tr -d '\n\r\t ')
+    case "$out" in *'"returnValue":true'*) printf '%s' "$out" | items_of "$KEEP_KEY" ;; esac
+}
+
+memchute_items () {                      # KeepOnLaunchEx as the running memory manager has it (empty when it does not answer)
+    out=$("$LUNA" -n 1 "$MEMCFG_URI" '{}' 2>/dev/null | tr -d '\n\r\t ')
+    case "$out" in *'"returnValue":true'*) printf '%s' "$out" | items_of KeepOnLaunchEx ;; esac
+}
+
+names_hearth () { case ",$1," in *",\"$LAUNCHER_ID\","*) return 0 ;; esac; return 1; }
+
+set_configd () {                         # $1: the new list ([...]) or null (back to LG's own list); volatile: memory only, never a file
+    out=$("$LUNA" -n 1 "$CONFIG_URI/setConfigs" "{\"configs\":{\"$KEEP_KEY\":$1},\"volatile\":true}" 2>/dev/null | tr -d '\n\r')
+    case "$out" in *'"returnValue":true'*) return 0 ;; esac
+    log "config service: setConfigs did not confirm: $(printf '%s' "$out" | cut -c1-200)"
+    return 1
+}
+
+unset_configd () {                       # back to LG's own list; when null is refused, LG's list as it was (still memory only)
+    if set_configd null; then :
+    else o=$(cat "$DIR/configd.orig" 2>/dev/null); [ -n "$o" ] && set_configd "[$o]"; fi
+    if names_hearth "$(configd_items)"; then log "memory list: the config service STILL names Hearth (a restart of the TV removes it)"; return 1; fi
+    log "memory list: put back (the config service serves LG's own list again)"
+}
+
+after_configd () {                       # the restart of the memory manager and the check that it now has Hearth
+    restart_mem || return 1
+    m=$(memchute_items)
+    if [ -z "$m" ]; then log "memory list: checked after the restart: the memory manager did not list its settings (the config service names Hearth)"; return 0; fi
+    if names_hearth "$m"; then log "memory list: checked after the restart: the memory manager names Hearth"; return 0; fi
+    log "memory list: checked after the restart: the memory manager does NOT name Hearth, undoing"
+    unset_configd; rm -f "$DIR/mem-target" "$DIR/configd.orig"; restart_mem
+    set_state lost; return 1
+}
+
+patch_configd () {
+    items=$(configd_items)
+    [ -n "$items" ] || { $NAP 5; items=$(configd_items); }      # at start-up the config service may still be busy
+    [ -n "$items" ] || { log "memory list: no file with KeepOnLaunchEx under $SEARCH_DIRS and the config service lists none, nothing changed"; set_state no-list; return 1; }
+    if names_hearth "$items"; then
+        echo configd > "$DIR/mem-target"
+        if names_hearth "$(memchute_items)"; then log "memory list: the config service and the memory manager already name Hearth"; return 0; fi
+        log "memory list: the config service already names Hearth, the memory manager not yet"
+        after_configd; return $?
+    fi
+    if [ ! -f "$DISCOVERED" ]; then touch "$DISCOVERED"; log "discover: the config service lists $KEEP_KEY: $(printf '%s' "$items" | cut -c1-600)"; fi
+    case ",$items," in *",\"$HOME_ID\","*) ;; *) log "memory list: the config service's list has no LG Home entry, nothing changed"; set_state no-home-entry; return 1 ;; esac
+    printf '%s' "$items" | grep -q -E '^"[A-Za-z0-9._-]+"(,"[A-Za-z0-9._-]+")*$' || { log "memory list: the config service's list looks unusual, nothing changed"; set_state bad-copy; return 1; }
+    printf '%s\n' "$items" > "$DIR/configd.orig"
+    echo configd > "$DIR/mem-target"         # before the change, so Off undoes it even when this run is cut short
+    set_configd "[$items,\"$LAUNCHER_ID\"]" || { log "memory list: the config service refused the change, nothing changed"; set_state mount-failed; rm -f "$DIR/configd.orig" "$DIR/mem-target"; return 1; }
+    if ! names_hearth "$(configd_items)"; then unset_configd; rm -f "$DIR/configd.orig" "$DIR/mem-target"; log "memory list: the config service took the change but does not serve it, undone"; set_state not-applied; return 1; fi
+    log "memory list: Hearth added to $KEEP_KEY through the config service (in its memory only, a restart of the TV forgets it)"
+    after_configd
+}
+
 patch_memlist () {
     t=$(cat "$DIR/mem-target" 2>/dev/null)   # P70e: the marker counts only while the live file really names Hearth
+    if [ "$t" = configd ]; then              # webOS 11: the marker counts only while the config service names Hearth
+        if names_hearth "$(configd_items)"; then log "memory list: already changed (config service)"; return 0; fi
+        log "memory list: the marker was stale (the config service does not name Hearth)"
+        rm -f "$DIR/mem-target"; t=
+    fi
     if [ -n "$t" ] && grep -q "$LAUNCHER_ID" "$t" 2>/dev/null; then log "memory list: already changed ($t)"; return 0; fi
     if [ -n "$t" ]; then
         log "memory list: the marker was stale (the live file does not name Hearth)"
@@ -134,7 +208,7 @@ patch_memlist () {
         case "$rc" in 0) return 0 ;; 2) return 1 ;; esac
     fi
     f=$(find_memfiles | head -n 1)
-    [ -n "$f" ] || { log "memory list: no file with KeepOnLaunchEx found, nothing changed"; set_state no-list; return 1; }
+    [ -n "$f" ] || { patch_configd; return $?; }     # webOS 11: no file, the config service serves the list
     if grep -q "$LAUNCHER_ID" "$f" 2>/dev/null; then log "memory list: Hearth is already named in $f"; return 0; fi
     if [ ! -f "$DISCOVERED" ]; then touch "$DISCOVERED"; ( discover_one "$f" ) & fi     # P70d/P75b: in the background, only when the list is built (not when the earlier copy is reused)
     copy="$DIR/memlist.copy"
@@ -168,11 +242,17 @@ patch_memlist () {
 }
 
 unpatch_memlist () {
-    [ -f "$DIR/mem-target" ] || return 0
+    if [ ! -f "$DIR/mem-target" ]; then         # webOS 11: no marker, but the config service still names Hearth (a run cut short): undo it too
+        names_hearth "$(configd_items)" && { unset_configd; restart_mem; }
+        return 0
+    fi
     f=$(cat "$DIR/mem-target" 2>/dev/null)
-    [ -n "$f" ] && $UMOUNT_CMD "$f" 2>/dev/null
-    rm -f "$DIR/mem-target" "$DIR/memlist.copy" "$DIR/memlist.sum"
-    log "memory list: put back ($f)"
+    if [ "$f" = configd ]; then unset_configd
+    else
+        [ -n "$f" ] && $UMOUNT_CMD "$f" 2>/dev/null
+        log "memory list: put back ($f)"
+    fi
+    rm -f "$DIR/mem-target" "$DIR/memlist.copy" "$DIR/memlist.sum" "$DIR/configd.orig"
     restart_mem
 }
 

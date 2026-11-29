@@ -20,6 +20,18 @@ cat > "$S/bin/luna" <<'EOT'
 #!/bin/sh
 if [ "$1" = -n ]; then U="$3"; B="$4"; else U="$2"; B="$3"; fi
 case "$U" in
+ *service.config/getConfigs)    # webOS 11: configd serves the list (printed over several lines, as with -f)
+    if [ -f "$FAKE/cfg" ]; then printf '{\n  "subscribed": false,\n  "configs": {\n    "com.webos.memorymanager.KeepOnLaunchEx": [\n      %s\n    ]\n  },\n  "returnValue": true\n}\n' "$(sed 's/,/, /g' "$FAKE/cfg")"
+    else echo '{"returnValue":false,"errorCode":-1,"errorText":"no such config"}'; fi ;;
+ *service.config/setConfigs) echo "$B" >> "$FAKE/sets"
+    [ -f "$FAKE/set_fail" ] && { echo '{"returnValue":false}'; exit 0; }
+    case "$B" in
+     *':null'*) [ -f "$FAKE/null_fail" ] && { echo '{"returnValue":false}'; exit 0; }; cp "$FAKE/cfg.lg" "$FAKE/cfg" ;;
+     *) [ -f "$FAKE/set_ignored" ] || printf '%s' "$B" | sed -n 's/.*KeepOnLaunchEx":\[\([^]]*\)\].*/\1/p' > "$FAKE/cfg" ;;
+    esac
+    echo '{"returnValue":true}' ;;
+ *memorymanager/getConfigs)
+    if [ -f "$FAKE/mem_silent" ]; then echo '{"returnValue":false}'; else echo "{\"KeepOnLaunch\":[\"com.webos.app.voice\"],\"KeepOnLaunchEx\":[$(cat "$FAKE/memview" 2>/dev/null)],\"returnValue\":true}"; fi ;;
  *getForegroundAppInfo) cat "$FAKE/front" ;;
  *running) cat "$FAKE/running" ;;
  *launch) echo "$B" >> "$FAKE/launches"
@@ -38,7 +50,7 @@ echo "$1" > "$FAKE/umounted"; [ -f "$FAKE/orig.$(basename "$1")" ] && cp "$FAKE/
 EOT
 cat > "$S/bin/systemctl" <<'EOT'
 #!/bin/sh
-case "$1" in list-units) [ -f "$FAKE/no_unit" ] || echo "memorymanager.service loaded active running x" ;; restart) echo "$2" >> "$FAKE/restarts" ;; is-active) if [ -f "$FAKE/inactive" ]; then echo failed; else echo active; fi ;; esac
+case "$1" in list-units) [ -f "$FAKE/no_unit" ] || echo "memorymanager.service loaded active running x" ;; restart) echo "$2" >> "$FAKE/restarts"; [ -f "$FAKE/mem_stale" ] || cp "$FAKE/cfg" "$FAKE/memview" 2>/dev/null ;; is-active) if [ -f "$FAKE/inactive" ]; then echo failed; else echo active; fi ;; esac
 EOT
 chmod +x "$S"/bin/*
 export FAKE="$S" DIR="$S/dir" LINK="$S/init/51" APPS="$S/apps" LUNA_SEND="$S/bin/luna" NAP=true DELAY=0 LOG="$S/log" PIDFILE="$S/pid" CHECKPID="$S/cpid" SYSLOG="$S/syslog" SEARCH_DIRS="$S/etc" MOUNT_CMD="$S/bin/mount" UMOUNT_CMD="$S/bin/umount" SYSTEMCTL="$S/bin/systemctl" DISCOVERED="$S/discovered"
@@ -65,6 +77,7 @@ sleep 1
 has "$S/log" "Hearth is NOT in memory" || fail "not in memory"; ok "missing Hearth noticed"
 has "$S/log" "why:   .*APP_CLOSED" || fail "why lines"; ok "system log reason logged"
 [ ! -f "$S/launches" ] || fail "something was launched"; ok "the watcher launches nothing"
+[ ! -f "$S/sets" ] || fail "webOS 7 list file found, but the config service was changed"; ok "a TV with the list file (webOS 7) never asks the config service to change anything"
 sh "$SH" status | grep -q 'on=yes .*memlist=changed relaunch=no state=ok' || fail "status: $(sh "$SH" status)"; ok "status (state ok after a good run)"
 grep -q -i -E 'free|VmRSS|MemAvailable| MB' "$S/log" && fail "memory figures in the log"; ok "no memory figures logged"
 
@@ -163,4 +176,50 @@ echo '{"KeepOnLaunchEx":["x.y"]}' > "$S/etc/mm/memchute.json"; echo '{}' > "$S/a
 mkdir -p "$DIR"; echo on > "$DIR/on"; rm -f "$S/mounted_src"
 sh "$SH" run >/dev/null 2>&1 </dev/null; sleep 1
 [ ! -f "$S/mounted_src" ] && has "$S/log" "no LG Home entry" || fail "unknown list was changed"; ok "unknown list format: nothing changed"
+# webOS 11: no list file; the config service (configd) serves KeepOnLaunchEx and takes a volatile setConfigs
+mkdir -p "$S/none"; LG='"com.webos.app.home","com.webos.app.seniorhome","google.assistant"'
+w11 () {   # a fresh webOS 11 TV with the switch on
+    echo "$LG" > "$S/cfg"; echo "$LG" > "$S/cfg.lg"; echo "$LG" > "$S/memview"; echo '{}' > "$S/apps/tld.my.customlauncher/appinfo.json"
+    rm -f "$S/sets" "$S/restarts" "$S/mounted_on" "$S/set_fail" "$S/null_fail" "$S/set_ignored" "$S/mem_stale" "$S/mem_silent" "$S/no_unit" "$S/inactive" "$S/launches"
+    rm -rf "$DIR" "$LINK" "$S/discovered"; mkdir -p "$DIR"; echo on > "$DIR/on"
+}
+r11 () { SEARCH_DIRS="$S/none" sh "$SH" run >/dev/null 2>&1 </dev/null; sleep 1; }
+o11 () { SEARCH_DIRS="$S/none" sh "$SH" apply off >/dev/null 2>&1 </dev/null; }
+w11; r11
+state_is ok || fail "webOS 11 run: state $(cat "$DIR/state"): $(tail -5 "$S/log")"; ok "webOS 11: a good run ends with state ok"
+[ "$(cat "$DIR/mem-target")" = configd ] || fail "webOS 11 marker"; ok "webOS 11: the marker says the config service holds the change"
+has "$S/sets" '"volatile":true' && has "$S/sets" 'tld.my.customlauncher' || fail "setConfigs body: $(cat "$S/sets")"; ok "webOS 11: Hearth added with a volatile setConfigs (memory only)"
+[ "$(tr ',' '\n' < "$S/cfg" | grep -c tld.my.customlauncher)" = 1 ] && grep -q '"google.assistant"' "$S/cfg" || fail "list after set: $(cat "$S/cfg")"; ok "webOS 11: LG's entries kept, Hearth named once"
+grep -q tld.my.customlauncher "$S/memview" && grep -q memorymanager.service "$S/restarts" || fail "memory manager not restarted or not checked"; ok "webOS 11: memory manager restarted and names Hearth"
+[ ! -f "$S/mounted_on" ] || fail "webOS 11 mounted something"; ok "webOS 11: nothing mounted, no file touched"
+has "$S/log" "the memory manager names Hearth" || fail "check line"; ok "webOS 11: the check after the restart is logged"
+sh "$SH" status | grep -q 'on=yes .*memlist=changed relaunch=no state=ok' || fail "status: $(sh "$SH" status)"; ok "webOS 11: status shows the change"
+rm -f "$S/sets" "$S/restarts"; r11
+[ ! -f "$S/sets" ] && [ ! -f "$S/restarts" ] && has "$S/log" "already changed (config service)" || fail "second run changed again"; ok "webOS 11: a second run changes nothing"
+echo "$LG" > "$S/cfg"; echo "$LG" > "$S/memview"; rm -f "$S/sets"; r11      # a restart of the TV: configd forgot the volatile value
+state_is ok && has "$S/log" "marker was stale (the config service" && grep -q tld.my.customlauncher "$S/memview" || fail "after a TV restart: $(tail -4 "$S/log")"; ok "webOS 11: after a TV restart the change is made again"
+rm -f "$S/sets" "$S/restarts"; o11
+has "$S/sets" '"com.webos.memorymanager.KeepOnLaunchEx":null' && has "$S/sets" '"volatile":true' || fail "off sent no null: $(cat "$S/sets")"; ok "webOS 11: off sets the key back to null"
+[ "$(cat "$S/cfg")" = "$LG" ] && grep -q memorymanager.service "$S/restarts" && [ ! -d "$DIR" ] && [ ! -e "$LINK" ] || fail "off did not restore"; ok "webOS 11: off restores LG's list, restarts the memory manager, removes the files"
+grep -q tld.my.customlauncher "$S/memview" && fail "memory manager still names Hearth after off"; ok "webOS 11: after off the memory manager no longer names Hearth"
+w11; r11; touch "$S/null_fail"; rm -f "$S/sets"; o11
+[ "$(cat "$S/cfg")" = "$LG" ] && [ "$(sed -n 2p "$S/sets")" = "{\"configs\":{\"com.webos.memorymanager.KeepOnLaunchEx\":[$LG]},\"volatile\":true}" ] || fail "null refused: $(cat "$S/sets")"; ok "webOS 11: when null is refused, LG's own list is set back (still memory only)"
+w11; touch "$S/set_fail"; r11
+state_is mount-failed && [ ! -f "$DIR/mem-target" ] && [ ! -f "$S/restarts" ] || fail "set refused: $(cat "$DIR/state")"; ok "webOS 11: a refused change: state mount-failed, nothing restarted"
+w11; touch "$S/set_ignored"; r11
+state_is not-applied && has "$S/sets" ':null' && [ ! -f "$DIR/mem-target" ] || fail "set ignored: $(cat "$DIR/state")"; ok "webOS 11: a change the config service does not serve is undone (not-applied)"
+w11; touch "$S/mem_stale"; r11
+state_is lost && [ "$(cat "$S/cfg")" = "$LG" ] && [ ! -f "$DIR/mem-target" ] || fail "memory manager without Hearth: $(cat "$DIR/state") $(cat "$S/cfg")"; ok "webOS 11: memory manager without Hearth after the restart: undone (lost)"
+w11; touch "$S/mem_silent"; r11
+state_is ok || fail "silent memory manager: $(cat "$DIR/state")"; ok "webOS 11: a memory manager that lists nothing: the config service's answer counts"
+w11; rm -f "$S/cfg"; r11
+state_is no-list && [ ! -f "$S/sets" ] || fail "no configd list: $(cat "$DIR/state")"; ok "webOS 11: no list anywhere: state no-list, nothing changed"
+w11; echo '"google.assistant"' > "$S/cfg"; r11
+state_is no-home-entry && [ ! -f "$S/sets" ] || fail "no home: $(cat "$DIR/state")"; ok "webOS 11: a list without LG Home: nothing changed"
+w11; echo '"com.webos.app.home","a$b"' > "$S/cfg"; r11
+state_is bad-copy && [ ! -f "$S/sets" ] || fail "odd list: $(cat "$DIR/state")"; ok "webOS 11: an unusual list: nothing changed"
+w11; r11; rm -f "$S/apps/tld.my.customlauncher/appinfo.json" "$S/sets"; ln -sf "$DIR/keepready.sh" "$LINK"; r11
+[ "$(cat "$S/cfg")" = "$LG" ] && [ ! -d "$DIR" ] && [ ! -e "$LINK" ] && has "$S/sets" ':null' || fail "uninstalled on webOS 11"; ok "webOS 11: uninstalled Hearth: the change is undone and the files removed"
+w11; r11; rm -f "$DIR/mem-target" "$S/sets"; o11
+[ "$(cat "$S/cfg")" = "$LG" ] && has "$S/sets" ':null' || fail "off without marker left Hearth in the list"; ok "webOS 11: off without the marker still undoes a change the config service holds"
 echo "all ok"

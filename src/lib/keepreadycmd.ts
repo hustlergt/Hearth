@@ -28,8 +28,11 @@ export const REMOVE_COMMAND = `if [ -f '${KEEP_DIR}/keepready.sh' ]; then sh '${
 
 export const STATUS_COMMAND = `if [ -f '${KEEP_DIR}/keepready.sh' ]; then sh '${KEEP_DIR}/keepready.sh' status; else echo 'on=no watcher=stopped linked=no memlist=no relaunch=no state=ok'; fi`;
 
-/** K2: does this TV have a memory list that can be changed at all? Read-only; the same search as the script's `find_memfiles` (/etc/palm). */
-export const LIST_COMMAND = `if [ -n "$(grep -rIil -e KeepOnLaunchEx /etc/palm 2>/dev/null | head -n 1)" ]; then echo keep-list=yes; else echo keep-list=no; fi`;
+/** K2: does this TV have a memory list that can be changed at all? Read-only; the same search as the script's `find_memfiles`
+ *  (/etc/palm, webOS 7), else the list as the config service serves it (webOS 11, the script's `configd_items`; it must name LG Home). */
+export const LIST_COMMAND = `if [ -n "$(grep -rIil -e KeepOnLaunchEx /etc/palm 2>/dev/null | head -n 1)" ]; then echo keep-list=yes; ` +
+	`elif luna-send -n 1 luna://com.webos.service.config/getConfigs '{"configNames":["com.webos.memorymanager.KeepOnLaunchEx"]}' 2>/dev/null | grep -q '"com.webos.app.home"'; then echo keep-list=yes; ` +
+	`else echo keep-list=no; fi`;
 
 /** true: list found; false: no list on this TV; null: not an answer (nothing is greyed on a guess). */
 export function parseListAnswer (text: unknown): boolean | null {
