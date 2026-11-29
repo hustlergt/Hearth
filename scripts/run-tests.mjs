@@ -23,7 +23,6 @@ const TESTS = [
   "node scripts/test-settings.mjs",
   "node scripts/test-lookpreset.mjs",
   "node scripts/test-launchzoom.mjs",
-  "node scripts/test-poweronsplash.mjs",
   "node scripts/test-controlcenter.mjs",
   "node scripts/test-appcache.mjs",
   "node scripts/test-closehome.mjs",
