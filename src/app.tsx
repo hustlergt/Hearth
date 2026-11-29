@@ -22,7 +22,7 @@ import {Recents} from './screens/Recents';
 import {ControlCenter} from './screens/ControlCenter';
 import {colorOpens} from './lib/controlcenter';
 import {Drawer} from './screens/Drawer';
-import {powerOnReason, showPowerOnSplash, startParams} from './lib/poweronsplash';
+import {checkPowerOn, powerOnReason, showPowerOnSplash, startParams} from './lib/poweronsplash';
 import {lazyTab} from './lib/lazytab';
 import {SourceEditor} from './screens/SourceEditor';
 import {cardFromFile, iconFromFile} from './lib/customicon';
@@ -37,7 +37,7 @@ import {PhotoShow, Wallpaper} from './components/Wallpaper';
 import type {TileModel} from './components/Tile';
 import {forgetTv, pairWithTv} from './lib/ssap';
 import {NOROOT_MOCK} from './config/features';
-import {cacheApps, cachedApps, listApps, probeRoot, type AppEntry} from './lib/apps';
+import {cacheApps, cachedApps, exec, listApps, probeRoot, type AppEntry} from './lib/apps';
 import {failureText, lastFailure, lastFailureDetail, rootState, whySuffix} from './lib/failure';
 import {keepKnownIcons, sameApps} from './lib/appcache';
 import type {TimeFormat} from './lib/clock';
@@ -562,7 +562,8 @@ export function App () {
 			// read only when the event has none (they may still hold the power-on reason of the page's own start, which a later Home
 			// press must not repeat)
 			const onReason = detail !== undefined && detail !== null ? powerOnReason(detail) : powerOnReason(startParams());
-			if (onReason) showPowerOnSplash(onReason, true);
+			if (onReason) showPowerOnSplash(onReason, performance.now());
+			else if (isWebOS()) checkPowerOn(exec, true);          // the cover passes no params: the root shell says who opened Ember
 			setScreen(keepKeyMapper); setMenu(null); setRecents(false); setControl(false); setDrawer(false); setWakes((n) => n + 1);
 			clearLaunchZoom();
 			// a burst of presses makes one note and one touch set per 2.5 s

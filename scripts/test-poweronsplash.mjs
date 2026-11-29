@@ -16,6 +16,13 @@ eq(p.powerOnReason({reason: 'hotkey'}), null, 'another reason is not a power-on'
 eq(p.powerOnReason('not json'), null, 'unreadable params');
 eq(p.powerOnReason(null), null, 'no params');
 eq(p.powerOnReason(undefined), null, 'no params (undefined)');
-eq(p.HOLD_RELAUNCH_MS > p.HOLD_START_MS, true, 'a relaunch fires earlier than a page start, so it holds longer');
+const cover = (up, at, caller) => `up=${up}\n2026-11-29T17:47:00Z [${at}] user.info sam [] SAM NL_APP_LAUNCH_BEGIN {"app_id":"tld.my.customlauncher","caller_id":"${caller}","mode":"normal"}`;
+eq(p.coverLaunchedRecently(cover('29.80', '24.532287169', 'com.webos.app.cpcover')), true, 'full start: the cover opened Ember 5 s ago (the TV log of 2026-11-29)');
+eq(p.coverLaunchedRecently(cover('703.10', '701.950000000', 'com.webos.app.cpcover')), true, 'wake from Quick Start+: a relaunch by the cover just now');
+eq(p.coverLaunchedRecently(cover('900.00', '701.950000000', 'com.webos.app.cpcover')), false, 'the cover opened Ember long ago: a later Home press is not a power-on');
+eq(p.coverLaunchedRecently(cover('40.00', '38.000000000', 'com.webos.app.home')), false, 'opened by the LG Home stand-in (Home button): no splash');
+eq(p.coverLaunchedRecently('up=40.00\n'), false, 'no launch in the log');
+eq(p.coverLaunchedRecently(''), false, 'no answer');
+eq(p.COVER_CHECK_COMMAND.indexOf('grep -a -v \'"caller_id":"tld.my.customlauncher"\'') !== -1, true, 'Ember\'s own relaunches (Keep ready) are left out of the check');
 console.log(fail ? `${fail} FAILED` : 'all ok');
 process.exit(fail ? 1 : 0);
