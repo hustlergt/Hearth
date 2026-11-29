@@ -719,6 +719,7 @@ html, body {
 .tile__arrow--left { left: -36px; }
 .tile__arrow--right { right: -36px; }
 .tile__arrow--off { opacity: 0.25; }
+.tile__chev { display: none; }          /* the tvOS look draws the arrow as a chevron in a pill instead of the triangle */
 .tile--dimmed .tile__label { color: var(--color-text-muted); }
 /* two rows of apps: both stay fully visible, with a little space between */
 .rows--multi .row__viewport { opacity: 1; }
@@ -1331,4 +1332,12 @@ html, body {
 .cc__grid { margin-left: 0; margin-right: 0; }
 .cc__foot { position: static; margin-top: 12px; }
 .cc__list + .cc__foot { margin-top: 24px; }
+
+/* B8: move mode arrows: a 40 px white chevron in a dark round pill, centred on the card's height; the side it cannot go to at .35. Static. */
+.look-tvos .rows .tile__arrow { box-sizing: border-box; width: 56px; height: 56px; margin-top: -28px; padding: 8px; border-radius: 28px; background: rgba(28, 28, 30, 0.9); }
+.look-tvos .rows .tile__arrow--left { left: -44px; }
+.look-tvos .rows .tile__arrow--right { right: -44px; }
+.look-tvos .rows .tile__arrow--off { opacity: 0.35; }
+.look-tvos .rows .tile__tri { display: none; }
+.look-tvos .rows .tile__chev { display: block; fill: none; stroke: #FFFFFF; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 /* ==================== end tvOS: P9 ==================== */
