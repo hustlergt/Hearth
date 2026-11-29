@@ -76,7 +76,7 @@ import {PACK_ID, isBundledLanguage} from './lib/languages';
 import {applyPref, disabledReason, findPref, homeReplacementOn, GROUP_PREFIX, optionsFor, resetLook, type Press, type PrefTab, type SystemInfo} from './lib/prefs';
 import {storeReport} from './lib/storeguard';
 import {setProbeContext} from './lib/probecontext';
-import {loadConfig, saveConfig, saveConfigSoon, saveConfigVerified, setSaveFailHandler, isMonoStyle, effectiveIconStyle, hasLightTile, toggleId, DEFAULT_WALLPAPER, withBackedUpLook, dropPrefsBackup, type UserConfig} from './lib/storage';
+import {loadConfig, saveConfig, saveConfigSoon, saveConfigVerified, setSaveFailHandler, setCardsFreedHandler, isMonoStyle, effectiveIconStyle, hasLightTile, toggleId, DEFAULT_WALLPAPER, withBackedUpLook, dropPrefsBackup, type UserConfig} from './lib/storage';
 import {readLastOpened, writeLastOpened} from './lib/homefocus';
 import {checkColdBoot, markOpened, openedThisPage} from './lib/coldstart';
 import {applyTheme, THEMES} from './theme/tokens';
@@ -321,6 +321,7 @@ export function App () {
 
 	// I2: a save that fails even after freeing caches tells the user once per start; the Debug report gets the store sizes (Debug tab on only, after the 30 s tier)
 	useEffect(() => { setSaveFailHandler(() => showToast(tt('app.settingsNotSaved'), 'error')); return () => setSaveFailHandler(null); }, [showToast]);
+	useEffect(() => { setCardsFreedHandler(() => showToast(tt('app.cardPicturesFreed'), 'error')); return () => setCardsFreedHandler(null); }, [showToast]);          // C1: never silently
 	useEffect(() => {
 		if (!config.showDebug) return;
 		const timer = window.setTimeout(() => { try { storeReport(localStorage).forEach((l) => log(l)); } catch { /* no figures */ } }, startDelay(TIER3_MS, 3000));

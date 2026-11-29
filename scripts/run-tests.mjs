@@ -13,6 +13,7 @@ const TESTS = [
   "sh scripts/test-bootguard.sh",
   "node scripts/test-monoicon.mjs",
   "node scripts/test-cardart.mjs",
+  "node scripts/test-owncards.mjs",
   "node scripts/test-ssapreg.mjs",
   "node scripts/test-inputs.mjs",
   "node scripts/test-logfile.mjs",

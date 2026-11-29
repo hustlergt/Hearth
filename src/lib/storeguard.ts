@@ -14,7 +14,8 @@ export const FREE_ORDER: ReadonlyArray<readonly string[]> = [
 	['launcher-icon-cache-v1', 'launcher-icon-stamps-v1'],
 	['customlauncher-apps-v1'],
 	['customlauncher-wallpaper-id-v1', 'customlauncher-wallpaper-data-v1'],
-	['hearth-bundled-id-v1', 'hearth-bundled-data-v1']
+	['hearth-bundled-id-v1', 'hearth-bundled-data-v1'],
+	['hearth-own-cards-v1']          // C1: the user's own card pictures are their work: freed only when nothing else is left, and storage.ts then says so
 ];
 
 export interface WriteResult { ok: boolean; freed: string[] }

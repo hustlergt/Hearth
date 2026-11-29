@@ -719,6 +719,7 @@ export const en = {
 	'app.hidePracticeTitle': 'Hide the Settings tile',
 	'app.hidePracticeText2': 'First try the way back: hold OK on any app and choose Hearth Settings. The tile is hidden only after you have done that. With the app drawer on, Hearth Settings is also at its end (press Down on the bottom row).',
 	'app.hidePracticeGo': 'Try it now',
+	'app.cardPicturesFreed': 'Storage was full: your own card pictures were removed to keep your settings. Choose them again in Settings.',
 	'app.settingsNotSaved': 'Settings could not be saved (storage full). Changes may be lost at restart.',
 	'app.restoreNotSaved': 'Earlier settings are shown but could not be saved. They may be lost at restart.',
 	'app.settingsTileHidden': 'The tile is hidden. Hold OK on an app to open Hearth Settings.',
