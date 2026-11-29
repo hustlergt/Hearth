@@ -60,7 +60,7 @@ back to a plain text tile without its icon, so removal doesn't break anything.
 `public/wallpapers/photo-NN.jpg` (25 photos) are public-domain photos supplied by the maintainer, resized to cover 1920x1080 (no cropping; JPEG quality 92, full colour detail).
 
 ## Feather icons (MIT)
-The cog on the Hearth Settings tile is the "settings" icon from Feather (https://feathericons.com), (c) Cole Bemis, MIT licence.
+The cog on the Ember Settings tile is the "settings" icon from Feather (https://feathericons.com), (c) Cole Bemis, MIT licence.
 
 ## Technique and code derived from other projects
 
@@ -86,9 +86,9 @@ The transit board (`src/lib/transit.ts`) reads live departures from [transport.o
 
 Credited in the README: pull requests by Alejandro Morales (#1), chriskoperdraad-tech (#2, #3: webOS 3 Home-bar watcher lines in `src/homehook/watch.sh`; #37: reading the key code from the key hook's log on webOS 3 in `src/lib/homekeycore.ts`), ganondorft (#6: `public/tools/webos11-permission.sh`), iulyax27 (#8, #10) and Obednal97 (#16 to #22, #25, #39 and #46: input status, settings scroll, the TV's Home app setting, remote button reassigning, When Home is pressed, icon refresh, the power-on app, the message and drawing for TVs without the key filter list, the quiet-mode pointer idea (#46, description only); adapted into Hearth's own code), James18232 (issue #36: debugging of the LG Home key on webOS 3.4.3; no code), a community contribution (author not named), and the ideas from Clean Your TV, webOS Brew, LG Input Hook (Simon34545), Lightkeeper and throwaway96's Homebrew Channel 0.8.0-rc1. The packaged helper service `services/tld.my.customlauncher.ssap` follows the fix in free-my-tv pull request #285 by simbasjungles (connecting to the TV's remote-control service with the origin newer firmware requires); the code is Hearth's own. The *LG preloaded apps* feature follows the approach of Glasshouse (the TV's preload list plus the preload manager's live call). No code was copied from projects other than the ones listed in the tables above.
 
-## Bundled key hook (Home button opens Hearth)
+## Bundled key hook (Home button opens Ember)
 
-The folder `homehook` of the install holds two unmodified programs taken from the Input Hook app (`org.webosbrew.inputhook`, version from its `main` branch of October 2026). They are started by `src/homehook/homehook.sh` only when the user opens *Home button opens Hearth*. They run as separate programs; Hearth's own code does not link to them.
+The folder `homehook` of the install holds two unmodified programs taken from the Input Hook app (`org.webosbrew.inputhook`, version from its `main` branch of October 2026). They are started by `src/homehook/homehook.sh` only when the user opens *Home button opens Ember*. They run as separate programs; Ember's own code does not link to them.
 
 | File | Project | Licence | SHA-256 |
 |---|---|---|---|

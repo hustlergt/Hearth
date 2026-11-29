@@ -1,4 +1,4 @@
-# Using Hearth
+# Using Ember
 
 ## The remote keys
 
@@ -13,7 +13,7 @@
 | Settings | OK, or Left / Right | OK steps through choices; the arrows change numbers |
 | Any other screen | Back | One step back |
 
-The last tile of the row is **Hearth Settings**. Two more tiles, *LG Home* (opens LG's own home screen) and *System Settings* (the TV's own settings), are hidden at first. Switch them on in **Settings, Look, Home row**.
+The last tile of the row is **Ember Settings**. Two more tiles, *LG Home* (opens LG's own home screen) and *System Settings* (the TV's own settings), are hidden at first. Switch them on in **Settings, Look, Home row**.
 
 ![Hold OK on an app: reorder, favourites, hide, uninstall](../screenshots/app-menu.jpg)
 
@@ -23,7 +23,7 @@ Open **Settings, Apps & Sources**. You see every app and every input (HDMI 1, HD
 
 - **Refresh list:** looks for apps you installed a minute ago.
 - **Favourites:** see below.
-- **Uninstall apps:** (Apps tab, rooted TV only.) Press it, then press **OK** on an app and confirm. The app is removed from the TV for good. Apps that belong to the TV, and Hearth itself, cannot be removed; Hearth tells you why. Press **Done** (or Back) when you finish.
+- **Uninstall apps:** (Apps tab, rooted TV only.) Press it, then press **OK** on an app and confirm. The app is removed from the TV for good. Apps that belong to the TV, and Ember itself, cannot be removed; Ember tells you why. Press **Done** (or Back) when you finish.
 - **Order by last opened:** a switch. The apps you used last jump to the front. While it is on, reordering by hand is not offered. Switch it off and your own order is back.
 
 ## Put the apps in your own order
@@ -43,14 +43,14 @@ In **Settings, Apps & Sources** hold **OK** on an app or an input, let go, then 
 ![Editing an app](../screenshots/edit-app-icon.jpg)
 
 - **Name:** up to 24 letters. Inputs offer ideas (PlayStation 5, Xbox, Laptop ...). Press OK to type any name.
-- **Icon:** pick one that comes with Hearth, or **use your own picture** from a USB stick or the TV's storage (rooted TVs). A square picture is best. Hearth shrinks it and keeps it inside its own settings, so you can pull the USB stick out afterwards.
+- **Icon:** pick one that comes with Ember, or **use your own picture** from a USB stick or the TV's storage (rooted TVs). A square picture is best. Ember shrinks it and keeps it inside its own settings, so you can pull the USB stick out afterwards.
 - **Use the app's name and icon** puts the original back.
 
 The names in the *Hide* and *Uninstall* menus stay the real names.
 
 ## App drawer
 
-Press **Down** on the bottom row of the home screen (with favourites, Down once more after the second row appears). A sheet opens with **every app on the TV, A to Z**, including the ones you hid from the home screen, followed by **LG Home**, **System Settings** and **Hearth Settings**. The arrows move, **OK** opens an app, **hold OK** opens its menu, **Up** on the top line or **Back** closes the drawer.
+Press **Down** on the bottom row of the home screen (with favourites, Down once more after the second row appears). A sheet opens with **every app on the TV, A to Z**, including the ones you hid from the home screen, followed by **LG Home**, **System Settings** and **Ember Settings**. The arrows move, **OK** opens an app, **hold OK** opens its menu, **Up** on the top line or **Back** closes the drawer.
 
 On a hidden app the menu offers **Show on the home screen**, which puts it back on the row. Hiding an app no longer makes it hard to reach, so you can keep the row short and open the rest from the drawer. Inputs are not in the drawer.
 

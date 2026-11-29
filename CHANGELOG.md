@@ -2,17 +2,24 @@
 
 ## Unreleased
 
+### Renamed to Ember
+
+- **Renamed to Ember.** The app, its texts, the documentation, the file and class names and the files it writes to a TV's `/tmp` now say Ember instead of Hearth. Ember remains a fork of Hearth 2.1.5 by rudra-avatar; every credit stays. The app id (`tld.my.customlauncher`), the folders `/media/developer/launcher-*` and the start-up link names are unchanged, so an installed copy is updated in place.
+  - **Nothing is lost.** The settings, themes, card pictures, saved themes and language file Ember kept under `hearth-` names in the browser storage move to `ember-` names at the first start, once. Theme zips, language files and settings backups made before keep loading.
+  - **Helper scripts on the TV** (screen saver, LG Home takeover, key engine, preload, remote buttons) are written again with the new texts the first time Ember opens. The Keep ready, power-on and boot guard scripts have no version check: they get the new texts when you switch the setting off and on.
+  - The update check and its texts now say that it lists releases of the original Hearth and that installing one replaces Ember.
+
 ### Changes
 
-- **App drawer.** Down on the bottom row of the home screen opens a sheet with every app on the TV, A to Z, hidden ones included, then LG Home, System Settings and Hearth Settings. OK opens an app; hold OK opens its menu, where a hidden app has **Show on the home screen**. Up on the top line or Back closes it. The drawer's tiles follow the row's tile shape. See [Using Hearth](docs/features/using.md#app-drawer).
-  - Pressing Down five times to bring back a hidden Settings tile is gone: Hearth Settings is always at the end of the drawer.
+- **App drawer.** Down on the bottom row of the home screen opens a sheet with every app on the TV, A to Z, hidden ones included, then LG Home, System Settings and Ember Settings. OK opens an app; hold OK opens its menu, where a hidden app has **Show on the home screen**. Up on the top line or Back closes it. The drawer's tiles follow the row's tile shape. See [Using Ember](docs/features/using.md#app-drawer).
+  - Pressing Down five times to bring back a hidden Settings tile is gone: Ember Settings is always at the end of the drawer.
   - Hiding an app now says it stays in the drawer.
   - **Settings > Look > Home row > App drawer** switches it off (then Down on the bottom row does nothing).
 - **Smaller widgets.** The widget size now goes down to 40 (was 80), new **Date size** and **Weather size** rows (40 to 200 %) size those lines on their own, and the transit board's text size runs from 40 % to 200 % (was 70 to 150 %). At 100 % everything looks as before.
 - **Aerial videos in the screen saver.** A new choice in Settings > Screen saver > Pictures streams the aerial flights from Apple TV, Amazon Fire TV, Jetson Creative and Robin Fourcade, with their place names. You can choose the quality (Full HD, 4K SDR, 4K HDR / Dolby Vision; 4K SDR at first, so the TV's HDR badge stays away) and which feeds play. When a paused app still holds the video decoder, or the clips cannot be streamed, the bundled photos play instead. The video list and place names come from custom-screensaver-aerial by aabytt (MIT). Rooted TVs, like the rest of the screen saver.
-## 2.1.5 Transit edition (unofficial variant)
+## 2.1.5 Ember build (unofficial fork of Hearth)
 
-**This is another version, separate from the original Hearth.** It is Hearth 2.1.5 with one addition, a Basel departure board, and it is not a release of the original project (rudra-avatar/Hearth). The version number stays 2.1.5, the release it is based on; Settings shows *Hearth 2.1.5 Transit edition*. The update check still lists the original's releases: installing one of them replaces this edition and removes the board.
+**Ember is an unofficial fork of Hearth, separate from the original.** It is Hearth 2.1.5 with one addition, a Basel departure board, and it is not a release of the original project (rudra-avatar/Hearth). The version number stays 2.1.5, the release it is based on; Settings shows *Ember 2.1.5*. The update check still lists the releases of the original Hearth: installing one of them replaces Ember and removes the board.
 
 ### Changes
 
@@ -23,8 +30,8 @@
   - Long destinations slide to their end and back (also on webOS 3); the stop's own town can be left out of destinations.
   - Colour styles (BVB station amber, line colours, the clock's colour, widget colours), size, font, opacity and position; the shadow and OLED shift follow the clock.
   - A live preview in Settings > Transit, with a miniature of the whole screen.
-  - Fetched once a minute while Hearth is in front, with only the fields the board uses (about 7 KB); longer waits after a failure; the last answer is kept for 3 hours.
-- **Builds without the board:** `HEARTH_TRANSIT=0 npm run build` leaves it out, like `HEARTH_WEATHER=0`.
+  - Fetched once a minute while Ember is in front, with only the fields the board uses (about 7 KB); longer waits after a failure; the last answer is kept for 3 hours.
+- **Builds without the board:** `EMBER_TRANSIT=0 npm run build` leaves it out, like `EMBER_WEATHER=0`.
 
 ### Fixes
 

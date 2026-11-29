@@ -13,4 +13,4 @@ The widget is the group of time, date and weather at the top of the home screen.
 
 ## About the weather and privacy
 
-The weather comes from [Open-Meteo](https://open-meteo.com), a free service with no account. Hearth sends only the place's map position (and the words you type in the city search). It asks a few seconds after Hearth appears and then every 30 minutes while Hearth is in front. The last answer is kept, so the home screen never waits for the internet. An answer older than 6 hours is not shown. It needs the TV to be online.
+The weather comes from [Open-Meteo](https://open-meteo.com), a free service with no account. Ember sends only the place's map position (and the words you type in the city search). It asks a few seconds after Ember appears and then every 30 minutes while Ember is in front. The last answer is kept, so the home screen never waits for the internet. An answer older than 6 hours is not shown. It needs the TV to be online.
