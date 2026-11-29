@@ -65,6 +65,10 @@ interface Props {
 	onCollapse?: (id?: string) => void;
 	/** small print at the bottom right (versions, root state) */
 	about?: string;
+	/** px: a shorter app grid (tvOS look: ends above the version line instead of running under it) */
+	gridHeight?: number;
+	/** tvOS look: a sub-screen (editor, picker) is open over Settings: hide it, the sub-screen's dim is translucent */
+	away?: boolean;
 }
 
 /** Focus is on the tabs row (a tab, or a button) or in the tab's content. */
@@ -85,7 +89,7 @@ const HINT = {
  *  Grid tabs, select mode: everything available; OK adds/removes an item.
  *  Grid tabs: hold OK on a tile to edit its name and icon (Apps, Sources).
  */
-export function Settings ({tabs, active, onToggle, onRecent, onOption, onRefresh, favourites, onFavourite, onUninstallPick, onEdit, onAdjust, onClose, onTab, onCollapse, about}: Props) {
+export function Settings ({tabs, active, onToggle, onRecent, onOption, onRefresh, favourites, onFavourite, onUninstallPick, onEdit, onAdjust, onClose, onTab, onCollapse, about, gridHeight, away}: Props) {
 	const [tabIndex, setTabIndex] = useState(0);
 	const [subIndex, setSubIndex] = useState(0);
 	const [zone, setZone] = useState<Zone>('tabs');
@@ -272,7 +276,7 @@ export function Settings ({tabs, active, onToggle, onRecent, onOption, onRefresh
 	}, [zone, optionIndex, options, tabIndex]);          // eslint-disable-line react-hooks/exhaustive-deps
 
 	return (
-		<div class="screen screen--settings">
+		<div class={`screen screen--settings${away ? ' screen--away' : ''}`}>
 			<div class="settings">
 				<h1 class="settings__title">{tt('settings.settings')}</h1>
 				<p class="settings__hint">{hint}</p>
@@ -343,6 +347,7 @@ export function Settings ({tabs, active, onToggle, onRecent, onOption, onRefresh
 				{tab && (
 					<Grid
 						items={items}
+						viewportHeight={gridHeight}
 						checkedKeys={pickKind === 'fav' ? (favourites || []) : pickKind === 'remove' ? [] : keysOf(tab.shown)}
 						focused={zone === 'content'}
 						selected={gridIndex}

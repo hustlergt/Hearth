@@ -8,9 +8,9 @@ import {TVOS, LAYOUT} from '../theme/tokens';
 import {layoutX, layoutY} from './fitscale';
 import {cornerPx, largestCorner, zoomPlan, zoomTransform, type ZoomPlan} from './zoommath';
 
-/** Safety net: if Hearth is still in front this long after the launch (the app opened over it, or no hidden event came),
+/** Safety net: if Hearth is still in front this long after the launch (the app opened over it, or no hidden event came; a cold Netflix or YouTube start can take a while),
  *  the layer fades away rather than covering the home screen for good. */
-export const HOLD_MAX_MS = 6000;
+export const HOLD_MAX_MS = 12000;
 
 interface Zoom {
 	token: number;
@@ -65,11 +65,13 @@ function listen (z: Zoom, on: boolean): void {
 	f.call(window, 'keyup', onKey as EventListener, true);
 }
 
-/** The focused tile on the home rows, or null when there is none to copy (quiet mode, move mode, another screen). */
+/** The focused tile on the home rows (or in the app drawer when it is open), or null when there is none to copy (quiet mode, move
+ *  mode, another screen). */
 function focusedBox (): HTMLElement | null {
 	const body = document.body;
 	if (body.classList.contains('hearth-quiet') || body.classList.contains('hearth-move')) return null;
-	return document.querySelector('.rows .row--focused .tile--focused .tile__box') as HTMLElement | null;
+	const drawn = document.querySelector('.drawer .tile--focused .tile__box') as HTMLElement | null;
+	return drawn || document.querySelector('.rows .row--focused .tile--focused .tile__box') as HTMLElement | null;
 }
 
 /** Draws the copy at the tile and starts it growing. */

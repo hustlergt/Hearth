@@ -9,7 +9,8 @@ import {currentPhotoId, currentSaverSource} from './legacyids';
 import {cleanEdits, type SourceEdits} from './sourceicons';
 import {CLOCK_FONT_IDS, restoreThemeFonts, type ClockFont} from './clockfont';
 import {SCROLL_SPEED_IDS, type ScrollSpeed} from './scrollspeed';
-import {writeWithRoom} from './storeguard';
+import {FREE_ORDER, writeWithRoom} from './storeguard';
+import {mergeCards, OWN_CARDS_KEY, parseCards, sameCards, splitCards, type OwnCardStore} from './owncards';
 import {log} from './log';
 
 /** thickness choices for the app names */
@@ -39,7 +40,7 @@ export const RANGES = {
 	favSideMargin:   {min: 0, max: 300, step: 10, def: 20},   // px at 1080p, left and right of the favourites row
 	favBottomMargin: {min: 0, max: 400, step: 10, def: 10},   // px at 1080p, below the favourites row while it is alone (a high row is possible)
 	clockSize:    {min: 40,  max: 220, step: 10, def: 140},   // px, height of the digits (40-70 for a small corner clock)
-	dateSize:     {min: 40,  max: 200, step: 10, def: 100},   // % of the date's standard size (which follows the clock size)
+	dateSize:     {min: 40,  max: 200, step: 5,  def: 100},   // % of the date's standard size (which follows the clock size)
 	weatherSize:  {min: 40,  max: 200, step: 10, def: 100},   // % of the weather line's standard size (which follows the clock size)
 	clockTop:     {min: 0,   max: 70,  step: 2,  def: 20},   // % of the screen height (0 = the very top)
 	clockLeft:    {min: 0,   max: 100, step: 2,  def: 50},   // % of the screen width (where the clock's centre sits)
@@ -561,7 +562,8 @@ const BACKUP_CLOCK_CHECKS: Record<string, (v: unknown) => boolean> = {
 	align: (v) => v === 'left' || v === 'center' || v === 'right',
 	font: (v) => CLOCK_FONT_IDS.indexOf(v as ClockFont) !== -1,
 	weight: (v) => v === 300 || v === 400 || v === 500 || v === 600 || v === 700,
-	size: (v) => ranged(v, 'clockSize') === v
+	size: (v) => ranged(v, 'clockSize') === v,
+	dateSize: (v) => ranged(v, 'dateSize') === v
 };
 
 function checked (raw: unknown, keys: readonly string[], checks: Record<string, (v: unknown) => boolean>): Record<string, unknown> {
@@ -719,6 +721,14 @@ export function loadConfig (): UserConfig {
 				fit: w.fit === 'fit' ? 'fit' : 'fill'
 			}
 		};
+		// C1: the own card pictures are in their own key; a config saved before that still holds them inside the edits: one save moves them out
+		let stored: OwnCardStore = {};
+		try { stored = parseCards(localStorage.getItem(OWN_CARDS_KEY)); } catch { /* none */ }
+		const merged = mergeCards(out.appEdits, out.sourceEdits, stored);
+		out.appEdits = merged.appEdits;
+		out.sourceEdits = merged.sourceEdits;
+		cardsWritten = stored;
+		if (merged.legacy) { log('settings: own card pictures moved out of the settings'); saveConfig(out); }
 		if (parsed.defaultsV !== DEFAULTS_VERSION) {          // P41f: once per version, every saved look setting (own wallpaper included) goes back to the defaults
 			backUpLook(out);          // P106: the old look stays available through one row in Look
 			const fresh = withDefaultLook(out);
@@ -772,13 +782,39 @@ function watchForLeaving (): void {
 	window.addEventListener('beforeunload', flushConfig);
 }
 
+/** C1: the own card pictures as last written to (or read from) their key; null = not known (written again with the next save). */
+let cardsWritten: OwnCardStore | null = null;
+/** What the last successful save wrote to the settings key (saveConfigVerified compares with it). */
+let lastJson = '';
+let cardsFreedHandler: (() => void) | null = null;
+/** Called when a full store made the settings save free the own card pictures (the last thing to go), so the user is told. */
+export function setCardsFreedHandler (fn: (() => void) | null): void { cardsFreedHandler = fn; }
+
 export function saveConfig (config: UserConfig): boolean {
 	if (pendingSave) { pendingSave = null; window.clearTimeout(pendingTimer); }
+	// C1: the pictures go to their own key, and only when one changed; the settings text is without them. When the pictures cannot
+	// be written (store full) they stay inside the settings, as before: never lost for want of room.
+	let split = splitCards(config.appEdits, config.sourceEdits);
+	if (!sameCards(split.cards, cardsWritten)) {
+		const none = Object.keys(split.cards).length === 0;
+		let ok = true;
+		if (none) { try { localStorage.removeItem(OWN_CARDS_KEY); } catch { ok = false; } }
+		else {
+			let text = '';
+			try { text = JSON.stringify(split.cards); } catch { ok = false; }
+			// freeing the pictures' own group to make room for themselves would be pointless: they are the last group, left out here
+			ok = ok && writeWithRoom(localStorage, OWN_CARDS_KEY, text, FREE_ORDER.slice(0, -1)).ok;
+		}
+		if (ok) cardsWritten = split.cards;
+		else { log('settings: own card pictures not written (store full); kept inside the settings'); split = {appEdits: config.appEdits, sourceEdits: config.sourceEdits, cards: split.cards}; }
+	}
 	let json = '';
-	try { json = JSON.stringify(config); } catch { return false; }
+	try { json = JSON.stringify(split.appEdits === config.appEdits ? config : {...config, appEdits: split.appEdits, sourceEdits: split.sourceEdits}); } catch { return false; }
 	const r = writeWithRoom(localStorage, STORAGE_KEY, json);
 	if (r.freed.length) log(`settings: store full, freed ${r.freed.join(', ')}; save ${r.ok ? 'ok' : 'FAILED'}`);
 	else if (!r.ok) log('settings: save FAILED (nothing left to free)');
+	if (r.ok) lastJson = json;
+	if (r.freed.indexOf(OWN_CARDS_KEY) !== -1) { cardsWritten = null; if (cardsFreedHandler) cardsFreedHandler(); }
 	if (!r.ok && !failReported) { failReported = true; if (saveFailHandler) saveFailHandler(); }
 	return r.ok;
 }
@@ -786,7 +822,7 @@ export function saveConfig (config: UserConfig): boolean {
 /** Saves and reads the value back: true only when what is stored equals what was written. */
 export function saveConfigVerified (config: UserConfig): boolean {
 	if (!saveConfig(config)) return false;
-	try { return localStorage.getItem(STORAGE_KEY) === JSON.stringify(config); } catch { return false; }
+	try { return localStorage.getItem(STORAGE_KEY) === lastJson; } catch { return false; }
 }
 
 /** Toggle an ID in an ordered list: remove if present, else append. */

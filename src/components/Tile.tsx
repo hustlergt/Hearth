@@ -93,8 +93,8 @@ export class Tile extends Component<Props> {
 					<div class="tile__sheen" />
 				</div>
 				<div class="tile__ring" />
-				{arrows && <svg class={`tile__arrow tile__arrow--left${arrows.left ? '' : ' tile__arrow--off'}`} viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20 Z" /></svg>}
-				{arrows && <svg class={`tile__arrow tile__arrow--right${arrows.right ? '' : ' tile__arrow--off'}`} viewBox="0 0 24 24"><path d="M9 4 L17 12 L9 20 Z" /></svg>}
+				{arrows && <svg class={`tile__arrow tile__arrow--left${arrows.left ? '' : ' tile__arrow--off'}`} viewBox="0 0 24 24"><path class="tile__tri" d="M15 4 L7 12 L15 20 Z" /><path class="tile__chev" d="M15 2 L5 12 L15 22" /></svg>}
+				{arrows && <svg class={`tile__arrow tile__arrow--right${arrows.right ? '' : ' tile__arrow--off'}`} viewBox="0 0 24 24"><path class="tile__tri" d="M9 4 L17 12 L9 20 Z" /><path class="tile__chev" d="M9 2 L19 12 L9 22" /></svg>}
 				</div>
 				<div class="tile__label">{model.label}{model.note && <span class="tile__note">{model.note}</span>}</div>
 			</div>

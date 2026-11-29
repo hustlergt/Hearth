@@ -6,7 +6,7 @@
  * photos are filled in by screensaver.sh before it is mounted. The platform dismisses a screen saver on any key, so
  * nothing here handles keys.
  *
- * Photos of a slideshow (Fill only) zoom very slowly from 1.0 to 1.06 over their time on screen (scale of the one visible picture, no extra decode); a folder of the user's photos also shows a time and "Photos from USB" caption bottom-left.
+ * Photos of a slideshow (Fill only) zoom very slowly from 1.0 to 1.06 over their time on screen (scale of the one visible picture, no extra decode); a folder of the user's photos also shows a time and a "Photos from USB" or "Your photos" caption bottom-left.
  *
  * Black ground, slow cross-fade (the new picture fades in over the old one), pictures decoded no larger than 1920x1080. Optional Dim layer and OLED care frame for a single item.
  *
@@ -76,8 +76,9 @@ WebOSWindow {
     // Slow zoom 1.0 to 1.06 on a picture: only with Fill (the picture covers the screen, so no edge shows; Fit would show bars
     // moving), no care frame, and a slideshow (a lone picture stays as it is)
     property bool zoomOn: fill && frame === 0 && list.length > 1
-    // The clock of the corner texts. The saver has no clock-format setting from Hearth, so it is 24-hour HH:mm.
-    property string clockText: Qt.formatTime(new Date(), "HH:mm")
+    // The clock of the corner texts, in Hearth's 12 or 24 hour setting (the script fills it in; "same as the TV" gives 24 hour here).
+    property string clockFmt: "__CLOCK_FMT__"
+    property string clockText: Qt.formatTime(new Date(), clockFmt)
 
     property var list: []
     property var order: []
@@ -418,7 +419,7 @@ WebOSWindow {
         repeat: true
         triggeredOnStart: true
         running: win.captionOn || (win.aerialActive && win.aerialText)
-        onTriggered: win.clockText = Qt.formatTime(new Date(), "HH:mm")
+        onTriggered: win.clockText = Qt.formatTime(new Date(), win.clockFmt)
     }
 
     Timer {
@@ -696,7 +697,7 @@ WebOSWindow {
             styleColor: "black"
         }
         Text {
-            text: "Photos from USB"
+            text: "__CAPTION_TEXT__"
             color: Qt.rgba(1, 1, 1, 0.8)
             font.pixelSize: 26
             style: Text.Raised

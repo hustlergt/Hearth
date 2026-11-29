@@ -3,6 +3,7 @@
 // screens/ControlCenter.tsx for the panel.
 
 import {writeFileCommands} from './homehookcmd';
+import {timeParts, type TimeFormat} from './clock';
 
 /** What opens the panel on the home screen (Settings → System → Open Control Center with). 'up': Up from the top row (from
  *  the transit board when it is shown, since Up from the top row goes there); the colours: that button on the remote. */
@@ -61,6 +62,12 @@ export interface SleepState {id: string; step: number; end: number}
 export function sleepLeft (s: SleepState | null, now: number): number {
 	if (!s || s.end <= now) return 0;
 	return Math.ceil((s.end - now) / 60000);
+}
+
+/** The clock time a timer ends, in the user's 12 or 24 hour format ("23:40", "11:40 PM"). */
+export function sleepEndText (end: number, format: TimeFormat): string {
+	const p = timeParts(new Date(end), format);
+	return p.period ? `${p.time} ${p.period}` : p.time;
 }
 
 /** A saved state, checked; null when unusable or over. */

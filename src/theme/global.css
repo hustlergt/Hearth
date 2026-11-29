@@ -719,6 +719,7 @@ html, body {
 .tile__arrow--left { left: -36px; }
 .tile__arrow--right { right: -36px; }
 .tile__arrow--off { opacity: 0.25; }
+.tile__chev { display: none; }          /* the tvOS look draws the arrow as a chevron in a pill instead of the triangle */
 .tile--dimmed .tile__label { color: var(--color-text-muted); }
 /* two rows of apps: both stay fully visible, with a little space between */
 .rows--multi .row__viewport { opacity: 1; }
@@ -1260,3 +1261,83 @@ html, body {
 .look-tvos .drawer .tile--focused .tile__sheen { opacity: 1; }
 .look-tvos .drawer .tile__label { color: rgba(235, 235, 245, 0.72); }
 .look-tvos .drawer .tile--focused .tile__label { color: #F5F5F7; }
+
+/* ==================== tvOS: P9 polish ==================== */
+/* B1/B2: the hold-OK menu, notices, confirmations, the tile editor and the pickers (all use .dialog and .picker__row) in the same
+   panel and row style as Settings and the Control Center: a flat panel, soft rows, the focused row a light bar that grows with
+   transform only. No outline, no shadow, no blur. */
+.look-tvos .screen--dialog { background: rgba(0, 0, 0, 0.66); }
+.look-tvos .dialog { width: 900px; padding: 44px 48px 36px; border-radius: 36px; background: rgba(28, 28, 30, 0.96); box-shadow: none; }
+.look-tvos .dialog__title { font-size: 36px; font-weight: 600; line-height: 1.2; color: #F5F5F7; }
+.look-tvos .dialog__text { font-size: 26px; line-height: 1.35; color: rgba(235, 235, 245, 0.72); }
+/* the editor and the pickers sit over the wallpaper like Settings does (Settings is hidden under them, see Settings.tsx) */
+.look-tvos .screen--picker { background: rgba(8, 10, 16, 0.82); }
+.look-tvos .picker__row {
+	border-radius: 18px; background: rgba(255, 255, 255, 0.08); box-shadow: none;
+	-webkit-transition: -webkit-transform var(--tvos-focus-ms) ease-out; transition: transform var(--tvos-focus-ms) ease-out;
+}
+.look-tvos .picker__label { font-size: 28px; color: #F5F5F7; }
+.look-tvos .picker__detail { font-size: 24px; color: rgba(235, 235, 245, 0.72); }
+.look-tvos .picker__icon { stroke: rgba(235, 235, 245, 0.72); }
+.look-tvos .picker__icon--none { display: none; }          /* rows without a picture have no empty gutter */
+.look-tvos .picker__row--info { background: transparent; box-shadow: none; opacity: 1; }
+.look-tvos .picker__row--info .picker__label, .look-tvos .picker__row--info .picker__detail { color: rgba(235, 235, 245, 0.72); }
+.look-tvos .picker__row--done { display: none; }          /* the editor's "Release OK" line, once editing has started */
+/* notice buttons: "light" is the plain row, "danger" keeps a red word so it still warns */
+.look-tvos .picker__row--light, .look-tvos .picker__row--danger { background: rgba(255, 255, 255, 0.08); }
+.look-tvos .picker__row--light .picker__label { color: #F5F5F7; }
+.look-tvos .picker__row--light .picker__detail { color: rgba(235, 235, 245, 0.72); }
+.look-tvos .picker__row--danger .picker__label { color: #FF6961; }
+.look-tvos .picker__row--danger .picker__detail { color: rgba(255, 105, 97, 0.8); }
+.look-tvos .picker__row--focused, .look-tvos .picker__row--light.picker__row--focused, .look-tvos .picker__row--danger.picker__row--focused {
+	background: #F5F5F7; box-shadow: none;
+	-webkit-transform: scale(1.02); transform: scale(1.02);
+}
+.look-tvos .picker__row--focused .picker__label, .look-tvos .picker__row--light.picker__row--focused .picker__label { color: #1C1C1E; }
+.look-tvos .picker__row--focused .picker__detail, .look-tvos .picker__row--light.picker__row--focused .picker__detail { color: #48484A; }
+.look-tvos .picker__row--focused .picker__icon { stroke: #1C1C1E; }
+.look-tvos .picker__row--danger.picker__row--focused .picker__label { color: #B3261E; }
+.look-tvos .picker__row--danger.picker__row--focused .picker__detail { color: #8E2A24; }
+.look-tvos .picker__row--disabled { opacity: 0.4; }
+/* the thumbnail of the current card picture on the editor's Card picture row: 16:10, static */
+.picker__thumb { display: none; }
+.look-tvos .picker__thumb { display: block; flex: 0 0 auto; width: 96px; height: 60px; margin-left: 20px; border-radius: 8px; background: rgba(255, 255, 255, 0.12); }
+
+/* B3: the clock's text lines up with the first card. The preset puts the clock at 6 % (115 px, a step the Left/Right setting has);
+   the cards start at the 90 px side margin, so a left-aligned clock moves 25 px back, and each line gives back its first letter's own
+   gap to its box (digits and capitals start a little inside it). Measured at 1920 x 1080: text and card edge within 2 px. */
+.look-tvos .clock--left { margin-left: -25px; }
+.look-tvos .clock--left .clock__time, .look-tvos .clock--left .clock__date { margin-left: -0.06em; }
+
+/* B5: the app drawer. The grid starts at the title's left edge (90 px, the cards' edge on the home rows) instead of being centred. */
+.look-tvos .drawer { padding-left: 50px; padding-right: 50px; }
+.look-tvos .drawer__head { margin-left: 0; }
+.look-tvos .drawer .grid__track { margin: 0; }
+/* With the card shape: 16:10 cards like the home rows, six to a line (Drawer.tsx CARD_METRICS: tile 250 x 156, gap 48, a name line of 46 px
+   with its margin, 56 px of viewport padding). The viewport is wider than the cards by 24 px each side, so a lifted card and its
+   shadow are not cut off by overflow; the last card of a line has no right margin so six fit exactly. Names under every card at
+   72 % white, the focused one white (the rules above). */
+.look-tvos .drawer--cards .grid__viewport { padding: 28px 24px; margin: 0 -24px; }
+.look-tvos .drawer--cards .grid__track { width: 1740px; }
+.look-tvos .drawer--cards .grid__track .tile:nth-child(6n) { margin-right: 0; }
+.look-tvos .drawer--cards .tile__label { width: calc(var(--layout-tile-size) + var(--layout-tile-gap) - 8px); height: 32px; margin-top: 14px; line-height: 32px; font-size: 24px; white-space: nowrap; text-overflow: ellipsis; }
+.look-tvos .drawer--cards .tile__monogram { font-size: 64px; }
+
+/* B6: Control Center. The grid starts at the text's left edge; the panel is as tall as its content (top 60) with the footer line under the
+   grid; it slides out again before it goes (Back; the colour button toggles it at once). Transform only, 200 ms both ways. */
+.cc__panel {
+	bottom: auto; padding-bottom: 36px;
+	-webkit-transition: -webkit-transform 200ms ease-out; transition: transform 200ms ease-out;
+}
+.cc__grid { margin-left: 0; margin-right: 0; }
+.cc__foot { position: static; margin-top: 12px; }
+.cc__list + .cc__foot { margin-top: 24px; }
+
+/* B8: move mode arrows: a 40 px white chevron in a dark round pill, centred on the card's height; the side it cannot go to at .35. Static. */
+.look-tvos .rows .tile__arrow { box-sizing: border-box; width: 56px; height: 56px; margin-top: -28px; padding: 8px; border-radius: 28px; background: rgba(28, 28, 30, 0.9); }
+.look-tvos .rows .tile__arrow--left { left: -44px; }
+.look-tvos .rows .tile__arrow--right { right: -44px; }
+.look-tvos .rows .tile__arrow--off { opacity: 0.35; }
+.look-tvos .rows .tile__tri { display: none; }
+.look-tvos .rows .tile__chev { display: block; fill: none; stroke: #FFFFFF; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+/* ==================== end tvOS: P9 ==================== */

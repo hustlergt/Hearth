@@ -54,6 +54,6 @@ rm -f /home/root/.config/lginputhook/keybinds.json
 - **The USB stick is missing in the picker.** Plug it in, then open the picker again.
 - **No weather.** Check the TV's internet. Hearth tries again by itself.
 - **The layout looks odd after changing sizes.** Settings, Look, **Reset Hearth visual settings to default**.
-- **After updating to 2.0.0 my look changed.** That happens once on purpose. Settings, Look, **Restore my settings from before the update** brings it back.
+- **After updating to 2.0.0 my look changed.** That happens once on purpose. Settings, Look, **Restore my Classic look** brings it back.
 - **No full app list without root.** Turn **LG Connect Apps** on, then use the app-list row in Settings, System and press OK on the TV when it asks. See [Without root](features/no-root.md). It may not work on every TV.
 - **The screen saver does not start.** Make sure the TV's own screen saver is on. Some TVs hold it back (OLED, inputs with no signal). On webOS 10 and newer it is untested.

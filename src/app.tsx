@@ -76,7 +76,7 @@ import {PACK_ID, isBundledLanguage} from './lib/languages';
 import {applyPref, disabledReason, findPref, homeReplacementOn, GROUP_PREFIX, optionsFor, resetLook, type Press, type PrefTab, type SystemInfo} from './lib/prefs';
 import {storeReport} from './lib/storeguard';
 import {setProbeContext} from './lib/probecontext';
-import {loadConfig, saveConfig, saveConfigSoon, saveConfigVerified, setSaveFailHandler, isMonoStyle, effectiveIconStyle, hasLightTile, toggleId, DEFAULT_WALLPAPER, withBackedUpLook, dropPrefsBackup, type UserConfig} from './lib/storage';
+import {loadConfig, saveConfig, saveConfigSoon, saveConfigVerified, setSaveFailHandler, setCardsFreedHandler, isMonoStyle, effectiveIconStyle, hasLightTile, toggleId, DEFAULT_WALLPAPER, withBackedUpLook, dropPrefsBackup, type UserConfig} from './lib/storage';
 import {readLastOpened, writeLastOpened} from './lib/homefocus';
 import {checkColdBoot, markOpened, openedThisPage} from './lib/coldstart';
 import {applyTheme, THEMES} from './theme/tokens';
@@ -285,6 +285,8 @@ export function App () {
 		});
 	}, [config.themeSel]);   // eslint-disable-line react-hooks/exhaustive-deps
 	const iconStyle = effectiveIconStyle(config.iconStyle, config.theme);          // Accent mono is not offered in OLED black
+	// the colour a card picture is made on (as the home rows do it, Home.tsx): undefined with the mono styles, which have no card art
+	const cardTile = isMonoStyle(iconStyle) ? undefined : (THEMES[config.theme] || THEMES.black)[iconStyle === 'tinted' ? 'iconTile' : 'tileBg'];
 	useEffect(() => { document.documentElement.classList.toggle('look-minimal', config.minimal || iconStyle === 'glyph'); }, [config.minimal, iconStyle]);   // W1: Glyph uses Minimal's focus (larger only, no ring)
 	useEffect(() => { document.documentElement.classList.toggle('look-tvos', config.look === 'tvos'); }, [config.look]);   // tvOS look (P1): every tvOS rule in global.css sits under .look-tvos
 	// Dark mono icons: the tile background and the shape colour come from the theme (OLED black: pure #000, pixels off)
@@ -319,6 +321,7 @@ export function App () {
 
 	// I2: a save that fails even after freeing caches tells the user once per start; the Debug report gets the store sizes (Debug tab on only, after the 30 s tier)
 	useEffect(() => { setSaveFailHandler(() => showToast(tt('app.settingsNotSaved'), 'error')); return () => setSaveFailHandler(null); }, [showToast]);
+	useEffect(() => { setCardsFreedHandler(() => showToast(tt('app.cardPicturesFreed'), 'error')); return () => setCardsFreedHandler(null); }, [showToast]);          // C1: never silently
 	useEffect(() => {
 		if (!config.showDebug) return;
 		const timer = window.setTimeout(() => { try { storeReport(localStorage).forEach((l) => log(l)); } catch { /* no figures */ } }, startDelay(TIER3_MS, 3000));
@@ -1740,14 +1743,14 @@ export function App () {
 			{wallpaperOn && photoShow && <PhotoShow fit={config.wallpaper.fit === 'fit'} intervalSec={config.wallpaper.intervalSec} shuffle={config.wallpaper.shuffle} paused={asleep} />}
 			{wallpaperOn && !photoShow && <Wallpaper config={config.wallpaper} opacity={config.wallpaperOpacity} onProblem={(text) => showToast(text, 'error')} />}
 			{/* Home stays mounted under the other screens so it keeps its focus position. */}
-			<Home items={homeItems} favourites={config.favourites} timeFormat={timeFormat} appearance={appearance} active={screen === 'home' && !menu && !recents && !drawer && !notice && !control} covered={screen !== 'home'} paused={asleep} onActivate={onActivate} onLongPress={onLongPress} onDrawer={config.drawer ? openDrawer : undefined} onBack={openRecents} wake={wakes} homeKey={config.homeFocus === 'last' && !bootFirst.current ? lastOpened.current : null} focus={focus} weather={weatherLine} moveMode={moveMode} tileKeys={keysRef.current} onMovePick={onMovePick} onMoveStep={onMoveStep} onMoveExit={onMoveExit} transit={TRANSIT_ENABLED && config.transit.on ? config.transit : null} theme={config.theme} onTransitStation={onTransitResolved} onControl={config.controlCenter === 'up' ? openControl : undefined} />
-			{drawer && screen === 'home' && <Drawer items={drawerItems} loading={apps.length === 0} active={!menu && !notice} shape={config.tileShape} onActivate={onDrawerActivate} onLongPress={onLongPress} onClose={closeDrawer} />}
-			{recents && screen === 'home' && <Recents icons={recentIcons} edits={config.appEdits} inputs={allInputs} sourceEdits={config.sourceEdits} width={config.recentsW} height={config.recentsH} onClose={closeRecents} onOpen={noteOpened} onToast={showToast} tvos={config.look === 'tvos'} />}
+			<Home items={homeItems} favourites={config.favourites} timeFormat={timeFormat} appearance={appearance} active={screen === 'home' && !menu && !recents && !drawer && !notice && !control} away={config.look === 'tvos' ? screen !== 'home' : undefined} covered={screen !== 'home'} paused={asleep} onActivate={onActivate} onLongPress={onLongPress} onDrawer={config.drawer ? openDrawer : undefined} onBack={openRecents} wake={wakes} homeKey={config.homeFocus === 'last' && !bootFirst.current ? lastOpened.current : null} focus={focus} weather={weatherLine} moveMode={moveMode} tileKeys={keysRef.current} onMovePick={onMovePick} onMoveStep={onMoveStep} onMoveExit={onMoveExit} transit={TRANSIT_ENABLED && config.transit.on ? config.transit : null} theme={config.theme} onTransitStation={onTransitResolved} onControl={config.controlCenter === 'up' ? openControl : undefined} />
+			{drawer && screen === 'home' && <Drawer items={drawerItems} loading={apps.length === 0} active={!menu && !notice} shape={config.tileShape} card={config.look === 'tvos' && config.tileShape === 'card' ? cardTile : undefined} onActivate={onDrawerActivate} onLongPress={onLongPress} onClose={closeDrawer} />}
+			{recents && screen === 'home' && <Recents icons={recentIcons} edits={config.appEdits} inputs={allInputs} sourceEdits={config.sourceEdits} width={config.recentsW} height={config.recentsH} onClose={closeRecents} onOpen={noteOpened} onToast={showToast} tvos={config.look === 'tvos'} card={cardTile} />}
 			{control && screen === 'home' && !recents && !menu && !notice && <ControlCenter format={timeFormat} weather={weatherLine} inputs={inputs} sourceEdits={config.sourceEdits} lastOpened={lastOpened.current} onInput={onControlInput} onSettings={onControlSettings} onClose={closeControl} onToast={showToast} />}
 			{/* Settings stays mounted under the picker so it keeps its tab. */}
 			{screen === 'settings' && settingsTab === TAB.clock && appearance.clock.show && !config.showDebug && <WidgetPreview now={previewNow} format={timeFormat} config={appearance.clock} weather={weatherLine} />}
 			{TRANSIT_ENABLED && screen === 'settings' && settingsTab === TAB.transit && config.transit.on && !config.showDebug && <TransitPreview config={config.transit} clock={appearance.clock} theme={config.theme} now={previewNow} format={timeFormat} weather={weatherLine} />}
-			{(screen !== 'home') && <Settings tabs={tabs} active={screen === 'settings' && !notice && !menu} onToggle={onToggle} onRecent={onRecent} onOption={onOption} onRefresh={onRefresh} favourites={config.favourites} onFavourite={onFavourite} onUninstallPick={onUninstallPick} onEdit={(key) => { setEditKey(key); setScreen('source'); }} onAdjust={onAdjust} onTab={onTab} onCollapse={onCollapse} onClose={() => { onCollapse(); setScreen('home'); }} about={aboutText(versions, rootState(), lastFailure())} />}
+			{(screen !== 'home') && <Settings tabs={tabs} active={screen === 'settings' && !notice && !menu} onToggle={onToggle} onRecent={onRecent} onOption={onOption} onRefresh={onRefresh} favourites={config.favourites} onFavourite={onFavourite} onUninstallPick={onUninstallPick} onEdit={(key) => { setEditKey(key); setScreen('source'); }} onAdjust={onAdjust} onTab={onTab} onCollapse={onCollapse} onClose={() => { onCollapse(); setScreen('home'); }} about={aboutText(versions, rootState(), lastFailure())} gridHeight={config.look === 'tvos' ? 590 : undefined} away={config.look === 'tvos' && screen !== 'settings'} />}
 			{menu && <AppMenu title={menu.title} hideDetail={menuHidden ? '' : menu.app ? (config.drawer ? tt('app.stillInDrawer') : tt('app.youCanAddItBack')) : tt('app.youCanAddItBack2')} hideLabel={menuHidden ? tt('appmenu.showOnTheHome') : undefined} showUninstall={!!menu.app} blockedReason={menuBlocked} isFavourite={config.favourites.indexOf(menu.key) !== -1} onFavourite={menuHidden && config.favourites.indexOf(menu.key) === -1 ? undefined : () => { onFavourite('', menu.key); setMenu(null); }} onReorder={menuHidden || config.orderByRecent || menu.key === MISC.lgHome || menu.key === MISC.settings || menu.key === MISC.system ? undefined : () => startMoveMode(menu.key)} onHide={() => hideTile(menu, menuHidden)} onUninstall={() => { if (menu.app) removeApp(menu.app); }} startAtConfirm={!!menu.direct} settingsDetail={menu.direct ? undefined : hidePractice ? tt('appmenu.settingsPractice') : config.hideSettings ? tt('appmenu.settingsDetail') : undefined} onSettings={onMenuSettings} onClose={() => setMenu(null)} />}
 			{screen === 'source' && (editedSource || editedApp) && (
 				<SourceEditor
@@ -1760,6 +1763,7 @@ export function App () {
 					appArt={editedApp && editedApp.artPath && rootState() !== 'no' ? (artChecked[editedApp.id] || 'checking') : 'no'}
 					onBrowseCard={() => { if (rootState() === 'no') showToast(tt('app.choosingAPictureNeeds'), 'error'); else { pickCard.current = true; setScreen('iconpicker'); } }}
 					canBrowse={rootState() !== 'no'}
+					cardThumb={config.look === 'tvos' && config.tileShape === 'card' && cardTile ? {key: editedKey, imageUrl: editedSource ? config.sourceEdits[editedKey] && config.sourceEdits[editedKey].iconData || undefined : editedApp!.iconUrl, tile: cardTile} : undefined}
 					onClose={() => setScreen('settings')}
 				/>
 			)}

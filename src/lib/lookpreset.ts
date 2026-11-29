@@ -30,7 +30,8 @@ export const TVOS_PRESET: {values: Partial<UserConfig>; clock: Partial<ClockConf
 		align: 'left',
 		font: 'inter',
 		weight: 300,              // Light (a saved Thin 200 reads back as Regular, see loadConfig)
-		size: 110                 // about 112 px (the size row steps by 10)
+		size: 110,                // about 112 px (the size row steps by 10)
+		dateSize: 115             // a 30 px date at that size (the date size row steps by 5)
 	}
 };
 

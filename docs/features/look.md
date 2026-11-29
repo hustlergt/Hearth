@@ -42,7 +42,7 @@ Quiet mode and OLED shift are explained in [Using Hearth](using.md#quiet-mode-an
 
 ## Reset
 
-**Reset Hearth visual settings to default** puts the theme, wallpaper, look, quiet mode, clock and weather back to the starting values. Your apps, their order and favourites are not touched. After updating from 1.x, **Restore my settings from before the update** brings back your old look once.
+**Reset Hearth visual settings to default** puts the theme, wallpaper, look, quiet mode, clock and weather back to the starting values. Your apps, their order and favourites are not touched. After updating from 1.x, **Restore my Classic look** brings back your old look once.
 
 ![Dark mono icons](../screenshots/home-dark-mono.jpg)
 ![Warm graphite theme](../screenshots/home-warm.jpg)

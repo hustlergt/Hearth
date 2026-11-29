@@ -40,6 +40,19 @@ eq(m.cropRect(1920, 1080), {x: 96, y: 0, w: 1728, h: 1080}, 'crop: a 16:9 pictur
 eq(m.cropRect(1000, 1000), {x: 0, y: 187, w: 1000, h: 625}, 'crop: a square picture loses top and bottom');
 eq(m.cropRect(400, 250), {x: 0, y: 0, w: 400, h: 250}, 'crop: 16:10 stays whole');
 
+// the queue pauses while hidden (no polling) and resumes on visibilitychange
+{
+	const ls = [];
+	const doc = {hidden: true, addEventListener: (t, f) => { if (t === 'visibilitychange') ls.push(f); }, removeEventListener: (t, f) => { const i = ls.indexOf(f); if (i >= 0) ls.splice(i, 1); }};
+	let ran = 0;
+	check('whenVisible: hidden -> waits', m.whenVisible(doc, () => { ran++; }) === true && ran === 0 && ls.length === 1);
+	ls[0]();
+	eq(ran, 0, 'whenVisible: a change that leaves it hidden does not resume');
+	doc.hidden = false; ls[0]();
+	check('whenVisible: shown -> runs once and removes its listener', ran === 1 && ls.length === 0);
+	check('whenVisible: visible -> runs at once', m.whenVisible(doc, () => { ran++; }) === false && ran === 2 && ls.length === 0);
+}
+
 // resolve order
 eq(m.pickArt('own', 'theme', 'app', 'made'), 'own', 'resolve: own picture first');
 eq(m.pickArt(undefined, 'theme', 'app', 'made'), 'theme', 'resolve: then the theme');

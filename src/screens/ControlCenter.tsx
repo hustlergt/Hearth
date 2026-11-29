@@ -7,7 +7,7 @@ import type {WeatherView} from '../lib/weather';
 import type {InputSource} from '../lib/inputs';
 import type {SourceEdits} from '../lib/sourceicons';
 import {inputTile} from '../lib/tiles';
-import {gridMove, listMove, nextSleepStep, sleepLeft, TILES, type SleepState, type TileId} from '../lib/controlcenter';
+import {gridMove, listMove, nextSleepStep, sleepEndText, sleepLeft, TILES, type SleepState, type TileId} from '../lib/controlcenter';
 import {checkSleep, readSleep, setSleep, turnOffTv} from '../lib/tvpower';
 import {WeatherGlyph} from '../components/Glyph';
 import {t as tt} from '../i18n';
@@ -32,6 +32,8 @@ const SLEEP_SETTLE_MS = 900;
 const CONFIRM_MS = 5000;
 /** Input rows that fit in the panel under the clock. */
 const LIST_ROWS = 7;
+/** Back slides the panel out first; this is the CSS transition's length (.cc__panel) */
+const SLIDE_OUT_MS = 200;
 
 // Inline stroke icons (currentColor: dark on the focused tile, light on the others).
 const ICONS: Record<TileId, preact.JSX.Element> = {
@@ -55,6 +57,8 @@ export function ControlCenter ({format, weather, inputs, sourceEdits, lastOpened
 	const live = useRef(true);
 	const settle = useRef(0);
 	const confirmTimer = useRef(0);
+	const closeTimer = useRef(0);
+	const closing = useRef(false);
 	const pendingRef = useRef<number | null>(null);
 	pendingRef.current = pending;
 
@@ -66,6 +70,7 @@ export function ControlCenter ({format, weather, inputs, sourceEdits, lastOpened
 			live.current = false;
 			window.cancelAnimationFrame(frame);
 			window.clearTimeout(confirmTimer.current);
+			window.clearTimeout(closeTimer.current);
 			// a step still waiting when the panel closes is sent now
 			if (settle.current) { window.clearTimeout(settle.current); if (pendingRef.current !== null) applySleep(pendingRef.current); }
 		};
@@ -74,12 +79,20 @@ export function ControlCenter ({format, weather, inputs, sourceEdits, lastOpened
 	const applySleep = (step: number) => {
 		settle.current = 0;
 		setSleep(step).then((r) => {
-			if (r.ok) onToast(step ? tt('cc.sleepSet', {n: step}) : tt('cc.sleepOff'));
+			if (r.ok) onToast(step ? tt('cc.sleepSet', {time: sleepEndText(r.state ? r.state.end : Date.now() + step * 60000, format)}) : tt('cc.sleepOff'));
 			else onToast(tt('cc.sleepFailed'), 'error');
 			if (!live.current) return;
 			setSleepState(r.state);
 			setPending(null);
 		});
+	};
+
+	// Back: the panel slides out (transform) and only then goes
+	const slideOut = () => {
+		if (closing.current) return;
+		closing.current = true;
+		setShown(false);
+		closeTimer.current = window.setTimeout(onClose, SLIDE_OUT_MS);
 	};
 
 	const disarm = () => { window.clearTimeout(confirmTimer.current); setConfirm(false); };
@@ -108,13 +121,13 @@ export function ControlCenter ({format, weather, inputs, sourceEdits, lastOpened
 	};
 
 	const handleKey = useCallback((key: NavKey): boolean => {
-		if (key === 'enter') return true;              // OK: useOkPress below (acts on release)
+		if (closing.current || key === 'enter') return true;              // sliding out, or OK: useOkPress below (acts on release)
 		if (view === 'inputs') {
 			if (key === 'back') setView('grid');
 			else if (key === 'up' || key === 'down') setRow((r) => listMove(r, inputs.length, key));
 			return true;
 		}
-		if (key === 'back') { onClose(); return true; }
+		if (key === 'back') { slideOut(); return true; }
 		setIndex((i) => { const n = gridMove(i, key); if (n !== i) disarm(); return n; });
 		return true;
 	}, [view, inputs.length, onClose]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -122,6 +135,7 @@ export function ControlCenter ({format, weather, inputs, sourceEdits, lastOpened
 	useKeys(handleKey);
 	useOkPress({
 		onPress: () => {
+			if (closing.current) return;
 			if (view === 'inputs') { const input = inputs[listMove(row, inputs.length, 'left')]; if (input) onInput(input); return; }
 			act(TILES[index]);
 		},
@@ -135,7 +149,7 @@ export function ControlCenter ({format, weather, inputs, sourceEdits, lastOpened
 		sleep: sleepValue,
 		inputs: current ? inputTile(current, sourceEdits).label : tt('cc.choose'),
 		power: confirm ? tt('cc.pressAgain') : '',
-		settings: ''
+		settings: tt('cc.settingsValue')
 	};
 	const {time, period} = timeParts(now, format);
 	const first = Math.max(0, row - (LIST_ROWS - 1));          // a long input list scrolls with the highlight

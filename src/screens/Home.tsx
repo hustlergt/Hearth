@@ -71,6 +71,8 @@ interface Props {
 	timeFormat: TimeFormat;
 	appearance: Appearance;
 	active: boolean;
+	/** tvOS look: hide the home screen (set) or keep it visible, dimmed by an overlay (unset: hidden whenever not `active`, as in Classic) */
+	away?: boolean;
 	/** another screen (Settings) is drawn over the home screen: the transit board stops moving but keeps its data fresh */
 	covered?: boolean;
 	/** the launcher is in the background: stop the clock ticking */
@@ -123,7 +125,7 @@ function useShift (on: boolean): {x: number; y: number} | null {
 /** The home screen: a clock and the tiles along the bottom, in one row or two.
  *  Left/Right move along a row, Up/Down change row (two rows), OK opens, holding OK opens the app's menu.
  *  Back opens the Recent apps panel. */
-export function Home ({items: allItems, favourites, timeFormat, appearance, active, covered, paused, onActivate, onLongPress, onDrawer, onBack, wake, homeKey, focus, weather, moveMode, tileKeys, onMovePick, onMoveStep, onMoveExit, transit, theme, onTransitStation, onControl}: Props) {
+export function Home ({items: allItems, favourites, timeFormat, appearance, active, away, covered, paused, onActivate, onLongPress, onDrawer, onBack, wake, homeKey, focus, weather, moveMode, tileKeys, onMovePick, onMoveStep, onMoveExit, transit, theme, onTransitStation, onControl}: Props) {
 	const now = useClock(paused);
 	const controlRef = useRef(onControl);
 	controlRef.current = onControl;
@@ -428,7 +430,7 @@ export function Home ({items: allItems, favourites, timeFormat, appearance, acti
 	const classes = [rowVars.cls, 'rows', appearance.labelMode === 'off' && 'rows--no-labels', appearance.labelMode === 'focused' && 'rows--labels-focused', sizes.length > 1 && 'rows--multi', favN > 0 && 'rows--fav', favN > 0 && open && 'rows--fav-open', favN > 0 && !open && everOpen.current && 'rows--fav-shut', appearance.iconOpacity < 100 && 'rows--dim', quiet && 'rows--quiet', labelColorValue(appearance.labelColor) && 'rows--label-color', appearance.labelFont !== 'default' && 'rows--label-font', appearance.labelWeight !== 400 && 'rows--label-weight', appearance.tileShape !== 'rounded' && `rows--shape-${appearance.tileShape}`].filter(Boolean).join(' ');
 
 	return (
-		<div class={`screen${active ? '' : ' screen--away'}${shift ? ' screen--shift' : ''}${shiftVars.cls ? ' ' + shiftVars.cls : ''}`} style={shiftVars.css || undefined}>
+		<div class={`screen${(away === undefined ? !active : away) ? ' screen--away' : ''}${shift ? ' screen--shift' : ''}${shiftVars.cls ? ' ' + shiftVars.cls : ''}`} style={shiftVars.css || undefined}>
 			{moveMode && <div class="movehint"><div class="movehint__main">{moveText}</div><div class="movehint__sub">{tt('move.hintBack')}</div></div>}
 			{appearance.clock.show && !moveMode && <Clock now={now} format={timeFormat} config={appearance.clock} weather={weather} />}
 			{TRANSIT_ENABLED && transit && !moveMode && onTransitStation && <TransitWidget config={transit} clock={appearance.clock} theme={theme || 'black'} paused={paused} covered={covered} shift={shift} onStation={onTransitStation} focused={boardFocus && switchable && active} toggle={boardToggle} onPointerOver={switchable && active ? boardPointerOver : undefined} onPointerPress={switchable && active ? boardPointerPress : undefined} />}
