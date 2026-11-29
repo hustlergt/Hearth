@@ -33,10 +33,10 @@ eq(m.parseCards(JSON.stringify({a: good, b: 'http://x/y.png', c: 5})), {a: good}
 // keep / clear / quota
 eq(m.keepThemeCards({a: good}), true, 'keep: stored');
 eq(m.parseCards(mem[m.THEME_CARDS_KEY]), {a: good}, 'keep: entry has the map');
-mem['hearth-mono-v3'] = 'x'.repeat(100); mem['hearth-cardart-v2'] = 'y'.repeat(100); mem['hearth-theme-icons-v1'] = 'i'.repeat(100);
+mem['ember-mono-v3'] = 'x'.repeat(100); mem['ember-cardart-v2'] = 'y'.repeat(100); mem['ember-theme-icons-v1'] = 'i'.repeat(100);
 quota = 330;
 eq(m.keepThemeCards({a: good, b: good}), true, 'keep: frees the mono copy to make room');
-eq([mem['hearth-mono-v3'] === undefined, mem['hearth-theme-icons-v1'] !== undefined], [true, true], 'keep: the theme icons are never given up');
+eq([mem['ember-mono-v3'] === undefined, mem['ember-theme-icons-v1'] !== undefined], [true, true], 'keep: the theme icons are never given up');
 quota = 10;
 eq(m.keepThemeCards({a: good, b: good}), false, 'keep: reports a storage that is full');
 eq(mem[m.THEME_CARDS_KEY], undefined, 'keep: nothing half-written is left');
@@ -49,8 +49,8 @@ eq(m.keepThemeCards(null), true, 'keep null: fine');
 // restore needs an active theme
 m.keepThemeCards({a: good});
 m.restoreThemeCards();
-eq(Object.keys(mem).indexOf('hearth-theme-active-v1'), -1, 'restore: no active theme, nothing read');
-mem['hearth-theme-active-v1'] = '{}';
+eq(Object.keys(mem).indexOf('ember-theme-active-v1'), -1, 'restore: no active theme, nothing read');
+mem['ember-theme-active-v1'] = '{}';
 m.restoreThemeCards();
 eq(mem[m.THEME_CARDS_KEY] !== undefined, true, 'restore: with a theme the kept copy is read');
 

@@ -18,13 +18,13 @@ eq(c.guardActive(c.applyChange(c.applyChange(b, 'inputRemoved'), 'powerOnCleared
 eq(c.bootSeen(E).tries, 0, 'a boot without a row on is not counted');
 eq(c.decide(a), 'none', 'no boot seen: nothing to do');
 let s = c.bootSeen(a);
-eq(c.decide(s), 'retry', 'first boot without Hearth: retry');
+eq(c.decide(s), 'retry', 'first boot without Ember: retry');
 s = c.bootSeen(s);
-eq(c.decide(s), 'retry', 'second boot without Hearth: retry (RETRY_BOOTS 2)');
+eq(c.decide(s), 'retry', 'second boot without Ember: retry (RETRY_BOOTS 2)');
 s = c.bootSeen(s);
-eq(c.decide(s), 'revert', 'third boot without Hearth: revert');
-eq(c.decide(c.hearthReached(s)), 'none', 'Hearth reached: count restarts');
-eq(c.hearthReached(a), a, 'reached with a clean count changes nothing');
+eq(c.decide(s), 'revert', 'third boot without Ember: revert');
+eq(c.decide(c.emberReached(s)), 'none', 'Ember reached: count restarts');
+eq(c.emberReached(a), a, 'reached with a clean count changes nothing');
 eq(c.applyChange(c.bootSeen(a), 'inputAdded').tries, 0, 'a new change restarts the count');
 eq(c.applyChange({...b, reverted: true}, 'inputAdded').reverted, false, 'a new change clears the reverted note');
 eq(c.revertPlan(b), ['removeInput', 'clearPowerOn'], 'plan: input first, then power-on app');
@@ -57,7 +57,7 @@ eq(f.planChange(c.serializeGuard({input: true, powerOn: false, tries: 2, reverte
 eq(f.planChange(c.serializeGuard({input: false, powerOn: false, tries: 0, reverted: true}), 'inputAdded').state.reverted, false, 'a new change clears the reverted note');
 eq(f.planStart(none).action, 'none', 'start: no marker, nothing to do');
 eq(f.planStart(inOn).action, 'none', 'start: guard on, count 0, nothing to do');
-eq(f.planStart(c.serializeGuard({input: true, powerOn: false, tries: 1, reverted: false})).action, 'reached', 'start: a counted boot, tell the guard Hearth reached its screen');
+eq(f.planStart(c.serializeGuard({input: true, powerOn: false, tries: 1, reverted: false})).action, 'reached', 'start: a counted boot, tell the guard Ember reached its screen');
 eq(f.planStart(c.serializeGuard({input: false, powerOn: false, tries: 3, reverted: false})).action, 'none', 'start: guard off, a stale count is ignored');
 const rv = f.planStart(c.serializeGuard({input: false, powerOn: false, tries: 0, reverted: true}));
 eq([rv.action, rv.clear, rv.state.reverted], ['reverted', 'remove', false], 'start: reverted and nothing left: say so once, remove the marker');

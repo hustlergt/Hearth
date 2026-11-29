@@ -1,4 +1,4 @@
-// Tests for "Set Hearth as the TV's Home app": reading the TV's replies, the messages, and the start-up check's install
+// Tests for "Set Ember as the TV's Home app": reading the TV's replies, the messages, and the start-up check's install
 // commands run against a fake TV folder.   Run: npm test
 import {build} from 'esbuild';
 import {execSync} from 'child_process';

@@ -30,7 +30,7 @@ eq([f.rootState(), f.lastFailure(), f.whySuffix()], ['yes', null, ''], 'a good c
 
 // rows
 const rowsOf = (info) => p.optionsFor('system', f.DEFAULT_CONFIG, info);
-// (keepRelaunch is greyed while Keep Hearth ready is off, P105: it is left out here)
+// (keepRelaunch is greyed while Keep Ember ready is off, P105: it is left out here)
 const greyNow = (info) => rowsOf(info).filter((o) => o.disabled && o.id !== 'keepRelaunch').length;
 eq(greyNow(), 0, 'nothing is greyed out when nothing is known');
 eq(greyNow({homeApp: null, homeHook: null, root: 'yes'}), 0, 'nothing is greyed out on a rooted TV');
@@ -66,9 +66,9 @@ eq(p.optionsFor('system', f.DEFAULT_CONFIG).some((o) => o.id === 'tvApps'), fals
 eq(p.optionsFor('system', {...f.DEFAULT_CONFIG, tvApps: true}).some((o) => o.id === 'tvApps'), true, 'P21: but stays while it is on');
 f.resetRootState();
 eq(p.optionsFor('system', f.DEFAULT_CONFIG).some((o) => o.id === 'tvApps'), true, 'P21: shown while root is unknown');
-// P105: Reopen Hearth needs Keep Hearth ready; a row that is already on stays usable
-eq(typeof p.disabledReason('keepRelaunch', {root: 'yes'}, {...f.DEFAULT_CONFIG, keepReady: false}), 'string', 'P105: Reopen is greyed out while Keep Hearth ready is off');
-eq(p.disabledReason('keepRelaunch', {root: 'yes'}, {...f.DEFAULT_CONFIG, keepReady: true}), null, 'P105: Reopen is usable while Keep Hearth ready is on');
+// P105: Reopen Ember needs Keep Ember ready; a row that is already on stays usable
+eq(typeof p.disabledReason('keepRelaunch', {root: 'yes'}, {...f.DEFAULT_CONFIG, keepReady: false}), 'string', 'P105: Reopen is greyed out while Keep Ember ready is off');
+eq(p.disabledReason('keepRelaunch', {root: 'yes'}, {...f.DEFAULT_CONFIG, keepReady: true}), null, 'P105: Reopen is usable while Keep Ember ready is on');
 eq(p.disabledReason('keepRelaunch', {root: 'yes'}, {...f.DEFAULT_CONFIG, keepReady: false, keepRelaunch: true}), null, 'P105: an Off-able Reopen row stays usable');
 // 2.0.3 R3: the helper and the SAM stand-in grey each other out; a row that is on stays usable
 const helperOn = {root: 'yes', homeHook: {running: true, linked: true}};

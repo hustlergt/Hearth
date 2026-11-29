@@ -19,7 +19,7 @@ function fake (quota) {
 await build({stdin: {contents: "export * as o from './lib/owncards.ts'; export * as s from './lib/storage.ts'; export * as g from './lib/storeguard.ts';", resolveDir: new URL('../src/', import.meta.url).pathname, loader: 'ts'}, bundle: true, format: 'esm', outfile: out('m'), platform: 'node', logLevel: 'error', define: {__LEGACY__: 'false', __WEATHER__: 'true'}});
 const {o, s, g} = await import(out('m'));
 const pic = (n, len = 2000) => 'data:image/jpeg;base64,' + String.fromCharCode(65 + n).repeat(len);
-const CFG = 'customlauncher-config-v1', OWN = 'hearth-own-cards-v1';
+const CFG = 'customlauncher-config-v1', OWN = 'ember-own-cards-v1';
 
 // pure parts
 {
@@ -86,5 +86,5 @@ const edits = {a: {label: 'A', cardData: pic(0, 30000)}, b: {cardData: pic(1, 30
 	const cfg = {...s.DEFAULT_CONFIG, appEdits: {a: {cardData: pic(0, 60000)}}};
 	eq([s.saveConfig(cfg), failed, ls.getItem(OWN)], [false, 1, null], 'a picture that fits nowhere: the save fails loudly (handler told), nothing half-written');
 }
-eq(g.FREE_ORDER[g.FREE_ORDER.length - 1], ['hearth-own-cards-v1'], 'storeguard: the own pictures are the last group');
+eq(g.FREE_ORDER[g.FREE_ORDER.length - 1], ['ember-own-cards-v1'], 'storeguard: the own pictures are the last group');
 process.exit(fail ? 1 : 0);

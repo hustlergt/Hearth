@@ -67,26 +67,26 @@ echo '{"returnValue":true,"running":[{"id":"com.webos.app.hdmi1","pid":"1"}]}' >
 mkdir -p "$DIR"; echo on > "$DIR/on"
 sh "$SH" run >/dev/null 2>&1 </dev/null
 has "$S/log" "discover: .*memchute.json" || fail "discover"; ok "discover finds the list"
-has "$S/log" "memory list: Hearth added" || fail "patch"; ok "memory list patched"
+has "$S/log" "memory list: Ember added" || fail "patch"; ok "memory list patched"
 grep -c tld.my.customlauncher "$S/mounted_src" | grep -q '^1$' || fail "id once in copy"
 node -e 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))' "$S/mounted_src" 2>/dev/null || command -v node >/dev/null && ok "copy is valid JSON" || ok "(no node here)"
 grep -q 'memorymanager.service' "$S/restarts" || fail "restart"; ok "memory manager restarted"
-has "$S/log" "check: 0s after com.webos.app.hdmi1 .*Hearth is NOT in memory" || sleep 1
+has "$S/log" "check: 0s after com.webos.app.hdmi1 .*Ember is NOT in memory" || sleep 1
 has "$S/log" "front: com.webos.app.hdmi1" || fail "front line"; ok "watcher saw the app in front"
 sleep 1
-has "$S/log" "Hearth is NOT in memory" || fail "not in memory"; ok "missing Hearth noticed"
+has "$S/log" "Ember is NOT in memory" || fail "not in memory"; ok "missing Ember noticed"
 has "$S/log" "why:   .*APP_CLOSED" || fail "why lines"; ok "system log reason logged"
 [ ! -f "$S/launches" ] || fail "something was launched"; ok "the watcher launches nothing"
 [ ! -f "$S/sets" ] || fail "webOS 7 list file found, but the config service was changed"; ok "a TV with the list file (webOS 7) never asks the config service to change anything"
 sh "$SH" status | grep -q 'on=yes .*memlist=changed relaunch=no state=ok' || fail "status: $(sh "$SH" status)"; ok "status (state ok after a good run)"
 grep -q -i -E 'free|VmRSS|MemAvailable| MB' "$S/log" && fail "memory figures in the log"; ok "no memory figures logged"
 
-# Hearth still in memory: left alone, no numbers
+# Ember still in memory: left alone, no numbers
 rm -f "$S/launches"
 echo '{"returnValue":true,"running":[{"id":"tld.my.customlauncher","pid":"9","keepAlive":true}]}' > "$S/running"
 echo '{"returnValue":true,"appId":"com.webos.app.hdmi1"}' > "$S/front"
 sh "$SH" run >/dev/null 2>&1 </dev/null; sleep 1
-has "$S/log" "Hearth IS in memory" || fail "in memory"; [ ! -f "$S/launches" ] || fail "launched though alive"; ok "alive Hearth left alone"
+has "$S/log" "Ember IS in memory" || fail "in memory"; [ ! -f "$S/launches" ] || fail "launched though alive"; ok "alive Ember left alone"
 
 # an older install (file level with 3) counts as on and is converted
 rm -f "$DIR/on"; echo 3 > "$DIR/level"
@@ -107,10 +107,10 @@ sh "$SH" apply off | grep -q result=off || fail "off"
 [ ! -d "$DIR" ] && [ ! -e "$LINK" ] || fail "files left"
 has "$S/umounted" "memchute.json" || fail "umount"; ok "off removes files and the mount"
 
-# Hearth uninstalled: start-up run cleans up
+# Ember uninstalled: start-up run cleans up
 mkdir -p "$DIR"; echo on > "$DIR/on"; ln -sf "$DIR/keepready.sh" "$LINK"; rm -f "$S/apps/tld.my.customlauncher/appinfo.json"
 sh "$SH" run >/dev/null 2>&1 </dev/null
-[ ! -d "$DIR" ] && [ ! -e "$LINK" ] || fail "no cleanup"; ok "uninstalled Hearth: cleaned up"
+[ ! -d "$DIR" ] && [ ! -e "$LINK" ] || fail "no cleanup"; ok "uninstalled Ember: cleaned up"
 
 # P74: every failure writes a code the launcher turns into plain words
 restore_list () { printf '{\n  "KeepOnLaunchEx": [\n    "com.webos.app.home"\n  ]\n}\n' > "$S/etc/mm/memchute.json"; echo '{}' > "$S/apps/tld.my.customlauncher/appinfo.json"; rm -f "$S/mounted_src" "$S/restarts" "$S/mount_fail" "$S/no_unit" "$S/inactive" "$S/launches"; rm -rf "$DIR" "$LINK" "$S/discovered"; mkdir -p "$DIR"; echo on > "$DIR/on"; }
@@ -136,13 +136,13 @@ echo '{"returnValue":true,"running":[{"id":"com.webos.app.hdmi1","pid":"1"}]}' >
 echo on > "$DIR/relaunch"; rm -f "$S/launches"
 echo '{"returnValue":true,"appId":"com.webos.app.home"}' > "$S/front"
 sh "$SH" run >/dev/null 2>&1 </dev/null; sleep 1
-has "$S/launches" '"keepAlive":true' || fail "relaunch with LG Home in front"; ok "relaunch: Hearth opened with keepAlive when LG Home is in front"
+has "$S/launches" '"keepAlive":true' || fail "relaunch with LG Home in front"; ok "relaunch: Ember opened with keepAlive when LG Home is in front"
 rm -f "$S/launches"; echo '{"returnValue":true,"appId":"com.webos.app.hdmi1"}' > "$S/front"
 sh "$SH" run >/dev/null 2>&1 </dev/null; sleep 1
 [ ! -f "$S/launches" ] && has "$S/log" "not interrupting" || fail "relaunch interrupted an app"; ok "relaunch: an app in front is never interrupted"
 echo '{"returnValue":true,"running":[{"id":"tld.my.customlauncher","pid":"9"}]}' > "$S/running"; echo '{"returnValue":true,"appId":"com.webos.app.home"}' > "$S/front"
 sh "$SH" run >/dev/null 2>&1 </dev/null; sleep 1
-[ ! -f "$S/launches" ] && has "$S/log" "relaunch: not needed" || fail "relaunch though Hearth is in memory"; ok "relaunch: not needed when Hearth is in memory"
+[ ! -f "$S/launches" ] && has "$S/log" "relaunch: not needed" || fail "relaunch though Ember is in memory"; ok "relaunch: not needed when Ember is in memory"
 rm -f "$DIR/relaunch"; echo '{"returnValue":true,"running":[{"id":"com.webos.app.hdmi1","pid":"1"}]}' > "$S/running"
 sh "$SH" run >/dev/null 2>&1 </dev/null; sleep 1
 [ ! -f "$S/launches" ] || fail "relaunch without the file"; ok "relaunch off: nothing is opened"
@@ -188,11 +188,11 @@ o11 () { SEARCH_DIRS="$S/none" sh "$SH" apply off >/dev/null 2>&1 </dev/null; }
 w11; r11
 state_is ok || fail "webOS 11 run: state $(cat "$DIR/state"): $(tail -5 "$S/log")"; ok "webOS 11: a good run ends with state ok"
 [ "$(cat "$DIR/mem-target")" = configd ] || fail "webOS 11 marker"; ok "webOS 11: the marker says the config service holds the change"
-has "$S/sets" '"volatile":true' && has "$S/sets" 'tld.my.customlauncher' || fail "setConfigs body: $(cat "$S/sets")"; ok "webOS 11: Hearth added with a volatile setConfigs (memory only)"
-[ "$(tr ',' '\n' < "$S/cfg" | grep -c tld.my.customlauncher)" = 1 ] && grep -q '"google.assistant"' "$S/cfg" || fail "list after set: $(cat "$S/cfg")"; ok "webOS 11: LG's entries kept, Hearth named once"
-grep -q tld.my.customlauncher "$S/memview" && grep -q memorymanager.service "$S/restarts" || fail "memory manager not restarted or not checked"; ok "webOS 11: memory manager restarted and names Hearth"
+has "$S/sets" '"volatile":true' && has "$S/sets" 'tld.my.customlauncher' || fail "setConfigs body: $(cat "$S/sets")"; ok "webOS 11: Ember added with a volatile setConfigs (memory only)"
+[ "$(tr ',' '\n' < "$S/cfg" | grep -c tld.my.customlauncher)" = 1 ] && grep -q '"google.assistant"' "$S/cfg" || fail "list after set: $(cat "$S/cfg")"; ok "webOS 11: LG's entries kept, Ember named once"
+grep -q tld.my.customlauncher "$S/memview" && grep -q memorymanager.service "$S/restarts" || fail "memory manager not restarted or not checked"; ok "webOS 11: memory manager restarted and names Ember"
 [ ! -f "$S/mounted_on" ] || fail "webOS 11 mounted something"; ok "webOS 11: nothing mounted, no file touched"
-has "$S/log" "the memory manager names Hearth" || fail "check line"; ok "webOS 11: the check after the restart is logged"
+has "$S/log" "the memory manager names Ember" || fail "check line"; ok "webOS 11: the check after the restart is logged"
 sh "$SH" status | grep -q 'on=yes .*memlist=changed relaunch=no state=ok' || fail "status: $(sh "$SH" status)"; ok "webOS 11: status shows the change"
 rm -f "$S/sets" "$S/restarts"; r11
 [ ! -f "$S/sets" ] && [ ! -f "$S/restarts" ] && has "$S/log" "already changed (config service)" || fail "second run changed again"; ok "webOS 11: a second run changes nothing"
@@ -201,7 +201,7 @@ state_is ok && has "$S/log" "marker was stale (the config service" && grep -q tl
 rm -f "$S/sets" "$S/restarts"; o11
 has "$S/sets" '"com.webos.memorymanager.KeepOnLaunchEx":null' && has "$S/sets" '"volatile":true' || fail "off sent no null: $(cat "$S/sets")"; ok "webOS 11: off sets the key back to null"
 [ "$(cat "$S/cfg")" = "$LG" ] && grep -q memorymanager.service "$S/restarts" && [ ! -d "$DIR" ] && [ ! -e "$LINK" ] || fail "off did not restore"; ok "webOS 11: off restores LG's list, restarts the memory manager, removes the files"
-grep -q tld.my.customlauncher "$S/memview" && fail "memory manager still names Hearth after off"; ok "webOS 11: after off the memory manager no longer names Hearth"
+grep -q tld.my.customlauncher "$S/memview" && fail "memory manager still names Ember after off"; ok "webOS 11: after off the memory manager no longer names Ember"
 w11; r11; touch "$S/null_fail"; rm -f "$S/sets"; o11
 [ "$(cat "$S/cfg")" = "$LG" ] && [ "$(sed -n 2p "$S/sets")" = "{\"configs\":{\"com.webos.memorymanager.KeepOnLaunchEx\":[$LG]},\"volatile\":true}" ] || fail "null refused: $(cat "$S/sets")"; ok "webOS 11: when null is refused, LG's own list is set back (still memory only)"
 w11; touch "$S/set_fail"; r11
@@ -209,7 +209,7 @@ state_is mount-failed && [ ! -f "$DIR/mem-target" ] && [ ! -f "$S/restarts" ] ||
 w11; touch "$S/set_ignored"; r11
 state_is not-applied && has "$S/sets" ':null' && [ ! -f "$DIR/mem-target" ] || fail "set ignored: $(cat "$DIR/state")"; ok "webOS 11: a change the config service does not serve is undone (not-applied)"
 w11; touch "$S/mem_stale"; r11
-state_is lost && [ "$(cat "$S/cfg")" = "$LG" ] && [ ! -f "$DIR/mem-target" ] || fail "memory manager without Hearth: $(cat "$DIR/state") $(cat "$S/cfg")"; ok "webOS 11: memory manager without Hearth after the restart: undone (lost)"
+state_is lost && [ "$(cat "$S/cfg")" = "$LG" ] && [ ! -f "$DIR/mem-target" ] || fail "memory manager without Ember: $(cat "$DIR/state") $(cat "$S/cfg")"; ok "webOS 11: memory manager without Ember after the restart: undone (lost)"
 w11; touch "$S/mem_silent"; r11
 state_is ok || fail "silent memory manager: $(cat "$DIR/state")"; ok "webOS 11: a memory manager that lists nothing: the config service's answer counts"
 w11; rm -f "$S/cfg"; r11
@@ -219,7 +219,7 @@ state_is no-home-entry && [ ! -f "$S/sets" ] || fail "no home: $(cat "$DIR/state
 w11; echo '"com.webos.app.home","a$b"' > "$S/cfg"; r11
 state_is bad-copy && [ ! -f "$S/sets" ] || fail "odd list: $(cat "$DIR/state")"; ok "webOS 11: an unusual list: nothing changed"
 w11; r11; rm -f "$S/apps/tld.my.customlauncher/appinfo.json" "$S/sets"; ln -sf "$DIR/keepready.sh" "$LINK"; r11
-[ "$(cat "$S/cfg")" = "$LG" ] && [ ! -d "$DIR" ] && [ ! -e "$LINK" ] && has "$S/sets" ':null' || fail "uninstalled on webOS 11"; ok "webOS 11: uninstalled Hearth: the change is undone and the files removed"
+[ "$(cat "$S/cfg")" = "$LG" ] && [ ! -d "$DIR" ] && [ ! -e "$LINK" ] && has "$S/sets" ':null' || fail "uninstalled on webOS 11"; ok "webOS 11: uninstalled Ember: the change is undone and the files removed"
 w11; r11; rm -f "$DIR/mem-target" "$S/sets"; o11
-[ "$(cat "$S/cfg")" = "$LG" ] && has "$S/sets" ':null' || fail "off without marker left Hearth in the list"; ok "webOS 11: off without the marker still undoes a change the config service holds"
+[ "$(cat "$S/cfg")" = "$LG" ] && has "$S/sets" ':null' || fail "off without marker left Ember in the list"; ok "webOS 11: off without the marker still undoes a change the config service holds"
 echo "all ok"

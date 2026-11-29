@@ -1,5 +1,5 @@
 #!/bin/sh
-# Tests for src/homeapp/guard.sh (the start-up check of "Set Hearth as the TV's Home app") with fake folders and a fake
+# Tests for src/homeapp/guard.sh (the start-up check of "Set Ember as the TV's Home app") with fake folders and a fake
 # luna-send.   Run: npm test
 S="$(cd "$(dirname "$0")/../src/homeapp" && pwd)"
 T="$(mktemp -d)"; fail=0
@@ -25,12 +25,12 @@ sets () { if [ -f "$T/sets" ]; then wc -l < "$T/sets" | tr -d ' '; else echo 0; 
 linked () { [ -e "$T/init.d/46-launcher-homeapp" ] && echo yes || echo no; }
 
 reset; echo tld.my.customlauncher > "$T/home"; echo com.webos.app.fullhome > "$T/dir/previous"
-check "Hearth installed: nothing to do" "$(guard)" "installed"
+check "Ember installed: nothing to do" "$(guard)" "installed"
 check "and the setting is not touched" "$(sets)" "0"
 check "and the check stays for the next start" "$(linked)" "yes"
 
 reset; echo tld.my.customlauncher > "$T/home"; echo com.webos.app.fullhome > "$T/dir/previous"; rm -rf "$T/launcher"
-check "Hearth uninstalled, the setting still names it: the app from before is put back" "$(guard)" "restored com.webos.app.fullhome"
+check "Ember uninstalled, the setting still names it: the app from before is put back" "$(guard)" "restored com.webos.app.fullhome"
 check "the setting now names it" "$(cat "$T/home")" "com.webos.app.fullhome"
 check "the check removes its start-up link" "$(linked)" "no"
 check "and its folder" "$([ -d "$T/dir" ] && echo yes || echo no)" "no"

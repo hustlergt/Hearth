@@ -119,23 +119,23 @@ tv = makeTv();
 tv.push({on: true, keys: {}, capture: 1});
 tv.fg = 'tld.my.customlauncher';
 tv.key(WebOSKeys.Key_webOS_USP);
-eq(tv.launched.join(), 'tld.my.customlauncher {"hearthRemapKey":"Key_webOS_RakutenTV"}', 'pressing the Movies key in "Press a button" reports the Rakuten TV button');
+eq(tv.launched.join(), 'tld.my.customlauncher {"emberRemapKey":"Key_webOS_RakutenTV"}', 'pressing the Movies key in "Press a button" reports the Rakuten TV button');
 
 // "Press a button"
 tv = makeTv();
 tv.push({on: true, keys: {}, capture: 1});
 tv.fg = 'com.example.other';
-// P61b: capture does not check the app in front (the property may not exist on every firmware); the wait lasts one minute and Hearth cancels it
+// P61b: capture does not check the app in front (the property may not exist on every firmware); the wait lasts one minute and Ember cancels it
 eq(tv.key(QtKeys.Key_Down), NEXT, 'the arrows still move around while waiting');
 eq(tv.key(WebOSKeys.Key_webOS_Amazon), TAKEN, 'the pressed button is taken');
-eq(tv.launched.join(), 'tld.my.customlauncher {"hearthRemapKey":"Key_webOS_Amazon"}', 'and Hearth is told which one');
+eq(tv.launched.join(), 'tld.my.customlauncher {"emberRemapKey":"Key_webOS_Amazon"}', 'and Ember is told which one');
 eq(tv.key(WebOSKeys.Key_webOS_Amazon, false), TAKEN, 'its release is taken too');
 eq(tv.key(WebOSKeys.Key_webOS_Amazon), NEXT, 'one press only: then the button works as before');
 tv = makeTv();
 tv.push({on: true, keys: {}, capture: 1});
 tv.fg = 'tld.my.customlauncher';
 tv.key(777);
-eq(tv.launched.join(), 'tld.my.customlauncher {"hearthRemapKey":"#777"}', 'a button without a name is reported by number');
+eq(tv.launched.join(), 'tld.my.customlauncher {"emberRemapKey":"#777"}', 'a button without a name is reported by number');
 tv = makeTv();
 const realNow = Date.now;
 tv.push({on: true, keys: {}, capture: 1});
@@ -148,11 +148,12 @@ const throwing = makeTv();
 throwing.push({on: true, keys: {Key_webOS_Netflix: {t: 'app', id: 'com.example.plex'}}});
 throwing.ctx.applicationManager = {launch: () => { throw new Error('boom'); }};
 eq(throwing.key(WebOSKeys.Key_webOS_Netflix), NEXT, 'if anything goes wrong the TV gets the button');
-eq(throwing.logs.some((l) => l.indexOf('HEARTH_REMAP_ERROR') === 0), true, 'and it is logged');
+eq(throwing.logs.some((l) => l.indexOf('EMBER_REMAP_ERROR') === 0), true, 'and it is logged');
 
 // P61e: the state read never writes; un-keep only removes the boot link
 eq(/setConfigs|ln -s|rm |mv |apply\.sh/.test(r.STATE_COMMAND), false, 'P61e: the state command only reads (no write, no apply.sh)');
 eq(r.STATE_COMMAND.indexOf('getConfigs') > 0 && r.STATE_COMMAND.indexOf('hearthRemap') > 0, true, 'P61e: the state command reads the key filter list');
 eq(r.REMAP_UNKEEP_COMMAND.indexOf(`rm -f '${r.REMAP_LINK}'`) > 0 && r.REMAP_UNKEEP_COMMAND.indexOf('apply.sh') === -1, true, 'P61e: un-keep removes only the boot link');
 
+eq(JSON.stringify([r.buttonFromParams({emberRemapKey: 'Key_webOS_Amazon'}), r.buttonFromParams({hearthRemapKey: 'Key_webOS_Amazon'}), r.buttonFromParams({hearthRemapKey: '#777'}), r.buttonFromParams({}), r.buttonFromParams({emberRemapKey: 'rm -rf'})]), JSON.stringify(['Key_webOS_Amazon', 'Key_webOS_Amazon', '#777', null, null]), 'the new and the old parameter name both report the button; anything else is refused');
 process.exit(fail ? 1 : 0);

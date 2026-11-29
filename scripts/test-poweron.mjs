@@ -65,8 +65,8 @@ eq(h.needsRestart(status({support: 'yes', override: 'yes', ours: 'yes', loaded: 
 eq(h.needsRestart(status({support: 'yes', override: 'yes', ours: 'yes', loaded: 'youtube.leanback.v4+network'}, netFile)), false, 'and not once they are loaded');
 eq(status({support: 'yes', override: 'yes', ours: 'yes', loaded: 'youtube.leanback.v4+network'}, netFile).loadedNetwork, true, '"+network" in the loaded note is read');
 eq(h.needsRestart(status({support: 'yes', override: 'yes', ours: 'yes', loaded: 'youtube.leanback.v4+network'}, mine)), true, 'switched off again while loaded: a restart is needed');
-eq(status({support: 'yes', override: 'yes', ours: 'no', loaded: ''}, mine).foreign, true, 'a start-up file Hearth did not write is someone else\'s');
-eq(status({support: 'yes', override: 'yes', ours: 'no', loaded: ''}, mine).chosen, '', 'and its app is not taken for Hearth\'s');
+eq(status({support: 'yes', override: 'yes', ours: 'no', loaded: ''}, mine).foreign, true, 'a start-up file Ember did not write is someone else\'s');
+eq(status({support: 'yes', override: 'yes', ours: 'no', loaded: ''}, mine).chosen, '', 'and its app is not taken for Ember\'s');
 eq(h.needsRestart(status({support: 'yes', override: 'yes', ours: 'no', loaded: ''}, mine)), false, 'nor does it ask for a restart');
 eq(status({support: 'no', override: 'no', ours: 'no', loaded: ''}).supported, false, 'a TV without it says so');
 eq(status({support: 'yes', override: 'no', ours: 'no', loaded: "x'; reboot"}).loaded, '', 'a loaded value that is not an app id is not used');
@@ -116,7 +116,7 @@ eq(sh(h.REMOVE_COMMAND).trim(), 'removed', 'switching off removes it');
 eq(existsSync(root + '/prefs/bootd.json') || existsSync(root + '/dir') || existsSync(root + '/init.d/45-launcher-poweron'), false, 'and leaves nothing behind');
 eq(h.needsRestart(read()), true, 'until the restart the TV still has it loaded');
 
-// a change to another app while YouTube is in place, interrupted right after the new copy was moved: still Hearth's copy
+// a change to another app while YouTube is in place, interrupted right after the new copy was moved: still Ember's copy
 for (const step of h.writeSteps(guardSh, mine, 'youtube.leanback.v4')) sh(step.command);
 sh(h.finishCommand('youtube.leanback.v4'));
 const second = h.buildOverride(stock, 'tld.my.customlauncher');
@@ -124,10 +124,10 @@ for (const step of h.writeSteps(guardSh, second, 'tld.my.customlauncher')) sh(st
 const parts = h.finishCommand('tld.my.customlauncher').split(' && ');
 const cut = parts.findIndex((p) => p.indexOf("mv -f '" + h.OVERRIDE_FILE + ".hearth-new'") === 0);
 sh(parts.slice(0, cut + 1).join(' && '));
-eq(read().foreign, false, 'a change interrupted after the move: the copy is still recognised as Hearth\'s');
+eq(read().foreign, false, 'a change interrupted after the move: the copy is still recognised as Ember\'s');
 eq(read().chosen, 'tld.my.customlauncher', 'and names the new app');
 eq(readFileSync(root + '/dir/override.md5', 'utf8').trim().split('\n').length, 2, '(both sums are noted at that point)');
-eq(sh(h.REMOVE_COMMAND).trim(), 'removed', 'so it can still be switched off from Hearth');
+eq(sh(h.REMOVE_COMMAND).trim(), 'removed', 'so it can still be switched off from Ember');
 
 // a failed change leaves the earlier choice in place
 for (const step of h.writeSteps(guardSh, mine, 'youtube.leanback.v4')) sh(step.command);

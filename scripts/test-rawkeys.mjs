@@ -39,7 +39,7 @@ eq(sh(c.RAW_KEY_DEVICES.replace('/proc/bus/input/devices', join(tmp, 'missing'))
 const W = sh('getconf LONG_BIT 2>/dev/null; true').trim() === '64' ? 24 : 16;           // the command picks the event width by the machine's word size
 const ev = (type, code, value) => { const b = Buffer.alloc(W); const o = W - 8; b.writeUInt16LE(type, o); b.writeUInt16LE(code, o + 2); b.writeInt32LE(value, o + 4); return b; };
 const evs = Buffer.concat([ev(1, 773, 1), ev(1, 773, 0), ev(2, 1, 5), ev(1, 102, 1)]);
-const file = '/tmp/hearth-keys.event9';
+const file = '/tmp/ember-keys.event9';
 writeFileSync(file, evs);
 const read = sh(c.RAW_READ_COMMAND);
 eq(c.parseRawKeys(read).map((k) => [k.code, k.count]), [[773, 1], [102, 1]], 'presses are read from the file, releases and pointer events are not');

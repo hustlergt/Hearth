@@ -142,9 +142,9 @@ echo stock > "$T/app/qml/main.qml"
 check "on again" "$(run on)" applied
 rm -f "$T/launcher/appinfo.json"
 DRY_RUN=1 sh "$T/dir/screensaver.sh" boot >/dev/null 2>&1
-check "boot without Hearth removes its own folder" "$([ -d "$T/dir" ] && echo left || echo gone)" gone
-check "boot without Hearth removes the link" "$([ -e "$T/init/49" ] && echo left || echo gone)" gone
-check "boot without Hearth takes the mount off" "$(wc -l < "$T/mounts" | tr -d ' ')" 0
+check "boot without Ember removes its own folder" "$([ -d "$T/dir" ] && echo left || echo gone)" gone
+check "boot without Ember removes the link" "$([ -e "$T/init/49" ] && echo left || echo gone)" gone
+check "boot without Ember takes the mount off" "$(wc -l < "$T/mounts" | tr -d ' ')" 0
 
 rm -rf "$T"
 [ "$fail" = 0 ] && echo "screensaver script: all ok"

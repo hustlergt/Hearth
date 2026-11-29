@@ -42,7 +42,7 @@ f.setThemeFonts([{id: 'my-font', label: 'My font'}, {id: 'inter', label: 'clash'
 eq([f.CLOCK_FONT_IDS.indexOf('my-font') !== -1, f.CLOCK_FONT_IDS.filter((x) => x === 'inter').length, f.CLOCK_FONT_IDS.indexOf('default')], [true, 1, -1], 'theme font added; a built-in id or "default" is not added twice');
 eq([f.LABEL_FONT_IDS[0], f.LABEL_FONT_IDS.indexOf('my-font') !== -1], ['default', true], 'Name font list: Default first, theme font included');
 eq([f.isThemeFont('my-font'), f.isThemeFont('oswald'), f.isThemeFont('nothing')], [true, false, false], 'isThemeFont');
-eq(f.fontFamily('my-font').indexOf('"Hearth Theme my-font"') === 0, true, 'family name of a theme font');
+eq(f.fontFamily('my-font').indexOf('"Ember Theme my-font"') === 0, true, 'family name of a theme font');
 eq(f.fontLabel('my-font'), 'My font', 'label of a theme font');
 f.setThemeFonts([]);
 eq([f.CLOCK_FONT_IDS.indexOf('my-font'), f.LABEL_FONT_IDS.indexOf('my-font'), f.CLOCK_FONT_IDS.length, f.LABEL_FONT_IDS.length], [-1, -1, f.BUILTIN_FONT_IDS.length, f.BUILTIN_FONT_IDS.length + 1], 'no theme fonts: exactly the built-in lists again');

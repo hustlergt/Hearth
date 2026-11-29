@@ -21,7 +21,7 @@ eq(c.overlayAppinfo('not json'), null, 'broken manifest gives null');
 eq(c.overlayAppinfo(JSON.stringify({id: 'other.app'})), null, 'another app\'s manifest is refused');
 eq(c.overlayAppinfo('[1]'), null, 'an array is refused');
 const req = JSON.parse(c.launchRequest(o, false)), reqS = JSON.parse(c.launchRequest(o, true));
-eq([req.appDesc.folderPath, req.appDesc.id, req.instanceId], ['/media/developer/launcher-standin/overlay', 'com.webos.app.home', 'hearth-standin'], 'launch request names the staged folder');
+eq([req.appDesc.folderPath, req.appDesc.id, req.instanceId], ['/media/developer/launcher-standin/overlay', 'com.webos.app.home', 'ember-standin'], 'launch request names the staged folder');
 eq(typeof reqS.appDesc === 'string' && JSON.parse(reqS.appDesc).folderPath, '/media/developer/launcher-standin/overlay', 'the string form holds the same description');
 
 // facts verdict
