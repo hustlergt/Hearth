@@ -262,5 +262,89 @@
  {
   "file": "lib/fitscale.ts",
   "text": "px) scale("
+ },
+ {
+  "file": "components/TransitWidget.tsx",
+  "text": "Weil am Rhein, Bahnhof/Zentrum"
+ },
+ {
+  "file": "components/TransitWidget.tsx",
+  "text": "Pratteln, Schlossstrasse"
+ },
+ {
+  "file": "components/TransitWidget.tsx",
+  "text": "Birsfelden, Hard"
+ },
+ {
+  "file": "components/TransitWidget.tsx",
+  "text": "Basel, St-Louis Grenze"
+ },
+ {
+  "file": "components/TransitWidget.tsx",
+  "text": "Riehen, Grenze"
+ },
+ {
+  "file": "components/TransitWidget.tsx",
+  "text": "Basel, Bruderholz"
+ },
+ {
+  "file": "components/TransitWidget.tsx",
+  "text": "Preview"
+ },
+ {
+  "file": "components/TransitWidget.tsx",
+  "text": "translate3d({}px, 0, 0)"
+ },
+ {
+  "file": "components/TransitWidget.tsx",
+  "text": "translate3d({}px, {}px, 0)"
+ },
+ {
+  "file": "lib/prefs.ts",
+  "text": "3 min"
+ },
+ {
+  "file": "lib/prefs.ts",
+  "text": "Location 1"
+ },
+ {
+  "file": "lib/prefs.ts",
+  "text": "Location 2"
+ },
+ {
+  "file": "lib/prefs.ts",
+  "text": "Board"
+ },
+ {
+  "file": "lib/prefs.ts",
+  "text": "Position"
+ },
+ {
+  "file": "lib/transit.ts",
+  "text": "translate3d(0px, 0px, 0px)"
+ },
+ {
+  "file": "lib/transit.ts",
+  "text": "translate3d({}px, 0px, 0px)"
+ },
+ {
+  "file": "lib/transitconfig.ts",
+  "text": "Basel, Barfüsserplatz"
+ },
+ {
+  "file": "lib/transitconfig.ts",
+  "text": "Basel, Bahnhof SBB"
+ },
+ {
+  "file": "lib/tvpower.ts",
+  "text": "not a TV"
+ },
+ {
+  "file": "lib/zoommath.ts",
+  "text": "translate({}px, {}px) scale({})"
+ },
+ {
+  "file": "screens/Recents.tsx",
+  "text": "translate3d({}px, 0, 0)"
  }
 ]

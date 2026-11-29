@@ -11,7 +11,8 @@
     "install:tv": "sh scripts/install.sh",
     "deploy": "npm run build && npm run package && npm run install:tv",
     "manifest": "node scripts/gen-manifest.mjs",
-    "test": "node scripts/run-tests.mjs"
+    "test": "node scripts/run-tests.mjs",
+    "test:setup": "npm install --no-save --no-package-lock --prefix node_modules/.ts5 typescript@5.9.3"
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",

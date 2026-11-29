@@ -273,7 +273,7 @@ cat > "$T/luna3" <<'M'
 # the stand-in in front the first time it is asked, Ember afterwards
 case "$*" in
   *getForegroundAppInfo*) if [ -f "$T/fg_once" ]; then echo '{"returnValue":true,"appId":"tld.my.customlauncher"}'; else touch "$T/fg_once"; echo '{"returnValue":true,"appId":"com.webos.app.home"}'; fi ;;
-  *applicationManager/launch*) sleep 0.05; touch "$T/alive"; exec "$T/luna" "$@" ;;
+  *applicationManager/launch*) sleep 1.1; touch "$T/alive"; exec "$T/luna" "$@" ;;     # over a second: file times compare to the second in some shells (macOS sh)
   *) exec "$T/luna" "$@" ;;
 esac
 M

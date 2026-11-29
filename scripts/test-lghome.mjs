@@ -14,7 +14,9 @@ const eq = (a, b, m) => { const ok = JSON.stringify(a) === JSON.stringify(b); if
 const dir = mkdtempSync(join(tmpdir(), 'ember-lghome-'));
 const bin = join(dir, 'bin'); const dev = join(dir, 'dev'); mkdirSync(bin); mkdirSync(dev);
 const script = join(dir, 'lghome.sh');
-writeFileSync(script, c.LGHOME_SCRIPT_TEXT);
+// The script puts the TV's system folders first in its PATH; on a Mac that would be the BSD tools (no od -w). Run a copy with the
+// system folders last, so the runner's GNU tools (scripts/run-tests.mjs) are used; on the TV the script is unchanged.
+writeFileSync(script, c.LGHOME_SCRIPT_TEXT.split('PATH=/usr/sbin:/usr/bin:/sbin:/bin:$PATH').join('PATH=$PATH:/usr/sbin:/usr/bin:/sbin:/bin'));
 // fake luna-send: answers from the file `lunaanswer`
 writeFileSync(join(bin, 'luna-send'), `#!/bin/sh\necho "$@" >> "${dir}/lunalog"\ncase "$*" in *tld.my.customlauncher*) cat "${dir}/lunaember" ;; *) cat "${dir}/lunaanswer" ;; esac\n`);
 writeFileSync(join(dir, 'lunaember'), '{"returnValue": false}\n'); chmodSync(join(bin, 'luna-send'), 0o755);

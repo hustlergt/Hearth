@@ -27,7 +27,9 @@ eq(h.parseHomeProbe('').seen, false, 'parse: empty output means test 42 was not 
 const dir = mkdtempSync(join(tmpdir(), 'hp-'));
 const keys = join(dir, 'keybinds.json'), hp = join(dir, 'probe');
 execSync(`mkdir -p ${hp}`);
-writeFileSync(join(dir, 'probe.sh'), h.HOME_PROBE_SH);
+// a fake /proc/uptime: macOS has no /proc (on the TV the script reads the real one)
+writeFileSync(join(dir, 'uptime'), '123.45 678.90\n');
+writeFileSync(join(dir, 'probe.sh'), h.HOME_PROBE_SH.split('/proc/uptime').join(join(dir, 'uptime')));
 const env = `KEYS=${keys} HP_DIR=${hp} HP_NOAUTO=1`;
 const sh = (a) => execSync(`${env} sh ${join(dir, 'probe.sh')} ${a}`).toString();
 const orig = {'773': {action: 'launch', id: 'tld.my.customlauncher'}, '400': {action: 'ignore'}};

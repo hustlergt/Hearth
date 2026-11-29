@@ -1,5 +1,23 @@
 // Runs every test script, even after one fails, and lists the failures at the end (exit 1 if any failed).   Run: npm test
 import {spawnSync} from 'node:child_process';
+import {existsSync, mkdirSync, readlinkSync, rmSync, symlinkSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+// The shell scripts under test run on the TV with BusyBox, whose tools take GNU-style options (date -d, stat -c, touch -d, od -w).
+// macOS's BSD tools do not, so on a Mac the tests use GNU coreutils when it is installed (brew install coreutils), for the test
+// scripts only. Without it those tests fail on macOS; on Linux nothing changes.
+const GNU_BIN = ['/opt/homebrew/opt/coreutils/libexec/gnubin', '/usr/local/opt/coreutils/libexec/gnubin'].find((d) => existsSync(d));
+// macOS's /bin/sh is bash, which keeps `VAR=x func` assignments after the function returns (BusyBox ash and dash do not), so a
+// test's one-off setting leaked into the next test. macOS also ships /bin/dash: on a Mac the tests get it as their `sh`.
+let SH_BIN = '';
+if (process.platform === 'darwin' && existsSync('/bin/dash')) {
+  SH_BIN = join(tmpdir(), 'ember-test-sh');
+  mkdirSync(SH_BIN, {recursive: true});
+  try { if (readlinkSync(join(SH_BIN, 'sh')) !== '/bin/dash') throw new Error('other'); } catch { rmSync(join(SH_BIN, 'sh'), {force: true}); symlinkSync('/bin/dash', join(SH_BIN, 'sh')); }
+}
+const extra = [SH_BIN, GNU_BIN].filter(Boolean).join(':');
+const env = extra ? {...process.env, PATH: `${extra}:${process.env.PATH}`} : process.env;
+if (process.platform === 'darwin' && !GNU_BIN) console.log('note: GNU coreutils not found (brew install coreutils); the tests of the TV shell scripts will fail on macOS');
 const TESTS = [
   "node scripts/test-legacyids.mjs",
   "node scripts/test-noupdate.mjs",
@@ -81,7 +99,7 @@ const TESTS = [
 const failed = [];
 for (const cmd of TESTS) {
   const [bin, ...args] = cmd.split(' ');
-  const r = spawnSync(bin, args, {stdio: 'inherit'});
+  const r = spawnSync(bin, args, {stdio: 'inherit', env});
   if (r.status !== 0) failed.push(cmd);
 }
 console.log(failed.length ? `\n${failed.length} of ${TESTS.length} test scripts FAILED:\n  ` + failed.join('\n  ') : `\nall ${TESTS.length} test scripts ok`);

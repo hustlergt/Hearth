@@ -109,6 +109,7 @@ self-contained blocks marked `/* tvOS: <package> */` to make that easy).
   press = `.tile--pressed` for 120 ms (`pressTile()` in Home.tsx, called from useOkPress onPress before onActivate).
 - Row slide math: `trackOffset()` in rows.ts.
 - CSS: P1 block at the end of global.css (`/* tvOS: P1 foundation */`). Put yours in its own marked block after it.
-- **Known failing tests on macOS, also failing on the base commit (ignore, do not fix):** test-rawkeys, test-bootguard.sh,
-  test-takeover.sh, test-probehome, test-lghome, test-themecmd, test-langscan. Every other test must pass.
+- **Tests on macOS:** all of them pass once, per Mac, `brew install coreutils` and `npm run test:setup` (TypeScript 5 for lang-scan,
+  in git-ignored `node_modules/.ts5`, the lock file untouched). `npm test` then gives the TV shell-script tests GNU tools and `/bin/dash`
+  as `sh` (BusyBox-like); without coreutils it prints a note and those tests fail. The old "7 known failures" exception is gone.
 - Known bug left alone: loadConfig accepts clock weights 300–700 only.
