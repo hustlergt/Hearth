@@ -42,26 +42,30 @@ eq(s.cleanLookBackup(null), null, 'no backup');
 // ---- the Preset row ----
 const look = p.optionsFor('look', c0);
 eq([look[0].id, look[0].valueText, look[0].stepper], ['look', 'Classic', true], 'Preset is the first row of Look and reads Classic');
-const mine = {...c0, tileShape: 'circle', iconStyle: 'mono', minimal: true, iconScale: 120, rows: 1, labelMode: 'off', quietSec: 0, sideMargin: 40, fadeStrength: 10, clock: {...c0.clock, top: 30, left: 50, align: 'center', font: 'oswald', weight: 600, size: 180, color: 'white'}};
+const mine = {...c0, tileShape: 'circle', iconStyle: 'mono', minimal: true, iconScale: 120, rows: 1, labelMode: 'off', quietSec: 0, sideMargin: 40, fadeStrength: 10, clock: {...c0.clock, top: 30, left: 50, align: 'center', font: 'oswald', weight: 600, size: 180, color: 'white', dateSize: 80}};
 const tv = p.applyPref(mine, 'look', 'ok');
 eq([tv.look, tv.tileShape, tv.iconStyle, tv.minimal, tv.iconScale, tv.iconGap, tv.rows, tv.labelMode, tv.labelSize, tv.labelWeight, tv.quietSec, tv.sideMargin, tv.fadeStrength, tv.fadeHeight],
   ['tvos', 'card', 'tinted', false, 100, 100, 2, 'focused', 140, 500, 20, 90, 45, 60], 'tvOS sets the home-row values at once');
 eq([tv.clock.top, tv.clock.left, tv.clock.align, tv.clock.font, tv.clock.weight, tv.clock.size, tv.clock.color], [8, 6, 'left', 'inter', 300, 110, 'white'], 'and the widget values (its colour stays)');
+eq(tv.clock.dateSize, 115, 'a 115 % date size (a 30 px date at size 110: round(26 x 1.15))');
+eq(Math.round(Math.max(26, tv.clock.size * 0.2) * tv.clock.dateSize / 100), 30, 'which is 30 px');
 eq(p.optionsFor('look', tv)[0].valueText, 'tvOS', 'the row reads tvOS');
 eq([tv.lookBackup.values.tileShape, tv.lookBackup.values.minimal, tv.lookBackup.clock.font, 'color' in tv.lookBackup.clock], ['circle', true, 'oswald', false], 'the replaced values are kept (preset fields only)');
 // every preset value is one the rows and loadConfig accept
 store[KEY] = JSON.stringify({...tv, defaultsV: 1});
 const back = s.loadConfig();
 eq([back.look, back.tileShape, back.rows, back.labelMode, back.clock.font, back.clock.weight, back.clock.size, back.clock.top, back.clock.left], ['tvos', 'card', 2, 'focused', 'inter', 300, 110, 8, 6], 'the tvOS values survive a reload unchanged');
+eq(back.clock.dateSize, 115, 'including the date size');
 eq(back.lookBackup, tv.lookBackup, 'and so does the backup');
+eq(tv.lookBackup.clock.dateSize, 80, 'the replaced date size is kept in the backup (loadConfig keeps it too)');
 eq(p.applyPref(tv, 'look', 'right'), tv, 'right on tvOS (the last preset) changes nothing');
 // each value stays editable
 const edited = p.applyPref(p.applyPref(tv, 'tileShape', 'left'), 'sideMargin', 'right');
 eq([edited.look, edited.tileShape, edited.sideMargin], ['tvos', 'drop', 100], 'values can be changed one by one while tvOS is on');
 // back to Classic
 const cl = p.applyPref(tv, 'look', 'left');
-eq([cl.look, cl.lookBackup, cl.tileShape, cl.iconStyle, cl.minimal, cl.iconScale, cl.rows, cl.labelMode, cl.quietSec, cl.sideMargin, cl.fadeStrength, cl.clock.font, cl.clock.align, cl.clock.size],
-  ['classic', null, 'circle', 'mono', true, 120, 1, 'off', 0, 40, 10, 'oswald', 'center', 180], 'Classic puts every earlier value back');
+eq([cl.look, cl.lookBackup, cl.tileShape, cl.iconStyle, cl.minimal, cl.iconScale, cl.rows, cl.labelMode, cl.quietSec, cl.sideMargin, cl.fadeStrength, cl.clock.font, cl.clock.align, cl.clock.size, cl.clock.dateSize],
+  ['classic', null, 'circle', 'mono', true, 120, 1, 'off', 0, 40, 10, 'oswald', 'center', 180, 80], 'Classic puts every earlier value back');
 const cl2 = p.applyPref(edited, 'look', 'ok');
 eq([cl2.look, cl2.tileShape, cl2.sideMargin, cl2.iconStyle], ['classic', 'drop', 100, 'mono'], 'a value changed under tvOS is kept; the untouched ones go back');
 const noBackup = p.applyPref({...tv, lookBackup: null}, 'look', 'ok');

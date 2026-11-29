@@ -39,7 +39,7 @@ export const RANGES = {
 	favSideMargin:   {min: 0, max: 300, step: 10, def: 20},   // px at 1080p, left and right of the favourites row
 	favBottomMargin: {min: 0, max: 400, step: 10, def: 10},   // px at 1080p, below the favourites row while it is alone (a high row is possible)
 	clockSize:    {min: 40,  max: 220, step: 10, def: 140},   // px, height of the digits (40-70 for a small corner clock)
-	dateSize:     {min: 40,  max: 200, step: 10, def: 100},   // % of the date's standard size (which follows the clock size)
+	dateSize:     {min: 40,  max: 200, step: 5,  def: 100},   // % of the date's standard size (which follows the clock size)
 	weatherSize:  {min: 40,  max: 200, step: 10, def: 100},   // % of the weather line's standard size (which follows the clock size)
 	clockTop:     {min: 0,   max: 70,  step: 2,  def: 20},   // % of the screen height (0 = the very top)
 	clockLeft:    {min: 0,   max: 100, step: 2,  def: 50},   // % of the screen width (where the clock's centre sits)
@@ -561,7 +561,8 @@ const BACKUP_CLOCK_CHECKS: Record<string, (v: unknown) => boolean> = {
 	align: (v) => v === 'left' || v === 'center' || v === 'right',
 	font: (v) => CLOCK_FONT_IDS.indexOf(v as ClockFont) !== -1,
 	weight: (v) => v === 300 || v === 400 || v === 500 || v === 600 || v === 700,
-	size: (v) => ranged(v, 'clockSize') === v
+	size: (v) => ranged(v, 'clockSize') === v,
+	dateSize: (v) => ranged(v, 'dateSize') === v
 };
 
 function checked (raw: unknown, keys: readonly string[], checks: Record<string, (v: unknown) => boolean>): Record<string, unknown> {

@@ -1301,4 +1301,10 @@ html, body {
 /* the thumbnail of the current card picture on the editor's Card picture row: 16:10, static */
 .picker__thumb { display: none; }
 .look-tvos .picker__thumb { display: block; flex: 0 0 auto; width: 96px; height: 60px; margin-left: 20px; border-radius: 8px; background: rgba(255, 255, 255, 0.12); }
+
+/* B3: the clock's text lines up with the first card. The preset puts the clock at 6 % (115 px, a step the Left/Right setting has);
+   the cards start at the 90 px side margin, so a left-aligned clock moves 25 px back, and each line gives back its first letter's own
+   gap to its box (digits and capitals start a little inside it). Measured at 1920 x 1080: text and card edge within 2 px. */
+.look-tvos .clock--left { margin-left: -25px; }
+.look-tvos .clock--left .clock__time, .look-tvos .clock--left .clock__date { margin-left: -0.06em; }
 /* ==================== end tvOS: P9 ==================== */
