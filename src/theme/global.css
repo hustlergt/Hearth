@@ -1364,8 +1364,3 @@ html, body {
    centre card and its neighbours keep their layers between moves, so a move does not start by building them. */
 .switcher__card--far { -webkit-transition: none; transition: none; }
 .switcher__card--near { will-change: transform, opacity; }
-
-/* Smoothness: the focused tile and the two beside it (Row `ready`) keep their lift and shadow layers, so a move animates layers that
-   already exist instead of building them in its first frame. Three tiles in the focused row only: a few layers, not one per tile. */
-.look-tvos .rows .tile--focused .tile__frame, .look-tvos .rows .tile--ready .tile__frame { will-change: transform; }
-.look-tvos .rows .tile--focused .tile__ring, .look-tvos .rows .tile--ready .tile__ring { will-change: opacity; }
