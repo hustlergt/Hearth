@@ -1,5 +1,5 @@
 import {useCallback, useRef, useState} from 'preact/hooks';
-import {Grid} from '../components/Grid';
+import {Grid, type GridMetrics} from '../components/Grid';
 import type {TileModel} from '../components/Tile';
 import {useKeys, clamp, type NavKey} from '../hooks/useKeys';
 import {useOkPress} from '../hooks/useOkPress';
@@ -20,17 +20,24 @@ interface Props {
 	/** OK held on a tile: the app's menu (Show on the home screen for a hidden app, Uninstall, ...) */
 	onLongPress: (item: TileModel) => void;
 	onClose: () => void;
+	/** tvOS look with the card shape: the card tile colour (see Tile). The drawer then shows 16:10 cards like the home rows. */
+	card?: string;
 }
+
+/** tvOS cards: the home rows' size and gap (LAYOUT.card*), six to a line (6 x 250 + 5 x 48 = 1740, the panel's inner width). The name
+ *  under each card is one line (CSS: .look-tvos .drawer .tile__label); `label` and `pad` must match that CSS. */
+const CARD_METRICS: GridMetrics = {tileWidth: LAYOUT.cardWidth, tileHeight: LAYOUT.cardHeight, tileGap: LAYOUT.cardGap, tileRadius: LAYOUT.cardRadius, columns: 6, label: 46, pad: 56};
 
 /** Grid height at 1080p: the screen less the sheet's top gap, its header and the padding under it. */
 const GRID_HEIGHT = 840;
 
 /** The app drawer (Down on the bottom row of the home screen): every installed app in a grid, hidden ones too.
  *  The arrows move, OK opens, holding OK opens the app's menu, Up on the top line or Back closes it. */
-export function Drawer ({items, loading, active, shape, onActivate, onLongPress, onClose}: Props) {
+export function Drawer ({items, loading, active, shape, onActivate, onLongPress, onClose, card}: Props) {
 	const [index, setIndex] = useState(0);
 	const count = items.length;
-	const cols = LAYOUT.gridColumns;
+	const metrics = card !== undefined ? CARD_METRICS : undefined;
+	const cols = metrics ? metrics.columns : LAYOUT.gridColumns;
 	const at = clamp(index, 0, Math.max(0, count - 1));
 
 	// the handler reads the position from a ref and moves with functional updates, so quick presses never act on a stale one
@@ -50,7 +57,7 @@ export function Drawer ({items, loading, active, shape, onActivate, onLongPress,
 
 	return (
 		<div class="screen screen--drawer">
-			<div class={`drawer${shape !== 'rounded' && shape !== 'card' ? ' rows--shape-' + shape : ''}`}>
+			<div class={`drawer${metrics ? ' drawer--cards rows--shape-card' : shape !== 'rounded' && shape !== 'card' ? ' rows--shape-' + shape : ''}`}>
 				<div class="drawer__head">
 					<h1 class="drawer__title">{tt('drawer.allApps')}</h1>
 					<p class="drawer__hint">{loading ? tt('picker.loading') : tt('drawer.hint')}</p>
@@ -60,6 +67,8 @@ export function Drawer ({items, loading, active, shape, onActivate, onLongPress,
 					focused={active}
 					selected={at}
 					viewportHeight={GRID_HEIGHT}
+					metrics={metrics}
+					card={card}
 					onSelect={setIndex}
 					onActivate={(i) => { if (items[i]) onActivate(items[i]); }}
 				/>

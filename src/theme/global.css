@@ -1307,4 +1307,18 @@ html, body {
    gap to its box (digits and capitals start a little inside it). Measured at 1920 x 1080: text and card edge within 2 px. */
 .look-tvos .clock--left { margin-left: -25px; }
 .look-tvos .clock--left .clock__time, .look-tvos .clock--left .clock__date { margin-left: -0.06em; }
+
+/* B5: the app drawer. The grid starts at the title's left edge (90 px, the cards' edge on the home rows) instead of being centred. */
+.look-tvos .drawer { padding-left: 50px; padding-right: 50px; }
+.look-tvos .drawer__head { margin-left: 0; }
+.look-tvos .drawer .grid__track { margin: 0; }
+/* With the card shape: 16:10 cards like the home rows, six to a line (Drawer.tsx CARD_METRICS: tile 250 x 156, gap 48, a name line of 46 px
+   with its margin, 56 px of viewport padding). The viewport is wider than the cards by 24 px each side, so a lifted card and its
+   shadow are not cut off by overflow; the last card of a line has no right margin so six fit exactly. Names under every card at
+   72 % white, the focused one white (the rules above). */
+.look-tvos .drawer--cards .grid__viewport { padding: 28px 24px; margin: 0 -24px; }
+.look-tvos .drawer--cards .grid__track { width: 1740px; }
+.look-tvos .drawer--cards .grid__track .tile:nth-child(6n) { margin-right: 0; }
+.look-tvos .drawer--cards .tile__label { width: calc(var(--layout-tile-size) + var(--layout-tile-gap) - 8px); height: 32px; margin-top: 14px; line-height: 32px; font-size: 24px; white-space: nowrap; text-overflow: ellipsis; }
+.look-tvos .drawer--cards .tile__monogram { font-size: 64px; }
 /* ==================== end tvOS: P9 ==================== */

@@ -285,6 +285,8 @@ export function App () {
 		});
 	}, [config.themeSel]);   // eslint-disable-line react-hooks/exhaustive-deps
 	const iconStyle = effectiveIconStyle(config.iconStyle, config.theme);          // Accent mono is not offered in OLED black
+	// the colour a card picture is made on (as the home rows do it, Home.tsx): undefined with the mono styles, which have no card art
+	const cardTile = isMonoStyle(iconStyle) ? undefined : (THEMES[config.theme] || THEMES.black)[iconStyle === 'tinted' ? 'iconTile' : 'tileBg'];
 	useEffect(() => { document.documentElement.classList.toggle('look-minimal', config.minimal || iconStyle === 'glyph'); }, [config.minimal, iconStyle]);   // W1: Glyph uses Minimal's focus (larger only, no ring)
 	useEffect(() => { document.documentElement.classList.toggle('look-tvos', config.look === 'tvos'); }, [config.look]);   // tvOS look (P1): every tvOS rule in global.css sits under .look-tvos
 	// Dark mono icons: the tile background and the shape colour come from the theme (OLED black: pure #000, pixels off)
@@ -1741,7 +1743,7 @@ export function App () {
 			{wallpaperOn && !photoShow && <Wallpaper config={config.wallpaper} opacity={config.wallpaperOpacity} onProblem={(text) => showToast(text, 'error')} />}
 			{/* Home stays mounted under the other screens so it keeps its focus position. */}
 			<Home items={homeItems} favourites={config.favourites} timeFormat={timeFormat} appearance={appearance} active={screen === 'home' && !menu && !recents && !drawer && !notice && !control} away={config.look === 'tvos' ? screen !== 'home' : undefined} covered={screen !== 'home'} paused={asleep} onActivate={onActivate} onLongPress={onLongPress} onDrawer={config.drawer ? openDrawer : undefined} onBack={openRecents} wake={wakes} homeKey={config.homeFocus === 'last' && !bootFirst.current ? lastOpened.current : null} focus={focus} weather={weatherLine} moveMode={moveMode} tileKeys={keysRef.current} onMovePick={onMovePick} onMoveStep={onMoveStep} onMoveExit={onMoveExit} transit={TRANSIT_ENABLED && config.transit.on ? config.transit : null} theme={config.theme} onTransitStation={onTransitResolved} onControl={config.controlCenter === 'up' ? openControl : undefined} />
-			{drawer && screen === 'home' && <Drawer items={drawerItems} loading={apps.length === 0} active={!menu && !notice} shape={config.tileShape} onActivate={onDrawerActivate} onLongPress={onLongPress} onClose={closeDrawer} />}
+			{drawer && screen === 'home' && <Drawer items={drawerItems} loading={apps.length === 0} active={!menu && !notice} shape={config.tileShape} card={config.look === 'tvos' && config.tileShape === 'card' ? cardTile : undefined} onActivate={onDrawerActivate} onLongPress={onLongPress} onClose={closeDrawer} />}
 			{recents && screen === 'home' && <Recents icons={recentIcons} edits={config.appEdits} inputs={allInputs} sourceEdits={config.sourceEdits} width={config.recentsW} height={config.recentsH} onClose={closeRecents} onOpen={noteOpened} onToast={showToast} tvos={config.look === 'tvos'} />}
 			{control && screen === 'home' && !recents && !menu && !notice && <ControlCenter format={timeFormat} weather={weatherLine} inputs={inputs} sourceEdits={config.sourceEdits} lastOpened={lastOpened.current} onInput={onControlInput} onSettings={onControlSettings} onClose={closeControl} onToast={showToast} />}
 			{/* Settings stays mounted under the picker so it keeps its tab. */}
@@ -1760,7 +1762,7 @@ export function App () {
 					appArt={editedApp && editedApp.artPath && rootState() !== 'no' ? (artChecked[editedApp.id] || 'checking') : 'no'}
 					onBrowseCard={() => { if (rootState() === 'no') showToast(tt('app.choosingAPictureNeeds'), 'error'); else { pickCard.current = true; setScreen('iconpicker'); } }}
 					canBrowse={rootState() !== 'no'}
-					cardThumb={config.look === 'tvos' && config.tileShape === 'card' && !isMonoStyle(iconStyle) ? {key: editedKey, imageUrl: editedSource ? config.sourceEdits[editedKey] && config.sourceEdits[editedKey].iconData || undefined : editedApp!.iconUrl, tile: (THEMES[config.theme] || THEMES.black)[iconStyle === 'tinted' ? 'iconTile' : 'tileBg']} : undefined}
+					cardThumb={config.look === 'tvos' && config.tileShape === 'card' && cardTile ? {key: editedKey, imageUrl: editedSource ? config.sourceEdits[editedKey] && config.sourceEdits[editedKey].iconData || undefined : editedApp!.iconUrl, tile: cardTile} : undefined}
 					onClose={() => setScreen('settings')}
 				/>
 			)}
