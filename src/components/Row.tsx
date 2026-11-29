@@ -97,6 +97,7 @@ export function Row ({label, items, focused, selected, emptyText, onSelect, onAc
 								focused={focused && i === selected && !liftedKey}
 								lifted={!!liftedKey && item.key === liftedKey}
 								near={wiggle && i !== liftedAt && Math.abs(i - liftedAt) <= 4}
+								ready={focused && !liftedKey && Math.abs(i - selected) === 1}
 								arrows={!!liftedKey && item.key === liftedKey ? arrows : undefined}
 								card={card}
 								onHover={() => { if (hoverMayselect()) onSelect(i); }}

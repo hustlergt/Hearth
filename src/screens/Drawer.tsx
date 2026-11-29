@@ -1,4 +1,4 @@
-import {useCallback, useRef, useState} from 'preact/hooks';
+import {useCallback, useEffect, useRef, useState} from 'preact/hooks';
 import {Grid, type GridMetrics} from '../components/Grid';
 import type {TileModel} from '../components/Tile';
 import {useKeys, clamp, type NavKey} from '../hooks/useKeys';
@@ -39,6 +39,17 @@ export function Drawer ({items, loading, active, shape, onActivate, onLongPress,
 	const metrics = card !== undefined ? CARD_METRICS : undefined;
 	const cols = metrics ? metrics.columns : LAYOUT.gridColumns;
 	const at = clamp(index, 0, Math.max(0, count - 1));
+	// Built in two steps: the first frame gets only the lines that fit on screen, the rest two frames later. Building every card at
+	// once made opening the drawer one 65 ms frame of style and layout on the TV (measured); the sheet now starts moving at once.
+	const firstLines = cols * 4;
+	const [all, setAll] = useState(count <= firstLines);
+	useEffect(() => {
+		if (all) return undefined;
+		let f2 = 0;
+		const f1 = window.requestAnimationFrame(() => { f2 = window.requestAnimationFrame(() => setAll(true)); });
+		return () => { window.cancelAnimationFrame(f1); window.cancelAnimationFrame(f2); };
+	}, []);          // eslint-disable-line react-hooks/exhaustive-deps
+	const shownItems = all ? items : items.slice(0, firstLines);
 
 	// the handler reads the position from a ref and moves with functional updates, so quick presses never act on a stale one
 	const atRef = useRef(at);
@@ -63,7 +74,7 @@ export function Drawer ({items, loading, active, shape, onActivate, onLongPress,
 					<p class="drawer__hint">{loading ? tt('picker.loading') : tt('drawer.hint')}</p>
 				</div>
 				<Grid
-					items={items}
+					items={shownItems}
 					focused={active}
 					selected={at}
 					viewportHeight={GRID_HEIGHT}

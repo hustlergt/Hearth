@@ -327,8 +327,11 @@ html, body {
 	width: 1.05em; height: 1.05em;
 	vertical-align: -0.12em;
 	fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
-	-webkit-animation: transit-pulse 1.4s ease-in-out infinite;
-	animation: transit-pulse 1.4s ease-in-out infinite;
+	/* five pulses when a departure becomes "now", then steady (it ends at opacity 1). An endless pulse kept Chrome recalculating
+	   styles every frame and the screen redrawing, about 10 % of the main thread on an otherwise idle home screen (measured on the
+	   TV). A new "now" departure is a new icon, so its pulse starts again. */
+	-webkit-animation: transit-pulse 1.4s ease-in-out 5;
+	animation: transit-pulse 1.4s ease-in-out 5;
 	will-change: opacity;          /* its own layer: the pulse does not repaint the board on every frame */
 }
 @-webkit-keyframes transit-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
@@ -1193,7 +1196,7 @@ html, body {
 .cc__panel {
 	position: absolute; right: 60px; top: 60px; bottom: 60px; width: 560px;
 	box-sizing: border-box; padding: 52px 44px 0;
-	border-radius: 36px; background: rgba(28, 28, 30, 0.96); color: #F5F5F7; overflow: hidden;
+	border-radius: 36px; background: rgba(28, 28, 30, 0.96); color: #F5F5F7;
 	-webkit-transform: translateX(640px); transform: translateX(640px);
 	-webkit-transition: -webkit-transform 260ms ease-out; transition: transform 260ms ease-out;
 }
@@ -1348,3 +1351,21 @@ html, body {
 .look-tvos .switcher .switcher__card .tile__box .tile__image:not(.tile__image--glyph) {          /* also before the card picture is made */
 	position: absolute; left: 50%; top: 50%; width: 182px; height: 182px; margin: -91px 0 0 -91px; border-radius: 0;
 }
+
+/* Smoothness (measured on the TV, webOS 11): the Control Center slid in at about 30 fps. Its panel clipped its content to rounded
+   corners while moving (overflow hidden + radius = an offscreen mask pass on every frame), and the full-screen dim faded during the
+   slide (the whole screen redrawn each frame). Now: no clip (the content fits; the rounded background stays), the panel's layer
+   exists before the slide, and the dim fades first, the panel follows. Closing is unchanged (slide and fade together, it was smooth). */
+.cc__dim { -webkit-transition-duration: 120ms; transition-duration: 120ms; }
+.cc__panel { will-change: transform; }
+.cc__panel--in { -webkit-transition-delay: 110ms; transition-delay: 110ms; }
+
+/* Smoothness: the app switcher draws only the cards near the centre (Recents.tsx); far slots are empty and never animate, and the
+   centre card and its neighbours keep their layers between moves, so a move does not start by building them. */
+.switcher__card--far { -webkit-transition: none; transition: none; }
+.switcher__card--near { will-change: transform, opacity; }
+
+/* Smoothness: the focused tile and the two beside it (Row `ready`) keep their lift and shadow layers, so a move animates layers that
+   already exist instead of building them in its first frame. Three tiles in the focused row only: a few layers, not one per tile. */
+.look-tvos .rows .tile--focused .tile__frame, .look-tvos .rows .tile--ready .tile__frame { will-change: transform; }
+.look-tvos .rows .tile--focused .tile__ring, .look-tvos .rows .tile--ready .tile__ring { will-change: opacity; }

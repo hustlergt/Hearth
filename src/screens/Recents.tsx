@@ -132,11 +132,14 @@ export function Recents ({icons, edits, inputs, sourceEdits, width, height, onCl
 					? <div class="switcher__status">{message}</div>
 					: <div class="switcher">
 						<div class={`switcher__track rows--shape-card${cardVars.cls ? ' ' + cardVars.cls : ''}`} style={`${cardVars.css || ''};-webkit-transform:${slide};transform:${slide}`}>
-							{items.map((m, i) => (
-								<div class={`switcher__card${i === at && !onButton ? ' switcher__card--on' : ''}`} key={m.key}>
+							{/* only the centre card and two on each side are drawn (the next move's card is ready); the others are empty slots of
+							    the same width, so the track keeps its place. The centre and its neighbours have their layers ready (CSS --near):
+							    a move used to start with a 55 ms+ frame on the TV while every card's scale and fade were set up (measured). */}
+							{items.map((m, i) => (Math.abs(i - at) > 2
+								? <div class="switcher__card switcher__card--far" key={m.key} />
+								: <div class={`switcher__card${i === at && !onButton ? ' switcher__card--on' : ''}${Math.abs(i - at) <= 1 ? ' switcher__card--near' : ''}`} key={m.key}>
 									<Tile model={m} card={card} sharp focused={i === at && !onButton} onHover={() => { setIndex(i); setOnButton(false); }} onActivate={() => open(apps ? apps[i] : undefined)} />
-								</div>
-							))}
+								</div>))}
 						</div>
 						<div class="switcher__name">{current ? nameOf(current) : ''}</div>
 						<div class="switcher__dots">{items.map((m, i) => <span class={`switcher__dot${i === at ? ' switcher__dot--on' : ''}`} key={m.key} />)}</div>
