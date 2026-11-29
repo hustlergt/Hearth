@@ -1081,6 +1081,7 @@ export const en = {
 	'recents.couldnTReadTheRecent': 'Couldn\'t read the recent apps',
 	'recents.recentAppsWorksOnThe': 'Recent apps works on the TV, with the Homebrew Channel',
 	'recents.noRecentApps': 'No recent apps',
+	'recents.needsRoot': 'Recent apps needs a rooted TV (Homebrew Channel).',
 	'recents.closing': 'Closing…',
 	'recents.okClosesAllAppsBack': 'OK closes all · ↓ apps · Back returns',
 	'recents.okOpenHoldOkClose': 'OK open · Hold OK close · ↑ Close all',
