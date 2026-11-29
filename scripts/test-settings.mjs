@@ -27,7 +27,9 @@ const eq = (a, b, m) => { const ok = JSON.stringify(a) === JSON.stringify(b); if
 const KEY = 'customlauncher-config-v1';
 
 // ---- defaults and loading ----
-const d = s.loadConfig();
+const fresh = s.loadConfig();
+eq([fresh.look, fresh.tileShape, fresh.iconScale, fresh.sideMargin, fresh.clock.font, fresh.clock.size], ['tvos', 'card', 100, 90, 'inter', 110], 'a new install starts in the tvOS look (the default since Ember)');
+const d = p.applyPref(fresh, 'look', 'left');          // Classic's defaults, kept underneath the tvOS look
 eq([d.theme, d.iconScale, d.sideMargin, d.bottomMargin, d.clockFormat, d.clock.size, d.clock.weight, d.clock.top, d.clock.left], ['black', 90, 20, 10, 'tv', 140, 400, 20, 50], 'defaults (P41f): OLED black, same-as-TV clock, icons 90%, margins 20 and 10, Regular, 20% from top, 50% from left (P113)');
 store[KEY] = JSON.stringify({defaultsV: 1, theme: 'grey', iconScale: 999, sideMargin: 33, bottomMargin: -5, clock: {size: 12, top: 29, weight: 999, color: 'neon', showDate: false}, wallpaper: {mode: 'folder', path: '/x', intervalSec: 2}});
 const g = s.loadConfig();
@@ -85,7 +87,7 @@ eq(p.applyPref(c0, 'wallpaper', 'ok') === c0, true, 'OK on the wallpaper row cha
 eq(p.applyPref(c0, 'nonsense', 'ok') === c0, true, 'unknown option does nothing');
 eq(s.loadConfig().clock.left, 50, 'missing clock position defaults to 50% from the left (P113)');
 const messy = {...c0, theme: 'grey', iconScale: 70, sideMargin: 0, bottomMargin: 200, clockFormat: '24h', clock: {...c0.clock, size: 220, color: 'amber'}, appIds: ['a'], wallpaper: {...c0.wallpaper, mode: 'image', path: '/p.jpg'}};
-const r = p.resetLook(messy);
+const r = p.applyPref(p.resetLook(messy), 'look', 'left');          // reset lands in the tvOS look; Classic below it holds the classic defaults
 eq([r.theme, r.iconScale, r.sideMargin, r.bottomMargin, r.clockFormat, r.clock.size, r.clock.color], ['black', 90, 20, 10, 'tv', 140, 'theme'], 'reset restores the look and clock (P77: widget colour Follow theme)');
 eq([r.appIds, r.wallpaper.mode], [['a'], c0.wallpaper.mode], 'reset keeps apps and sets the wallpaper back to the default (P108)');
 
@@ -175,7 +177,7 @@ eq(fonts.slice(0, 5), ['tv', 'poppins', 'oswald', 'mono', 'serif'], 'OK steps th
 eq([fonts.length, fonts[26], new Set(fonts).size], [27, 'inter', 27], 'and wraps after twenty-seven fonts');
 eq([p.applyPref(ci, 'clockFont', 'left').clock.font, p.applyPref(ci, 'clockFont', 'right').clock.font], ['inter', 'tv'], 'right goes to the next font; left stops at the first');
 eq(p.optionsFor('clock', {...c0, clock: {...c0.clock, font: 'mono'}}).filter((o) => o.id === 'clockFont')[0].valueText, 'Roboto Mono (digital)', 'the font option reads its name');
-eq(p.resetLook({...c0, clock: {...c0.clock, font: 'serif'}}).clock.font, 'outfit', 'Reset look and clock puts the font back (Outfit)');
+eq(p.applyPref(p.resetLook({...c0, clock: {...c0.clock, font: 'serif'}}), 'look', 'left').clock.font, 'outfit', 'Reset look and clock puts the font back (Outfit)');
 
 
 // P15 defaults: weather on for Delhi, city shown, high/low hidden; reset restores them

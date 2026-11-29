@@ -12,6 +12,7 @@ import {SCROLL_SPEED_IDS, type ScrollSpeed} from './scrollspeed';
 import {FREE_ORDER, writeWithRoom} from './storeguard';
 import {mergeCards, OWN_CARDS_KEY, parseCards, sameCards, splitCards, type OwnCardStore} from './owncards';
 import {log} from './log';
+import {applyLookPreset} from './lookpreset';
 
 /** thickness choices for the app names */
 export const LABEL_WEIGHTS: readonly number[] = [300, 400, 500, 600, 700];
@@ -589,7 +590,7 @@ export function loadConfig (): UserConfig {
 	let raw: string | null = null;
 	try {
 		raw = localStorage.getItem(STORAGE_KEY);
-		if (!raw) return {...DEFAULT_CONFIG};
+		if (!raw) return applyLookPreset({...DEFAULT_CONFIG}, 'tvos');          // a new install starts in the tvOS look (Classic's defaults kept underneath: Preset → Classic gives them)
 		restoreThemeFonts();          // P80: the kept theme's font ids must be known before the saved font is checked
 		const parsed = JSON.parse(raw) as Partial<UserConfig> & {wallpaper?: Partial<WallpaperConfig>; clock?: Partial<ClockConfig>; weather?: Partial<WeatherConfig>};
 		// Issue #32: the 1.2.0 photos (nature-NN) are other numbers in 2.0: a lookup table (lib/legacyids.ts), never a plain rename; runs BEFORE the backup below, so the backup carries the right id

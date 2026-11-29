@@ -19,8 +19,10 @@ const eq = (a, b, m) => { const ok = JSON.stringify(a) === JSON.stringify(b); if
 const KEY = 'customlauncher-config-v1';
 
 // ---- defaults, validation, migration ----
-const c0 = s.loadConfig();
-eq([c0.look, c0.lookBackup, c0.labelMode], ['classic', null, 'all'], 'defaults: Classic, no backup, all app names');
+const fresh = s.loadConfig();
+eq([fresh.look, fresh.tileShape, fresh.labelMode, fresh.lookBackup && fresh.lookBackup.values.tileShape, fresh.lookBackup && fresh.lookBackup.values.labelMode], ['tvos', 'card', 'focused', 'rounded', 'all'], 'a new install starts in the tvOS look, with Classic\'s defaults kept underneath');
+const c0 = l.applyLookPreset(fresh, 'classic');
+eq([c0.look, c0.lookBackup, c0.labelMode, c0.tileShape], ['classic', null, 'all', 'rounded'], 'Preset → Classic on a new install gives the Classic defaults');
 store[KEY] = JSON.stringify({defaultsV: 1, look: 'neon', labelMode: 'some'});
 eq([s.loadConfig().look, s.loadConfig().labelMode], ['classic', 'all'], 'an unknown preset or names mode falls back');
 store[KEY] = JSON.stringify({defaultsV: 1, showLabels: false});
@@ -70,7 +72,8 @@ const cl2 = p.applyPref(edited, 'look', 'ok');
 eq([cl2.look, cl2.tileShape, cl2.sideMargin, cl2.iconStyle], ['classic', 'drop', 100, 'mono'], 'a value changed under tvOS is kept; the untouched ones go back');
 const noBackup = p.applyPref({...tv, lookBackup: null}, 'look', 'ok');
 eq([noBackup.look, noBackup.tileShape], ['classic', 'card'], 'without a backup Classic only switches the look off');
-eq([p.resetLook(tv).look, p.resetLook(tv).lookBackup, p.resetLook(tv).labelMode, p.resetLook(tv).tileShape], ['classic', null, 'all', 'rounded'], 'Reset look goes back to Classic and forgets the backup');
+eq([p.resetLook(tv).look, p.resetLook(tv).tileShape, p.resetLook(tv).lookBackup.values.tileShape], ['tvos', 'card', 'rounded'], 'Reset look goes back to the default, the tvOS look, with Classic\'s defaults underneath');
+eq(p.resetLook(mine).look, 'tvos', 'reset from Classic also lands in the tvOS look (the default)');
 eq(s.withDefaultLook(tv).look, 'classic', 'the one-time reset of saved looks (P41f) also means Classic');
 eq(l.applyLookPreset(c0, 'classic'), c0, 'the same preset again changes nothing');
 

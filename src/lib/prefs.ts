@@ -202,7 +202,8 @@ const weightText = (v: ClockWeight): string => td(`weight.${v}`);
 
 /** The look, margins, clock and weather back to their defaults (apps, sources and wallpaper are left alone). */
 export function resetLook (c: UserConfig): UserConfig {
-	return {
+	// the defaults are the tvOS look: Classic's values are set first and kept underneath (Preset → Classic gives them)
+	return applyLookPreset({
 		...c,
 		theme: 'black',
 		themeSel: '',
@@ -246,7 +247,7 @@ export function resetLook (c: UserConfig): UserConfig {
 		clockFormat: 'tv',
 		clock: {...DEFAULT_CLOCK},
 		weather: {...DEFAULT_WEATHER}
-	};
+	}, 'tvos');
 }
 
 /** The Weather tab's rows (left out of builds made without the weather widget). */
