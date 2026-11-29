@@ -11,6 +11,12 @@ import {varScope} from '../lib/cssvars';
 export function Clock ({now, format, config, weather}: {now: Date; format: TimeFormat; config: ClockConfig; weather?: WeatherView | null}) {
 	const {time, period} = timeParts(now, format);
 	const size = config.size;
+	// the date and weather follow the clock size (with a floor that keeps them readable under a small clock), then their own
+	// size rows scale them; at 100 % they are exactly as before those rows existed, and below 100 % they may go under the floor
+	const dateSize = config.dateSize || 100;
+	const weatherSize = config.weatherSize || 100;
+	const datePx = Math.max(12, Math.round(Math.max(26, size * 0.2) * dateSize / 100));
+	const weatherPx = Math.max(12, Math.round(Math.max(24, size * 0.17) * weatherSize / 100));
 	const info = colorInfo(config.color);
 	const ink = validInk(config.ink);          // P100: a theme's own ink wins over the colour choice
 	const vars: Record<string, string | undefined> = {};
@@ -43,10 +49,10 @@ export function Clock ({now, format, config, weather}: {now: Date; format: TimeF
 				)}
 			</div>
 			{config.showDate && (
-				<div class="clock__date" style={{fontSize: `${Math.max(26, Math.round(size * 0.2))}px`, marginTop: `${Math.round(size * 0.16)}px`}}>{fullDate(now)}</div>
+				<div class="clock__date" style={{fontSize: `${datePx}px`, marginTop: `${Math.round(Math.min(size * 0.16, datePx * 0.8))}px`}}>{fullDate(now)}</div>
 			)}
 			{weather && (
-				<div class="clock__weather" style={{fontSize: `${Math.max(24, Math.round(size * 0.17))}px`, marginTop: `${Math.round(size * 0.1)}px`}}>
+				<div class="clock__weather" style={{fontSize: `${weatherPx}px`, marginTop: `${Math.round(Math.min(size * 0.1, weatherPx * 0.6))}px`}}>
 					<WeatherGlyph icon={weather.icon} />
 					<span>{weather.city ? weather.city + '  ·  ' : ''}{weather.main}{weather.range ? '  ·  ' + weather.range : ''}</span>
 				</div>

@@ -887,6 +887,24 @@ html, body {
 .recents__closeall { margin-left: 24px; white-space: nowrap; flex: none; }
 .recents__closeall--off { opacity: 0.35; }
 .recents__status { padding-top: 34px; text-align: center; font-size: 24px; font-weight: 300; color: var(--color-text-muted); }
+/* App drawer (Down on the bottom row): a tall sheet with every app in a grid. Slides in with transform and opacity only. */
+.screen--drawer { background: rgba(0, 0, 0, 0.55); }
+.drawer {
+	position: absolute;
+	left: 40px; right: 40px; top: 48px; bottom: 0;
+	padding: 28px 40px 0;
+	border-radius: 28px 28px 0 0;
+	background: var(--color-picker-bg);
+	box-shadow: 0 0 0 2px var(--color-picker-edge);
+	overflow: hidden;
+	-webkit-animation: drawer-in 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+	animation: drawer-in 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@-webkit-keyframes drawer-in { from { opacity: 0; -webkit-transform: translateY(60px); } to { opacity: 1; -webkit-transform: none; } }
+@keyframes drawer-in { from { opacity: 0; transform: translateY(60px); } to { opacity: 1; transform: none; } }
+.drawer__head { margin: 0 0 16px 8px; }
+.drawer__title { margin: 0; font-size: var(--font-settings-title); font-weight: 300; color: var(--color-text-primary); }
+.drawer__hint { margin: 4px 0 0; font-size: 18px; color: var(--color-text-muted); }
 .screen--dialog { background: rgba(0, 0, 0, 0.72); }
 .dialog {
 	position: absolute;

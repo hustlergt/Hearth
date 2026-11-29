@@ -17,6 +17,7 @@ import {isThemeFont} from './lib/clockfont';
 import {Picker, type WallpaperChoice} from './screens/Picker';
 import {CityPicker} from './screens/CityPicker';
 import {Recents} from './screens/Recents';
+import {Drawer} from './screens/Drawer';
 import {lazyTab} from './lib/lazytab';
 import {SourceEditor} from './screens/SourceEditor';
 import {iconFromFile} from './lib/customicon';
@@ -135,12 +136,14 @@ export function App () {
 	const [recents, setRecents] = useState(false);          // the Recent apps panel (Back on the home screen)
 	const openRecents = useCallback(() => setRecents(true), []);
 	const closeRecents = useCallback(() => setRecents(false), []);
+	const [drawer, setDrawer] = useState(false);            // the app drawer (Down on the bottom row of the home screen)
+	const openDrawer = useCallback(() => setDrawer(true), []);
+	const closeDrawer = useCallback(() => setDrawer(false), []);
 	const [applied] = useState(() => { const l = readLoadedTheme(); return {t: (l ? l.theme : null) as ThemeData | null}; });          // P82: the theme whose parts are in the settings now
 	const prevSel = useRef(config.themeSel);
 	const [themeRev, setThemeRev] = useState(0);          // P81: bumped when the theme's pictures change, so the tiles are drawn again
 	const [notice, setNotice] = useState<{title: string; text: string; buttons: NoticeButton[]; onBack?: () => void} | null>(null);       // a pop-up (warning or question)
 	const [hidePractice, setHidePractice] = useState(false);     // R10: the person is trying the Hold OK way before the Settings tile is hidden
-	const [tileBack, setTileBack] = useState(false);               // R10: Down x5 showed the hidden Settings tile again, until the next start
 	const [menu, setMenu] = useState<{key: string; title: string; app: AppEntry | null; direct?: boolean} | null>(null);   // the tile whose Move / Hide / Uninstall menu is open
 	const [focus, setFocus] = useState<{key: string; seq: number} | undefined>(undefined);               // asks Home to follow a moved tile
 	const [moveMode, setMoveMode] = useState<{picked: string | null} | null>(null);                     // 2.0.3 T2: the home row's move mode (`picked` = the tile held up)
@@ -514,7 +517,7 @@ export function App () {
 				}
 				return hidden;
 			});
-			if (hidden) { setScreen(keepKeyMapper); setMenu(null); setRecents(false); }
+			if (hidden) { setScreen(keepKeyMapper); setMenu(null); setRecents(false); setDrawer(false); }
 		};
 		const onVisibility = () => sync('event');
 		document.addEventListener('visibilitychange', onVisibility);
@@ -533,7 +536,7 @@ export function App () {
 				log(`remap: relaunch while waiting: event ${(shown || 'none').slice(0, 80)}, button ${pressed || 'none'}`);
 			}
 			if (pressed && captureOn.current) { setCaptured((c) => ({name: pressed, seq: (c ? c.seq : 0) + 1})); return; }
-			setScreen(keepKeyMapper); setMenu(null); setRecents(false); setWakes((n) => n + 1);
+			setScreen(keepKeyMapper); setMenu(null); setRecents(false); setDrawer(false); setWakes((n) => n + 1);
 			// a burst of presses makes one note and one touch set per 2.5 s
 			const now = Date.now();
 			if (now - lastRelaunchNote < 2500) return;
@@ -931,9 +934,17 @@ export function App () {
 		[shownApps, shownInputs, config.tileOrder, config.sourceEdits, config.inputStatus, appEditsShown, config.orderByRecent, config.favourites, recentWake, themeRev]
 	);
 	const homeItems: TileModel[] = useMemo(
-		() => orderedTiles.concat(MISC_TILES.filter((t) => (t.key === MISC.lgHome ? config.showLgHome : t.key === MISC.system ? config.showSystem : !config.hideSettings || tileBack))),
-		[orderedTiles, config.showLgHome, config.showSystem, config.hideSettings, tileBack, config.language, langTick]
+		() => orderedTiles.concat(MISC_TILES.filter((t) => (t.key === MISC.lgHome ? config.showLgHome : t.key === MISC.system ? config.showSystem : !config.hideSettings))),
+		[orderedTiles, config.showLgHome, config.showSystem, config.hideSettings, config.language, langTick]
 	);
+
+	// The app drawer: every app, hidden ones too, A-Z by the name shown, then LG Home, LG Settings and Settings (always there,
+	// so a hidden Settings tile stays reachable). Built only while the drawer is open.
+	const drawerItems: TileModel[] = useMemo(
+		() => (drawer ? apps.map((a) => appTile(a, appEditsShown)).sort((a, b) => a.label.localeCompare(b.label)).concat(MISC_TILES.slice()) : []),
+		[drawer, apps, appEditsShown, themeRev, config.language, langTick]
+	);
+	const onDrawerActivate = useCallback((item: TileModel) => { setDrawer(false); onActivateRef.current(item); }, []);
 
 	const timeFormat: TimeFormat = config.clockFormat === 'tv' ? tvFormat : config.clockFormat;
 
@@ -1081,6 +1092,9 @@ export function App () {
 		});
 	}, [showToast, config.replaceHome, config.samHome]);
 
+	const onActivateRef = useRef(onActivate);
+	onActivateRef.current = onActivate;
+
 	const onToggle = useCallback((tabId: string, key: string) => {
 		if (tabId === TAB.apps) {
 			// apps are shown unless hidden: OK adds the app to the hide-list, or takes it off
@@ -1135,7 +1149,7 @@ export function App () {
 		if (optionId === 'hideSettings' && press === 'ok' && !config.hideSettings) {       // R10: the tile is hidden only after the Hold OK way was used once
 			setNotice({
 				title: tt('app.hidePracticeTitle'),
-				text: tt('app.hidePracticeText'),
+				text: tt('app.hidePracticeText2'),
 				buttons: [
 					{label: tt('app.hidePracticeGo'), tone: 'light', run: () => { setNotice(null); setHidePractice(true); setScreen('home'); }},
 					{label: tt('appmenu.cancel'), run: () => setNotice(null)}
@@ -1457,6 +1471,7 @@ export function App () {
 	// R10: the menu entry that opens Hearth Settings; during the practice it also hides the tile for good
 	const onMenuSettings = useCallback(() => {
 		setMenu(null);
+		setDrawer(false);
 		if (hidePractice) {
 			setHidePractice(false);
 			updateConfig({...config, hideSettings: true});
@@ -1465,16 +1480,15 @@ export function App () {
 		setScreen('settings');
 	}, [hidePractice, config, showToast]);       // eslint-disable-line react-hooks/exhaustive-deps
 
-	const showTileAgain = useCallback(() => { setTileBack(true); showToast(tt('app.settingsTileBack')); }, [showToast]);
 
-	const hideTile = useCallback((tile: {key: string; title: string; app: AppEntry | null}) => {
+	const hideTile = useCallback((tile: {key: string; title: string; app: AppEntry | null}, unhide = false) => {
 		onToggle(tile.app ? TAB.apps : TAB.sources, tile.key);
 		setMenu(null);
-		showToast(tt('app.tileHidden', {title: tile.title, tab: tile.app ? tt('app.tabApps') : tt('app.tabSources')}));
-	}, [onToggle, showToast]);
+		showToast(unhide ? tt('app.tileShown', {title: tile.title}) : tile.app && config.drawer ? tt('app.appHidden', {title: tile.title}) : tt('app.tileHidden', {title: tile.title, tab: tile.app ? tt('app.tabApps') : tt('app.tabSources')}));
+	}, [onToggle, showToast, config.drawer]);
 
 	// T2 move mode: OK on the long-press menu's *Reorder home row* starts it with that tile picked up.
-	const startMoveMode = useCallback((key: string) => { setMenu(null); setMoveMode({picked: key}); }, []);
+	const startMoveMode = useCallback((key: string) => { setMenu(null); setDrawer(false); setMoveMode({picked: key}); setFocus((f) => ({key, seq: (f ? f.seq : 0) + 1})); }, []);       // from the drawer the row may be elsewhere: the highlight goes to the lifted tile
 	const configLive = useRef(config);                                    // U2: the newest config, for the delayed save of the move mode
 	configLive.current = config;
 	const moveDirty = useRef(false);
@@ -1544,6 +1558,7 @@ export function App () {
 	}, [apps, showToast]);
 
 	const menuVerdict = menu && menu.app ? uninstallVerdict(menu.app) : null;
+	const menuHidden = !!(menu && menu.app && !shownApps.some((a) => a.id === menu.key));          // opened from the app drawer on a hidden app
 	// ----- Reassign remote buttons (P61; PR #19 by Obednal97, adapted) -----
 	// What a button can be given: the TV's own action, nothing, Hearth, mute, the inputs, then every app.
 	const remapTargets: RemapTarget[] = useMemo(() => {
@@ -1679,13 +1694,14 @@ export function App () {
 			{wallpaperOn && photoShow && <PhotoShow fit={config.wallpaper.fit === 'fit'} intervalSec={config.wallpaper.intervalSec} shuffle={config.wallpaper.shuffle} paused={asleep} />}
 			{wallpaperOn && !photoShow && <Wallpaper config={config.wallpaper} opacity={config.wallpaperOpacity} onProblem={(text) => showToast(text, 'error')} />}
 			{/* Home stays mounted under the other screens so it keeps its focus position. */}
-			<Home items={homeItems} favourites={config.favourites} timeFormat={timeFormat} appearance={appearance} active={screen === 'home' && !menu && !recents && !notice} covered={screen !== 'home'} paused={asleep} onActivate={onActivate} onLongPress={onLongPress} onDeadDown={config.hideSettings && !tileBack ? showTileAgain : undefined} onBack={openRecents} wake={wakes} homeKey={config.homeFocus === 'last' && !bootFirst.current ? lastOpened.current : null} focus={focus} weather={weatherLine} moveMode={moveMode} tileKeys={keysRef.current} onMovePick={onMovePick} onMoveStep={onMoveStep} onMoveExit={onMoveExit} transit={TRANSIT_ENABLED && config.transit.on ? config.transit : null} theme={config.theme} onTransitStation={onTransitResolved} />
+			<Home items={homeItems} favourites={config.favourites} timeFormat={timeFormat} appearance={appearance} active={screen === 'home' && !menu && !recents && !drawer && !notice} covered={screen !== 'home'} paused={asleep} onActivate={onActivate} onLongPress={onLongPress} onDrawer={config.drawer ? openDrawer : undefined} onBack={openRecents} wake={wakes} homeKey={config.homeFocus === 'last' && !bootFirst.current ? lastOpened.current : null} focus={focus} weather={weatherLine} moveMode={moveMode} tileKeys={keysRef.current} onMovePick={onMovePick} onMoveStep={onMoveStep} onMoveExit={onMoveExit} transit={TRANSIT_ENABLED && config.transit.on ? config.transit : null} theme={config.theme} onTransitStation={onTransitResolved} />
+			{drawer && screen === 'home' && <Drawer items={drawerItems} loading={apps.length === 0} active={!menu && !notice} shape={config.tileShape} onActivate={onDrawerActivate} onLongPress={onLongPress} onClose={closeDrawer} />}
 			{recents && screen === 'home' && <Recents icons={recentIcons} edits={config.appEdits} inputs={allInputs} sourceEdits={config.sourceEdits} width={config.recentsW} height={config.recentsH} onClose={closeRecents} onOpen={noteOpened} onToast={showToast} />}
 			{/* Settings stays mounted under the picker so it keeps its tab. */}
 			{screen === 'settings' && settingsTab === TAB.clock && appearance.clock.show && !config.showDebug && <WidgetPreview now={previewNow} format={timeFormat} config={appearance.clock} weather={weatherLine} />}
 			{TRANSIT_ENABLED && screen === 'settings' && settingsTab === TAB.transit && config.transit.on && !config.showDebug && <TransitPreview config={config.transit} clock={appearance.clock} theme={config.theme} now={previewNow} format={timeFormat} weather={weatherLine} />}
 			{(screen !== 'home') && <Settings tabs={tabs} active={screen === 'settings' && !notice && !menu} onToggle={onToggle} onRecent={onRecent} onOption={onOption} onRefresh={onRefresh} favourites={config.favourites} onFavourite={onFavourite} onUninstallPick={onUninstallPick} onEdit={(key) => { setEditKey(key); setScreen('source'); }} onAdjust={onAdjust} onTab={onTab} onCollapse={onCollapse} onClose={() => { onCollapse(); setScreen('home'); }} about={aboutText(versions, rootState(), lastFailure())} />}
-			{menu && <AppMenu title={menu.title} hideDetail={menu.app ? tt('app.youCanAddItBack') : tt('app.youCanAddItBack2')} showUninstall={!!menu.app} blockedReason={menuBlocked} isFavourite={config.favourites.indexOf(menu.key) !== -1} onFavourite={() => { onFavourite('', menu.key); setMenu(null); }} onReorder={config.orderByRecent || menu.key === MISC.lgHome || menu.key === MISC.settings || menu.key === MISC.system ? undefined : () => startMoveMode(menu.key)} onHide={() => hideTile(menu)} onUninstall={() => { if (menu.app) removeApp(menu.app); }} startAtConfirm={!!menu.direct} settingsDetail={menu.direct ? undefined : hidePractice ? tt('appmenu.settingsPractice') : config.hideSettings && !tileBack ? tt('appmenu.settingsDetail') : undefined} onSettings={onMenuSettings} onClose={() => setMenu(null)} />}
+			{menu && <AppMenu title={menu.title} hideDetail={menuHidden ? '' : menu.app ? (config.drawer ? tt('app.stillInDrawer') : tt('app.youCanAddItBack')) : tt('app.youCanAddItBack2')} hideLabel={menuHidden ? tt('appmenu.showOnTheHome') : undefined} showUninstall={!!menu.app} blockedReason={menuBlocked} isFavourite={config.favourites.indexOf(menu.key) !== -1} onFavourite={menuHidden && config.favourites.indexOf(menu.key) === -1 ? undefined : () => { onFavourite('', menu.key); setMenu(null); }} onReorder={menuHidden || config.orderByRecent || menu.key === MISC.lgHome || menu.key === MISC.settings || menu.key === MISC.system ? undefined : () => startMoveMode(menu.key)} onHide={() => hideTile(menu, menuHidden)} onUninstall={() => { if (menu.app) removeApp(menu.app); }} startAtConfirm={!!menu.direct} settingsDetail={menu.direct ? undefined : hidePractice ? tt('appmenu.settingsPractice') : config.hideSettings ? tt('appmenu.settingsDetail') : undefined} onSettings={onMenuSettings} onClose={() => setMenu(null)} />}
 			{screen === 'source' && (editedSource || editedApp) && (
 				<SourceEditor
 					base={editedSource ? {label: editedSource.label, icon: autoIcon(editedSource.icon)} : {label: editedApp!.title, icon: '', image: editedApp!.iconUrl}}

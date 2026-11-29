@@ -61,6 +61,7 @@ It is a normal webOS app (app ID `tld.my.customlauncher`). On a rooted TV it can
   - **Reorder home row** moves apps right on the Home screen: OK picks an app up, the arrow keys move it, OK puts it down
   - **Favourites** make a short row of your most used apps (Down shows all the others)
   - **Order by last opened** keeps recent apps first
+  - Down on the bottom row opens the **app drawer**: every app A to Z, hidden ones too; hold OK on a hidden app to put it back on the row
   - Back on the home row opens the **Recent apps** panel (rooted TVs)
   - Inputs with nothing plugged in are greyed out and a connected device's name shows under its input (rooted TVs)
 - **Your own names and icons.** Hold OK on an app or input in Settings to rename it and pick a different icon, or use your own picture from a USB drive or the TV's storage (rooted TVs).

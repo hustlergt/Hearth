@@ -7,6 +7,7 @@
 | Home row | Left / Right | Move along the row. At the end it goes round to the start |
 | Home row | OK | Open the app |
 | Home row | hold OK | The app's menu: reorder the row, add to favourites, hide it, uninstall it |
+| Home row | Down on the bottom row | The **app drawer**: every app, hidden ones too (with favourites: the second Down) |
 | Home | Back | The **Recent apps** panel (OK opens an app, hold OK closes it, Up is *Close all*) |
 | Settings | Left / Right on the tab bar | Change tab |
 | Settings | OK, or Left / Right | OK steps through choices; the arrows change numbers |
@@ -46,6 +47,12 @@ In **Settings, Apps & Sources** hold **OK** on an app or an input, let go, then 
 - **Use the app's name and icon** puts the original back.
 
 The names in the *Hide* and *Uninstall* menus stay the real names.
+
+## App drawer
+
+Press **Down** on the bottom row of the home screen (with favourites, Down once more after the second row appears). A sheet opens with **every app on the TV, A to Z**, including the ones you hid from the home screen, followed by **LG Home**, **System Settings** and **Hearth Settings**. The arrows move, **OK** opens an app, **hold OK** opens its menu, **Up** on the top line or **Back** closes the drawer.
+
+On a hidden app the menu offers **Show on the home screen**, which puts it back on the row. Hiding an app no longer makes it hard to reach, so you can keep the row short and open the rest from the drawer. Inputs are not in the drawer.
 
 ## Recent apps
 

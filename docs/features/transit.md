@@ -13,7 +13,7 @@ The departure board shows the next trams and buses (BVB and BLT) from one or two
 
 ![Settings, Transit: the board options](../screenshots/settings-transit-board.jpg)
 - **Location 2:** a second stop with the same rows, shown in turn with the first. **Switch every** sets how long each one shows (5 to 60 seconds); *Off* shows Location 1 only.
-- **Board:** how many **Rows** (2 to 6), minutes shown as `3'` or `3 min`, **Show the platform**, **Shorten destinations** (leaves out the stop's own town: *Basel, Neuweilerstrasse* reads *Neuweilerstrasse*), **Scroll long destinations** (names that do not fit slide to their end and back; off, they end in "…"), the **Colour style** (BVB station amber, BVB line colours, the clock's colour, or one of the widget colours), text size, font and opacity. The shadow follows the clock's.
+- **Board:** how many **Rows** (2 to 6), minutes shown as `3'` or `3 min`, **Show the platform**, **Shorten destinations** (leaves out the stop's own town: *Basel, Neuweilerstrasse* reads *Neuweilerstrasse*), **Scroll long destinations** (names that do not fit slide to their end and back; off, they end in "…"), the **Colour style** (BVB station amber, BVB line colours, the clock's colour, or one of the widget colours), text size (40 to 200 percent), font and opacity. The shadow follows the clock's.
 - **Position:** alignment, position across and position from the top, the same way as the clock.
 
 ## Reading the board

@@ -4,6 +4,11 @@
 
 ### Changes
 
+- **App drawer.** Down on the bottom row of the home screen opens a sheet with every app on the TV, A to Z, hidden ones included, then LG Home, System Settings and Hearth Settings. OK opens an app; hold OK opens its menu, where a hidden app has **Show on the home screen**. Up on the top line or Back closes it. The drawer's tiles follow the row's tile shape. See [Using Hearth](docs/features/using.md#app-drawer).
+  - Pressing Down five times to bring back a hidden Settings tile is gone: Hearth Settings is always at the end of the drawer.
+  - Hiding an app now says it stays in the drawer.
+  - **Settings > Look > Home row > App drawer** switches it off (then Down on the bottom row does nothing).
+- **Smaller widgets.** The widget size now goes down to 40 (was 80), new **Date size** and **Weather size** rows (40 to 200 %) size those lines on their own, and the transit board's text size runs from 40 % to 200 % (was 70 to 150 %). At 100 % everything looks as before.
 - **Aerial videos in the screen saver.** A new choice in Settings > Screen saver > Pictures streams the aerial flights from Apple TV, Amazon Fire TV, Jetson Creative and Robin Fourcade, with their place names. You can choose the quality (Full HD, 4K SDR, 4K HDR / Dolby Vision; 4K SDR at first, so the TV's HDR badge stays away) and which feeds play. When a paused app still holds the video decoder, or the clips cannot be streamed, the bundled photos play instead. The video list and place names come from custom-screensaver-aerial by aabytt (MIT). Rooted TVs, like the rest of the screen saver.
 ## 2.1.5 Transit edition (unofficial variant)
 

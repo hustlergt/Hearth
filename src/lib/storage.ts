@@ -36,7 +36,9 @@ export const RANGES = {
 	bottomMargin: {min: 0,   max: 200, step: 10, def: 10},    // px at 1080p, below the app row
 	favSideMargin:   {min: 0, max: 300, step: 10, def: 20},   // px at 1080p, left and right of the favourites row
 	favBottomMargin: {min: 0, max: 400, step: 10, def: 10},   // px at 1080p, below the favourites row while it is alone (a high row is possible)
-	clockSize:    {min: 80,  max: 220, step: 10, def: 140},   // px, height of the digits
+	clockSize:    {min: 40,  max: 220, step: 10, def: 140},   // px, height of the digits (40-70 for a small corner clock)
+	dateSize:     {min: 40,  max: 200, step: 10, def: 100},   // % of the date's standard size (which follows the clock size)
+	weatherSize:  {min: 40,  max: 200, step: 10, def: 100},   // % of the weather line's standard size (which follows the clock size)
 	clockTop:     {min: 0,   max: 70,  step: 2,  def: 20},   // % of the screen height (0 = the very top)
 	clockLeft:    {min: 0,   max: 100, step: 2,  def: 50},   // % of the screen width (where the clock's centre sits)
 	clockShadow: {min: 10,  max: 100, step: 10, def: 100},     // % (strength of the widget's drop shadow)
@@ -89,6 +91,9 @@ export interface ClockConfig {
 	/** how solid the whole widget is, % */
 	opacity: number;
 	showDate: boolean;
+	/** size of the date and of the weather line, % of their standard size (100 = as before these rows existed) */
+	dateSize: number;
+	weatherSize: number;
 	/** AM/PM beside the time (12-hour mode only) */
 	showPeriod: boolean;
 	/** which side of its position the clock, date and weather line up on */
@@ -262,6 +267,8 @@ export interface UserConfig {
 	showSystem: boolean;
 	/** R10: the Hearth Settings tile is hidden (hold OK on an app opens Settings; Down x5 on Home shows the tile until the next start) */
 	hideSettings: boolean;
+	/** Down on the bottom row of the home screen opens the app drawer (every app, hidden ones too) */
+	drawer: boolean;
 	/** the home row shows the tiles opened last first (Settings -> Apps / Sources); the manual order stays saved */
 	orderByRecent: boolean;
 	/** "Reassign remote buttons" (P61, from PR #19 by Obednal97): what the remote's app buttons do instead; see remapcmd.ts */
@@ -329,6 +336,8 @@ export const DEFAULT_CLOCK: ClockConfig = {
 	scrim: RANGES.clockScrim.def,
 	opacity: RANGES.clockOpacity.def,
 	showDate: true,
+	dateSize: RANGES.dateSize.def,
+	weatherSize: RANGES.weatherSize.def,
 	showPeriod: true,
 	align: 'center'             // P113 (P41f had left)
 };
@@ -399,6 +408,7 @@ export const DEFAULT_CONFIG: UserConfig = {
 	inputStatus: true,
 	showSystem: false,                // P41c: same
 	hideSettings: false,              // R10: additive, off
+	drawer: true,
 	orderByRecent: false,
 	remap: DEFAULT_REMAP,
 	remapKept: false,
@@ -584,6 +594,7 @@ export function loadConfig (): UserConfig {
 			inputStatus: parsed.inputStatus !== false,   // P41c: a saved setting without the field (updaters) reads as On; an explicit Off stays
 			showSystem: parsed.showSystem !== false,
 			hideSettings: parsed.hideSettings === true,
+			drawer: parsed.drawer !== false,
 			orderByRecent: parsed.orderByRecent === true,
 			remap: cleanRemap(parsed.remap),
 			remapKept: parsed.remapKept === true,
@@ -609,6 +620,8 @@ export function loadConfig (): UserConfig {
 				scrim: typeof c.scrim === 'number' ? ranged(c.scrim, 'clockScrim') : 0,   // saved config from before the row existed: stays Off (no change for updaters)
 				opacity: ranged(c.opacity, 'clockOpacity'),
 				showDate: c.showDate !== false,
+				dateSize: ranged(c.dateSize, 'dateSize'),
+				weatherSize: ranged(c.weatherSize, 'weatherSize'),
 				showPeriod: c.showPeriod !== false,
 				align: c.align === 'center' || c.align === 'right' ? c.align : 'left'
 			},

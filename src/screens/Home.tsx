@@ -74,8 +74,8 @@ interface Props {
 	onActivate: (item: TileModel) => void;
 	/** OK held on a tile */
 	onLongPress?: (item: TileModel) => void;
-	/** R10: set while the Settings tile is hidden; called when Down was pressed five times in a row with nothing to move to */
-	onDeadDown?: () => void;
+	/** Down pressed on the bottom row (opens the app drawer) */
+	onDrawer?: () => void;
 	/** Back pressed on the home screen (opens the Recent apps panel) */
 	onBack: () => void;
 	/** counts up each time the launcher is brought to the front (Home pressed): the highlight goes back to the first tile */
@@ -117,7 +117,7 @@ function useShift (on: boolean): {x: number; y: number} | null {
 /** The home screen: a clock and the tiles along the bottom, in one row or two.
  *  Left/Right move along a row, Up/Down change row (two rows), OK opens, holding OK opens the app's menu.
  *  Back opens the Recent apps panel. */
-export function Home ({items: allItems, favourites, timeFormat, appearance, active, covered, paused, onActivate, onLongPress, onDeadDown, onBack, wake, homeKey, focus, weather, moveMode, tileKeys, onMovePick, onMoveStep, onMoveExit, transit, theme, onTransitStation}: Props) {
+export function Home ({items: allItems, favourites, timeFormat, appearance, active, covered, paused, onActivate, onLongPress, onDrawer, onBack, wake, homeKey, focus, weather, moveMode, tileKeys, onMovePick, onMoveStep, onMoveExit, transit, theme, onTransitStation}: Props) {
 	const now = useClock(paused);
 	const [position, setPosition] = useState<RowsPosition>(initialPosition);
 	// Favourites: with any chosen, the first row holds them alone; Down brings up a second row with everything else, Up hides it again.
@@ -140,9 +140,8 @@ export function Home ({items: allItems, favourites, timeFormat, appearance, acti
 	rowRef.current = at.row;
 	const posRef = useRef(position);
 	posRef.current = position;
-	const deadRef = useRef(0);                           // R10: Down presses in a row that moved nothing
-	const deadCall = useRef(onDeadDown);
-	deadCall.current = onDeadDown;
+	const drawerCall = useRef(onDrawer);
+	drawerCall.current = onDrawer;
 	const quietRef = useRef(false);                       // true while the apps are hidden and for the key press that woke them
 	const [quiet, setQuiet] = useState(false);
 	const [dimmed, setDimmed] = useState(false);
@@ -291,7 +290,6 @@ export function Home ({items: allItems, favourites, timeFormat, appearance, acti
 
 	const handleKey = useCallback((key: NavKey, event?: KeyboardEvent): boolean => {
 		pendingKey.current = null;                            // the person is moving: a late app list no longer moves the highlight
-		if (key !== 'down') deadRef.current = 0;
 		if (quietRef.current) return true;                    // the key that wakes the apps does nothing else
 		if (boardRef.current && !moveRef.current) {           // the transit board has the highlight: ↓ or Back return to the apps, OK switches (below)
 			if (key === 'down' || key === 'back') setBoardFocus(false);
@@ -332,11 +330,11 @@ export function Home ({items: allItems, favourites, timeFormat, appearance, acti
 			setPosition((p) => movePosition(favouriteSizes(favN, items.length, true), p, 'up'));
 			return true;
 		}
-		if (key === 'down' && deadCall.current && !moveRef.current) {             // R10: five Down presses that do nothing bring the hidden Settings tile back
+		// Down on the bottom row: the app drawer (a held Down does not open it). It also ends with Hearth Settings, so a hidden
+		// Settings tile is always one Down away (this replaced R10's "press Down five times").
+		if (key === 'down' && drawerCall.current && !moveRef.current && !(event && event.repeat)) {
 			const cur = clampPosition(sizes, posRef.current);
-			const nx = movePosition(sizes, cur, 'down');
-			if (nx.row !== cur.row) deadRef.current = 0;
-			else if (!(event && event.repeat) && ++deadRef.current >= 5) { deadRef.current = 0; deadCall.current(); }
+			if (movePosition(sizes, cur, 'down').row === cur.row) { drawerCall.current(); return true; }
 		}
 		if (key === 'up' && switchRef.current && !moveRef.current && clampPosition(sizes, posRef.current).row === 0) { setBoardFocus(true); return true; }       // ↑ from the top row: the transit board
 		// functional updates, so quick repeated presses never act on a stale position
