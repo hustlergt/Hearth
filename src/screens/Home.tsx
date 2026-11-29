@@ -245,18 +245,18 @@ export function Home ({items: allItems, favourites, timeFormat, appearance, acti
 		};
 	}, [appearance.quietSec, appearance.quietDimSec, active, paused, wake]);
 
-	// Quiet mode also hides the wallpaper's bottom fade (CSS: `.hearth-quiet .wallpaper__fade`).
+	// Quiet mode also hides the wallpaper's bottom fade (CSS: `.ember-quiet .wallpaper__fade`).
 	useEffect(() => {
-		document.body.classList.toggle('hearth-quiet', quiet);
-		return () => document.body.classList.remove('hearth-quiet');
+		document.body.classList.toggle('ember-quiet', quiet);
+		return () => document.body.classList.remove('ember-quiet');
 	}, [quiet]);
 
-	// The dimmed screen: a dark layer over everything (CSS: `body.hearth-dim::after`, only exists while dimmed).
+	// The dimmed screen: a dark layer over everything (CSS: `body.ember-dim::after`, only exists while dimmed).
 	useEffect(() => {
-		const cls = `hearth-dim-${appearance.quietDimLevel}`;
-		document.body.classList.toggle('hearth-dim', dimmed);
+		const cls = `ember-dim-${appearance.quietDimLevel}`;
+		document.body.classList.toggle('ember-dim', dimmed);
 		document.body.classList.toggle(cls, dimmed);
-		return () => { document.body.classList.remove('hearth-dim'); document.body.classList.remove(cls); };
+		return () => { document.body.classList.remove('ember-dim'); document.body.classList.remove(cls); };
 	}, [dimmed, appearance.quietDimLevel]);
 
 	// Home pressed (the launcher comes to the front): start again at the first tile.
@@ -276,7 +276,7 @@ export function Home ({items: allItems, favourites, timeFormat, appearance, acti
 		setPosition(found || initialPosition());
 		setOpen(false);
 		setBoardFocus(false);
-		if (moveRef.current && moveCb.current.onMoveExit) moveCb.current.onMoveExit();       // Hearth came back to the front: the move mode ends
+		if (moveRef.current && moveCb.current.onMoveExit) moveCb.current.onMoveExit();       // Ember came back to the front: the move mode ends
 	}, [wake]);
 	useEffect(() => {
 		if (!pendingKey.current) return;
@@ -341,7 +341,7 @@ export function Home ({items: allItems, favourites, timeFormat, appearance, acti
 			setPosition((p) => movePosition(favouriteSizes(favN, items.length, true), p, 'up'));
 			return true;
 		}
-		// Down on the bottom row: the app drawer (a held Down does not open it). It also ends with Hearth Settings, so a hidden
+		// Down on the bottom row: the app drawer (a held Down does not open it). It also ends with Ember Settings, so a hidden
 		// Settings tile is always one Down away (this replaced R10's "press Down five times").
 		if (key === 'down' && drawerCall.current && !moveRef.current && !(event && event.repeat)) {
 			const cur = clampPosition(sizes, posRef.current);

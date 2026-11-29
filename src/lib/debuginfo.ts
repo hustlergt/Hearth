@@ -1,4 +1,4 @@
-// The Debug tab: what Hearth knows about this TV and what it has done lately, laid out to fit a screen so a photo
+// The Debug tab: what Ember knows about this TV and what it has done lately, laid out to fit a screen so a photo
 // of it is enough. Page 1: how to get the log files. Page 2: this TV (state, figures) and the latest events, in small type.
 
 import type {UserConfig} from './storage';
@@ -32,7 +32,7 @@ const LEFT_WIDTH = 76;     // page 2, left column (this TV), 20px type
 const RIGHT_WIDTH = 50;    // page 2, right column (events); P94b: was 60
 export const DENSE_ROWS = 22;   // event rows in the right column (28 ran off the bottom of the TV's screen)
 const APP_STORAGE = '/mnt/lg/appstore';
-export const REPORT_FILE = '/tmp/hearth-debug.txt';
+export const REPORT_FILE = '/tmp/ember-debug.txt';
 
 const clip = (s: string, width: number = WIDTH): string => (s.length > width ? s.slice(0, width - 1) + '…' : s);
 const gb = (mb: number): string => (mb < 0 ? '?' : mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : mb + ' MB');

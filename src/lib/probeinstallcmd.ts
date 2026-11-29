@@ -1,12 +1,12 @@
-// Probe tests 56-57 (Tests tab only, 2.0.3 R2-b1): can Hearth install the GitHub release through root exec, and does the
-// install finish while Hearth itself is replaced? The shell script is plain text (no TV calls) so a node test can run it
-// on a fake TV (`scripts/test-probeinstall.mjs`). It runs detached from Hearth and writes /tmp/hearth-install.log.
+// Probe tests 56-57 (Tests tab only, 2.0.3 R2-b1): can Ember install the GitHub release through root exec, and does the
+// install finish while Ember itself is replaced? The shell script is plain text (no TV calls) so a node test can run it
+// on a fake TV (`scripts/test-probeinstall.mjs`). It runs detached from Ember and writes /tmp/ember-install.log.
 
-export const INSTALL_LOG = '/tmp/hearth-install.log';
-export const INSTALL_SH = '/tmp/hearth-install.sh';
-export const INSTALL_OUT = '/tmp/hearth-install.out';
+export const INSTALL_LOG = '/tmp/ember-install.log';
+export const INSTALL_SH = '/tmp/ember-install.sh';
+export const INSTALL_OUT = '/tmp/ember-install.out';
 /** Where the .ipk is put for the install service, in this order (R2-b1: it did not see /tmp). */
-export const INSTALL_PLACES = ['/media/developer/hearth-install.ipk', '/tmp/hearth-install.ipk'];
+export const INSTALL_PLACES = ['/media/developer/ember-install.ipk', '/tmp/ember-install.ipk'];
 export const INSTALL_ID = 'tld.my.customlauncher';
 const SHA = /^[0-9a-f]{64}$/;
 const URL_OK = /^https:\/\/github\.com\/rudra-avatar\/Hearth\/releases\/download\/[A-Za-z0-9._\/-]+$/;
@@ -19,7 +19,7 @@ export function installTarget (json: string): InstallTarget | string {
 	let data: any;
 	try { data = JSON.parse(json); } catch (e) { return 'apps.json is not readable'; }
 	const m = data && data.packages && data.packages[0] && data.packages[0].manifest;
-	if (!m || typeof m.ipkUrl !== 'string' || !URL_OK.test(m.ipkUrl)) return 'apps.json has no Hearth release address';
+	if (!m || typeof m.ipkUrl !== 'string' || !URL_OK.test(m.ipkUrl)) return 'apps.json has no Ember release address';
 	const sha = m.ipkHash && typeof m.ipkHash.sha256 === 'string' ? m.ipkHash.sha256.toLowerCase() : '';
 	if (!SHA.test(sha)) return 'apps.json has no SHA-256';
 	const fromUrl = /_(\d{1,3}\.\d{1,3}\.\d{1,3})_all/.exec(m.ipkUrl);
@@ -72,9 +72,9 @@ export function installScript (t: InstallTarget): string {
 	].join('\n');
 }
 
-/** One root command: writes the script and starts it detached, so it goes on when Hearth is closed by the install. */
+/** One root command: writes the script and starts it detached, so it goes on when Ember is closed by the install. */
 export function installLaunch (t: InstallTarget): string {
-	return `cat > ${INSTALL_SH} <<'HEARTH_EOF'\n${installScript(t)}\nHEARTH_EOF\n` +
+	return `cat > ${INSTALL_SH} <<'EMBER_EOF'\n${installScript(t)}\nEMBER_EOF\n` +
 		`if command -v setsid >/dev/null 2>&1; then (setsid sh ${INSTALL_SH} >/dev/null 2>&1 < /dev/null &); else (sh ${INSTALL_SH} >/dev/null 2>&1 < /dev/null &); fi; echo started`;
 }
 

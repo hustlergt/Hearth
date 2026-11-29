@@ -17,11 +17,11 @@ eq(p.installProgress(start + '\n@@size 99999999', T).download, 99, 'download sho
 eq(p.installProgress(start + '\n@@size 5', 0).download, 0, 'unknown total: 0, no division by zero');
 eq(p.installProgress(start + '\n' + L('download size=20000000') + '\n@@size 20000000', T), {step: 'check', percent: 70, download: 100}, 'download line: checking the file');
 eq(p.installProgress(start + '\n' + L('download size=20000000', 'sha ok') + '\n@@size 20000000', T), {step: 'install', percent: 75, download: 100}, 'sha ok: install step');
-eq(p.installProgress(start + '\n' + L('download size=1', 'sha ok', 'try path=/media/developer/hearth-install.ipk', 'luna: {"returnValue":true}', 'luna: {"returnValue":true}') + '\n@@size 1', T).percent, 79, 'two answers from the install service: 79 %');
+eq(p.installProgress(start + '\n' + L('download size=1', 'sha ok', 'try path=/media/developer/ember-install.ipk', 'luna: {"returnValue":true}', 'luna: {"returnValue":true}') + '\n@@size 1', T).percent, 79, 'two answers from the install service: 79 %');
 eq(p.installProgress(start + '\n' + L('sha ok', 'try path=/x', ...Array(30).fill('luna: {"returnValue":true}')) + '\n@@size 1', T).percent, 95, 'many answers: the install step stops at 95 %');
 eq(p.installProgress(start + '\n' + L('sha ok', 'try path=/x', 'installed appinfo "version": "2.1.3"') + '\n@@size 0', T), {step: 'finish', percent: 97, download: 100}, 'version read back: finishing');
 eq(p.installProgress(start + '\n' + L('sha ok', 'installed appinfo "version": "2.1.3"', 'end') + '\n@@size 0', T).percent, 100, 'end: 100 %');
 eq(p.downloadedBytes('x\n@@size 123\n'), 123, 'size line read');
 eq(p.downloadedBytes('nothing'), 0, 'no size line: 0');
-eq(p.PROGRESS_READ.indexOf('/media/developer/hearth-install.ipk') > 0 && p.PROGRESS_READ.indexOf('/tmp/hearth-install.log') > 0, true, 'the read command names the log and the first install place');
+eq(p.PROGRESS_READ.indexOf('/media/developer/ember-install.ipk') > 0 && p.PROGRESS_READ.indexOf('/tmp/ember-install.log') > 0, true, 'the read command names the log and the first install place');
 process.exit(fail ? 1 : 0);

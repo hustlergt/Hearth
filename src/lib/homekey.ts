@@ -1,11 +1,11 @@
-// "Home button opens Hearth" (test build): what runs on the TV. Needs a rooted TV (shell commands through the Homebrew
-// Channel). The remapping is done by the key hook, which Hearth starts itself (homeengine.ts); the Input Hook app is not
-// needed, but if it is there it uses the same hook, log and settings file. Hearth reads the hook's log (to find out which
+// "Home button opens Ember" (test build): what runs on the TV. Needs a rooted TV (shell commands through the Homebrew
+// Channel). The remapping is done by the key hook, which Ember starts itself (homeengine.ts); the Input Hook app is not
+// needed, but if it is there it uses the same hook, log and settings file. Ember reads the hook's log (to find out which
 // button number the Home button sends) and edits the keybinds file.
 //
 // Rules this file keeps:
 //  - The keybinds file is read first. If it cannot be read, nothing is written (the user's other buttons stay safe).
-//  - Only Hearth's own entry is added or removed; what a button did before is given back when the mapping is removed.
+//  - Only Ember's own entry is added or removed; what a button did before is given back when the mapping is removed.
 //  - The file is written in place (one command, same file), the way Input Hook's own screen does, because Input Hook
 //    watches that file. It is read back afterwards to check it.
 
@@ -15,7 +15,7 @@ import {failureText} from './failure';
 import {setEngineAtBoot} from './homeengine';
 import {writeFileCommands} from './homehookcmd';
 import {
-	LOG_FILE_PATTERN, OPEN_MARK, OPEN_SCRIPT, OPEN_SCRIPT_TEXT, GUARD_HITS, GUARD_MARK, addGuard, bindLaunch, describeBind, guardScriptPath, guardScriptText, hearthCodes, isGuardBind, isHearthBind, stripGuard, isProtected, keyLabel, parseKeybinds, readRecord,
+	LOG_FILE_PATTERN, OPEN_MARK, OPEN_SCRIPT, OPEN_SCRIPT_TEXT, GUARD_HITS, GUARD_MARK, OLD_GUARD_MARK, addGuard, bindLaunch, describeBind, guardScriptPath, guardScriptText, emberCodes, isGuardBind, isEmberBind, stripGuard, isProtected, keyLabel, parseKeybinds, readRecord,
 	sameBind, serialize, unbind, validCode, writeBaseline, writeRecord,
 	type DetectBaseline, type Keybind, type Keybinds
 } from './homekeycore';
@@ -124,19 +124,19 @@ export function readNewLines (baseline: DetectBaseline): Promise<string> {
 
 // ----- Z5: the Home guard (the key mapper listens without LG Home opening) -----
 
-const GUARD_ID = '/tmp/hearth-hkguard.id';
-const GUARD_BAK = '/tmp/hearth-hkguard.bak';
-const GUARD_NONE = '/tmp/hearth-hkguard.none';
-const GUARD_CLEAN = `rm -f ${GUARD_HITS} /tmp/${GUARD_MARK}-*.sh ${GUARD_ID} ${GUARD_BAK} ${GUARD_NONE}`;
+const GUARD_ID = '/tmp/ember-hkguard.id';
+const GUARD_BAK = '/tmp/ember-hkguard.bak';
+const GUARD_NONE = '/tmp/ember-hkguard.none';
+const GUARD_CLEAN = `rm -f ${GUARD_HITS} /tmp/${GUARD_MARK}-*.sh /tmp/${OLD_GUARD_MARK}-*.sh /tmp/hearth-hkguard.hits ${GUARD_ID} ${GUARD_BAK} ${GUARD_NONE}`;
 /** Seconds the guard may stay if the page is gone before it can remove it (the file is put back from the copy by a timer). */
 const GUARD_SECONDS = 50;
 
-/** Binds the Home codes that have no entry to a recorder. Only when the file holds nothing but Hearth's own entries (someone else's settings are left alone, P61i). */
+/** Binds the Home codes that have no entry to a recorder. Only when the file holds nothing but Ember's own entries (someone else's settings are left alone, P61i). */
 export function startHomeGuard (): Promise<void> {
 	return readBinds().then((read) => {
 		if (!read.ok) return undefined;
 		const clean = stripGuard(read.binds);
-		if (Object.keys(clean).some((k) => !isHearthBind(clean[k]))) return undefined;
+		if (Object.keys(clean).some((k) => !isEmberBind(clean[k]))) return undefined;
 		const added = addGuard(clean);
 		if (!added.codes.length) return undefined;
 		const timerPath = `/tmp/${GUARD_MARK}-timer.sh`;
@@ -170,9 +170,9 @@ export function stopHomeGuard (): Promise<void> {
 
 // ----- setting and removing the mapping -----
 
-/** `binds` with Hearth's entry on `code` taken out, and what that button did before put back. */
+/** `binds` with Ember's entry on `code` taken out, and what that button did before put back. */
 function release (binds: Keybinds, code: number, previous: Keybind | null): Keybinds {
-	return isHearthBind(binds[String(code)]) ? unbind(binds, code, previous) : binds;
+	return isEmberBind(binds[String(code)]) ? unbind(binds, code, previous) : binds;
 }
 
 export function verify (code: number, expected: Keybind | null): Promise<boolean> {
@@ -183,7 +183,7 @@ export function verify (code: number, expected: Keybind | null): Promise<boolean
 	});
 }
 
-/** P71: writes the small script the button runs when "Keep Hearth ready" is on; true when the TV has it afterwards. */
+/** P71: writes the small script the button runs when "Keep Ember ready" is on; true when the TV has it afterwards. */
 function writeOpenScript (): Promise<boolean> {
 	const dir = OPEN_SCRIPT.replace(/\/[^/]*$/, '');
 	const write = [`mkdir -p ${shellQuote(dir)}`, ...writeFileCommands(OPEN_SCRIPT, OPEN_SCRIPT_TEXT), `chmod +x ${shellQuote(OPEN_SCRIPT)}`, `[ -s ${shellQuote(OPEN_SCRIPT)} ] && echo script=ok`].join(' && ');
@@ -191,12 +191,12 @@ function writeOpenScript (): Promise<boolean> {
 	return exec(`if grep -q ${shellQuote(OPEN_MARK)} ${shellQuote(OPEN_SCRIPT)} 2>/dev/null; then echo script=ok; else ${write}; fi`, 10000).then((out) => /script=ok/.test(out), () => false);
 }
 
-/** P71: gives every button that opens Hearth the form that fits the keep setting (keepAlive script on, plain launch off).
+/** P71: gives every button that opens Ember the form that fits the keep setting (keepAlive script on, plain launch off).
  *  Reads first and writes only on a change; the script is on the TV before a button points to it. Resolves '' or the reason. */
 export function syncKeepBind (keep: boolean): Promise<string> {
 	return readBinds().then((read): Promise<string> => {
 		if (!read.ok) return Promise.resolve(read.why);
-		const codes = hearthCodes(read.binds);
+		const codes = emberCodes(read.binds);
 		if (!codes.length) return Promise.resolve('');
 		let next = read.binds;
 		const fresh = keep && codes.every((c) => sameBind(read.binds[String(c)], bindLaunch(read.binds, c, APP_ID, true)[String(c)])) ? writeOpenScript().then((ok) => (ok ? '' : tt('homekey.theKeepaliveScriptCouldNot'))) : null;
@@ -205,7 +205,7 @@ export function syncKeepBind (keep: boolean): Promise<string> {
 		const write = (): Promise<string> => writeBinds(next).then((w) => {
 			if (!w.ok) return w.text;
 			return Promise.all(codes.map((c) => verify(c, next[String(c)]))).then((same) => {
-				log(`Home button: now ${keep ? 'runs the keepAlive script' : 'launches Hearth directly'}${same.every(Boolean) ? '' : ' (read-back differs)'}`);
+				log(`Home button: now ${keep ? 'runs the keepAlive script' : 'launches Ember directly'}${same.every(Boolean) ? '' : ' (read-back differs)'}`);
 				return same.every(Boolean) ? '' : tt('homekey.readingTheFileBackDid');
 			});
 		});
@@ -213,7 +213,7 @@ export function syncKeepBind (keep: boolean): Promise<string> {
 	}).catch((e) => failureText(e, tt('homekey.changeTheButtonSettings')));
 }
 
-/** Makes button `code` open Hearth. */
+/** Makes button `code` open Ember. */
 export function setHomeKey (code: number): Promise<Outcome> {
 	if (!validCode(code)) return Promise.resolve(fail(tt('homekey.thatIsNotAButton')));
 	if (isProtected(code)) return Promise.resolve(fail(tt('homekey.buttonV1IsNeededTo', {v1: keyLabel(code)})));
@@ -221,10 +221,10 @@ export function setHomeKey (code: number): Promise<Outcome> {
 		if (!read.ok) return fail(read.why);
 		const record = readRecord();
 		let binds = read.binds;
-		// what this button did before Hearth: kept so Remove can give it back (Hearth's own entry is not "before")
+		// what this button did before Ember: kept so Remove can give it back (Ember's own entry is not "before")
 		const existing = binds[String(code)] || null;
-		const previous: Keybind | null = isHearthBind(existing) ? (record && record.code === code ? record.previous : null) : existing;
-		// a different button was set earlier: give that one back first, so only one button opens Hearth
+		const previous: Keybind | null = isEmberBind(existing) ? (record && record.code === code ? record.previous : null) : existing;
+		// a different button was set earlier: give that one back first, so only one button opens Ember
 		if (record && record.code !== code) binds = release(binds, record.code, record.previous);
 		return (loadConfig().keepReady ? writeOpenScript() : Promise.resolve(false)).then((keepScript) => {
 		const next = bindLaunch(binds, code, APP_ID, keepScript);
@@ -234,7 +234,7 @@ export function setHomeKey (code: number): Promise<Outcome> {
 				if (!same) return fail(tt('homekey.savedButReadingTheFile', {HOOK_CONFIG}));
 				writeRecord({code, previous});
 				setEngineAtBoot(true);      // the hook must be started again at every start of the TV while a button is mapped
-				log(`Home button: button ${code} now opens Hearth` + (previous ? ` (it ${describeBind(previous)} before)` : ''));
+				log(`Home button: button ${code} now opens Ember` + (previous ? ` (it ${describeBind(previous)} before)` : ''));
 				return done(tt('homekey.buttonV1NowOpensHearth', {v1: keyLabel(code)}));
 			});
 		});
@@ -242,19 +242,19 @@ export function setHomeKey (code: number): Promise<Outcome> {
 	}).catch((e) => fail(failureText(e, tt('homekey.changeTheButtonSettings'))));
 }
 
-/** Takes Hearth's button mapping out again, giving back what the button did before. */
+/** Takes Ember's button mapping out again, giving back what the button did before. */
 export function clearHomeKey (): Promise<Outcome> {
 	return stopHomeGuard().then(() => readBinds()).then((read) => {
 		if (!read.ok) return fail(read.why);
 		const record = readRecord();
-		const codes = hearthCodes(read.binds);
+		const codes = emberCodes(read.binds);
 		if (!codes.length) { writeRecord(null); return done(tt('homekey.noButtonOpensHearthNow')); }
 		let next = read.binds;
 		codes.forEach((c) => { next = release(next, c, record && record.code === c ? record.previous : null); });
 		return writeBinds(next).then((written) => {
 			if (!written.ok) return written;
 			return readBinds().then((again) => {
-				if (!again.ok || hearthCodes(again.binds).length) return fail(tt('homekey.savedButReadingTheFile2', {HOOK_CONFIG}));
+				if (!again.ok || emberCodes(again.binds).length) return fail(tt('homekey.savedButReadingTheFile2', {HOOK_CONFIG}));
 				writeRecord(null);
 				// nothing left in the file: the hook has no reason to start at boot (other buttons in it keep the hook going)
 				if (!Object.keys(again.binds).length) setEngineAtBoot(false);

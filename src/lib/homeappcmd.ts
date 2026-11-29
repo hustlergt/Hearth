@@ -1,12 +1,12 @@
-// "Set Hearth as the TV's Home app": the settings it reads and writes, and the shell commands for the start-up check.
+// "Set Ember as the TV's Home app": the settings it reads and writes, and the shell commands for the start-up check.
 // Pure (no imports of the bundled files), so it can be tested on its own. See homeapp.ts for the part that runs them,
 // and src/homeapp/guard.sh for the start-up check.
 //
 // How it works: the Home button opens the app named in the TV's system setting general.defaultApps.home. On webOS 4.x
 // that is LG's com.webos.app.fullhome, an overlay that never becomes the app in front, so neither the helper script nor
-// the SAM method can see it. This method writes Hearth's id into the setting instead, and keeps the value it found so
+// the SAM method can see it. This method writes Ember's id into the setting instead, and keeps the value it found so
 // switching it off can put that back. Nothing runs in the background. It needs root: settingsservice refuses an app's
-// own Luna call for this setting ("Access denied"). A small start-up check also puts the old value back if Hearth is
+// own Luna call for this setting ("Access denied"). A small start-up check also puts the old value back if Ember is
 // uninstalled while the setting still names it.
 
 import {writeFileCommands, type InstallStep} from './homehookcmd';

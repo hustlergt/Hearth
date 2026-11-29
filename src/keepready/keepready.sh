@@ -1,21 +1,22 @@
 #!/bin/sh
-# Keep Hearth ready (experimental; Settings -> System -> Memory). Written to the TV by the launcher (rooted TVs only);
+# launcher-script-v2: the app writes this file again when an installed copy lacks this mark (src/lib/scriptsynccmd.ts); bump it with SCRIPT_MARK.
+# Keep Ember ready (experimental; Settings -> System -> Memory). Written to the TV by the launcher (rooted TVs only);
 # nothing to copy by hand.
 #
 # Why: the TV closes the app in front when another app is launched, unless it was launched with keepAlive (webOS
-# docs), and LG's memory manager may close it anyway (TV test P70d: keepAlive and preload alone did not hold Hearth).
+# docs), and LG's memory manager may close it anyway (TV test P70d: keepAlive and preload alone did not hold Ember).
 # What it does (one switch, P73):
-#   - adds Hearth to the memory manager's keep list (the file that names KeepOnLaunchEx), through a bind mount of a
+#   - adds Ember to the memory manager's keep list (the file that names KeepOnLaunchEx), through a bind mount of a
 #     changed copy (nothing on the TV's disk changes), and restarts memchute.service once;
 #   - webOS 11 has no such file under /etc/palm: the memory manager asks the config service (configd) for its settings once
 #     when it starts, and configd reads /etc/configd/layers/base/com.webos.memorymanager.json only at its own start (it
-#     keeps the result, also in /var/preferences/configd_db.json), so a covered file would not be seen. There Hearth is added through configd's setConfigs with "volatile" (held in configd's memory
+#     keeps the result, also in /var/preferences/configd_db.json), so a covered file would not be seen. There Ember is added through configd's setConfigs with "volatile" (held in configd's memory
 #     only, never written to a file), then memchute.service is restarted once; Off sets the key back to null (configd then
 #     serves LG's own list again), and a restart of the TV forgets it as well;
-#   - with the file "relaunch" (apply on relaunch): when Hearth is not in memory afterwards and LG Home is in front, opens it once
+#   - with the file "relaunch" (apply on relaunch): when Ember is not in memory afterwards and LG Home is in front, opens it once
 #     with keepAlive (never when another app is in front);
-#   - a watcher that logs what is in front and whether Hearth is still in memory (no memory figures).
-# Everything is logged to /tmp/hearth-keep.log. A reboot undoes the mount (the start-up link does it again); Off undoes it at once.
+#   - a watcher that logs what is in front and whether Ember is still in memory (no memory figures).
+# Everything is logged to /tmp/ember-keep.log. A reboot undoes the mount (the start-up link does it again); Off undoes it at once.
 #
 # The outcome of the last run is in the file "state" (working, ok, or a failure code: no-list, no-home-entry, bad-copy,
 # bad-json, mount-failed, not-applied, no-service, restart-failed, lost); the launcher reads it and shows plain text.
@@ -32,17 +33,19 @@ APPS="${APPS:-/media/developer/apps/usr/palm/applications}"
 LAUNCHER="${LAUNCHER:-$APPS/$LAUNCHER_ID}"
 LUNA="${LUNA_SEND:-luna-send}"
 NAP="${NAP:-sleep}"                      # tests set it to "true" so nothing waits
-DELAY="${DELAY:-6}"                      # seconds after another app came to the front before looking at Hearth
-LOG="${LOG:-/tmp/hearth-keep.log}"
-PIDFILE="${PIDFILE:-/tmp/hearth-keep-watch.pid}"
-CHECKPID="${CHECKPID:-/tmp/hearth-keep-check.pid}"
+DELAY="${DELAY:-6}"                      # seconds after another app came to the front before looking at Ember
+LOG="${LOG:-/tmp/ember-keep.log}"
+PIDFILE="${PIDFILE:-/tmp/ember-keep-watch.pid}"
+CHECKPID="${CHECKPID:-/tmp/ember-keep-check.pid}"
 SYSLOG="${SYSLOG:-/var/log/messages}"
 SEARCH_DIRS="${SEARCH_DIRS:-/etc/palm}"     # P70d: a search of /usr/share took 90 s on the TV and delayed the watcher
 MOUNT_CMD="${MOUNT_CMD:-mount}"
 UMOUNT_CMD="${UMOUNT_CMD:-umount}"
 SYSTEMCTL="${SYSTEMCTL:-systemctl}"
 MEM_RESTART="${MEM_RESTART:-1}"
-DISCOVERED="${DISCOVERED:-/tmp/hearth-keep-discovered}"   # once per start: the search of the system files
+OLD_PIDFILE="${OLD_PIDFILE:-/tmp/hearth-keep-watch.pid}"      # the names before the rename: a watcher an older copy of this script left running
+OLD_CHECKPID="${OLD_CHECKPID:-/tmp/hearth-keep-check.pid}"
+DISCOVERED="${DISCOVERED:-/tmp/ember-keep-discovered}"   # once per start: the search of the system files
 FRONT_URI="luna://com.webos.applicationManager/getForegroundAppInfo"
 RUNNING_URI="luna://com.webos.applicationManager/running"
 HOME_ID="com.webos.app.home"
@@ -61,7 +64,7 @@ is_on () {                               # the switch is the file "on" (P73; an 
     return 1
 }
 
-hearth_gone () {                         # Hearth is gone only when the apps folder is there and our appinfo.json is not (checked twice)
+ember_gone () {                         # Ember is gone only when the apps folder is there and our appinfo.json is not (checked twice)
     [ -f "$LAUNCHER/appinfo.json" ] && return 1
     $NAP 2
     [ -f "$LAUNCHER/appinfo.json" ] && return 1
@@ -113,11 +116,11 @@ restart_mem () {
     return 0
 }
 
-after_mount () {                         # the restart of the memory manager and the check that the live file still names Hearth
+after_mount () {                         # the restart of the memory manager and the check that the live file still names Ember
     f="$1"
     restart_mem || return 1
-    if grep -q "$LAUNCHER_ID" "$f" 2>/dev/null; then log "memory list: checked after the restart: the live file names Hearth"
-    else rm -f "$DIR/mem-target"; log "memory list: checked after the restart: the live file does NOT name Hearth any more"; set_state lost; return 1; fi
+    if grep -q "$LAUNCHER_ID" "$f" 2>/dev/null; then log "memory list: checked after the restart: the live file names Ember"
+    else rm -f "$DIR/mem-target"; log "memory list: checked after the restart: the live file does NOT name Ember any more"; set_state lost; return 1; fi
 }
 
 fast_mount () {                          # P75b: a restart of the TV removes the mount: the copy made earlier is mounted again when the TV's file is unchanged (no search, no new copy)
@@ -126,7 +129,7 @@ fast_mount () {                          # P75b: a restart of the TV removes the
     [ "$(sum_of "$f")" = "$want" ] || { log "memory list: $f has changed since the copy was made, building it again"; return 1; }
     grep -q "$LAUNCHER_ID" "$copy" 2>/dev/null || return 1
     $MOUNT_CMD --bind "$copy" "$f" 2>/dev/null || { log "memory list: could not mount the earlier copy, building it again"; return 1; }
-    if ! grep -q "$LAUNCHER_ID" "$f" 2>/dev/null; then $UMOUNT_CMD "$f" 2>/dev/null; log "memory list: the earlier copy was mounted but the live file does not name Hearth, undone, building it again"; return 1; fi
+    if ! grep -q "$LAUNCHER_ID" "$f" 2>/dev/null; then $UMOUNT_CMD "$f" 2>/dev/null; log "memory list: the earlier copy was mounted but the live file does not name Ember, undone, building it again"; return 1; fi
     echo "$f" > "$DIR/mem-target"
     log "memory list: the copy made earlier is mounted again over $f (the file is unchanged, no search)"
     after_mount "$f" || return 2             # 2: mounted, but the restart or the check failed (the state is set)
@@ -146,7 +149,7 @@ memchute_items () {                      # KeepOnLaunchEx as the running memory 
     case "$out" in *'"returnValue":true'*) printf '%s' "$out" | items_of KeepOnLaunchEx ;; esac
 }
 
-names_hearth () { case ",$1," in *",\"$LAUNCHER_ID\","*) return 0 ;; esac; return 1; }
+names_ember () { case ",$1," in *",\"$LAUNCHER_ID\","*) return 0 ;; esac; return 1; }
 
 set_configd () {                         # $1: the new list ([...]) or null (back to LG's own list); volatile: memory only, never a file
     out=$("$LUNA" -n 1 "$CONFIG_URI/setConfigs" "{\"configs\":{\"$KEEP_KEY\":$1},\"volatile\":true}" 2>/dev/null | tr -d '\n\r')
@@ -158,16 +161,16 @@ set_configd () {                         # $1: the new list ([...]) or null (bac
 unset_configd () {                       # back to LG's own list; when null is refused, LG's list as it was (still memory only)
     if set_configd null; then :
     else o=$(cat "$DIR/configd.orig" 2>/dev/null); [ -n "$o" ] && set_configd "[$o]"; fi
-    if names_hearth "$(configd_items)"; then log "memory list: the config service STILL names Hearth (a restart of the TV removes it)"; return 1; fi
+    if names_ember "$(configd_items)"; then log "memory list: the config service STILL names Ember (a restart of the TV removes it)"; return 1; fi
     log "memory list: put back (the config service serves LG's own list again)"
 }
 
-after_configd () {                       # the restart of the memory manager and the check that it now has Hearth
+after_configd () {                       # the restart of the memory manager and the check that it now has Ember
     restart_mem || return 1
     m=$(memchute_items)
-    if [ -z "$m" ]; then log "memory list: checked after the restart: the memory manager did not list its settings (the config service names Hearth)"; return 0; fi
-    if names_hearth "$m"; then log "memory list: checked after the restart: the memory manager names Hearth"; return 0; fi
-    log "memory list: checked after the restart: the memory manager does NOT name Hearth, undoing"
+    if [ -z "$m" ]; then log "memory list: checked after the restart: the memory manager did not list its settings (the config service names Ember)"; return 0; fi
+    if names_ember "$m"; then log "memory list: checked after the restart: the memory manager names Ember"; return 0; fi
+    log "memory list: checked after the restart: the memory manager does NOT name Ember, undoing"
     unset_configd; rm -f "$DIR/mem-target" "$DIR/configd.orig"; restart_mem
     set_state lost; return 1
 }
@@ -176,10 +179,10 @@ patch_configd () {
     items=$(configd_items)
     [ -n "$items" ] || { $NAP 5; items=$(configd_items); }      # at start-up the config service may still be busy
     [ -n "$items" ] || { log "memory list: no file with KeepOnLaunchEx under $SEARCH_DIRS and the config service lists none, nothing changed"; set_state no-list; return 1; }
-    if names_hearth "$items"; then
+    if names_ember "$items"; then
         echo configd > "$DIR/mem-target"
-        if names_hearth "$(memchute_items)"; then log "memory list: the config service and the memory manager already name Hearth"; return 0; fi
-        log "memory list: the config service already names Hearth, the memory manager not yet"
+        if names_ember "$(memchute_items)"; then log "memory list: the config service and the memory manager already name Ember"; return 0; fi
+        log "memory list: the config service already names Ember, the memory manager not yet"
         after_configd; return $?
     fi
     if [ ! -f "$DISCOVERED" ]; then touch "$DISCOVERED"; log "discover: the config service lists $KEEP_KEY: $(printf '%s' "$items" | cut -c1-600)"; fi
@@ -188,28 +191,28 @@ patch_configd () {
     printf '%s\n' "$items" > "$DIR/configd.orig"
     echo configd > "$DIR/mem-target"         # before the change, so Off undoes it even when this run is cut short
     set_configd "[$items,\"$LAUNCHER_ID\"]" || { log "memory list: the config service refused the change, nothing changed"; set_state mount-failed; rm -f "$DIR/configd.orig" "$DIR/mem-target"; return 1; }
-    if ! names_hearth "$(configd_items)"; then unset_configd; rm -f "$DIR/configd.orig" "$DIR/mem-target"; log "memory list: the config service took the change but does not serve it, undone"; set_state not-applied; return 1; fi
-    log "memory list: Hearth added to $KEEP_KEY through the config service (in its memory only, a restart of the TV forgets it)"
+    if ! names_ember "$(configd_items)"; then unset_configd; rm -f "$DIR/configd.orig" "$DIR/mem-target"; log "memory list: the config service took the change but does not serve it, undone"; set_state not-applied; return 1; fi
+    log "memory list: Ember added to $KEEP_KEY through the config service (in its memory only, a restart of the TV forgets it)"
     after_configd
 }
 
 patch_memlist () {
-    t=$(cat "$DIR/mem-target" 2>/dev/null)   # P70e: the marker counts only while the live file really names Hearth
-    if [ "$t" = configd ]; then              # webOS 11: the marker counts only while the config service names Hearth
-        if names_hearth "$(configd_items)"; then log "memory list: already changed (config service)"; return 0; fi
-        log "memory list: the marker was stale (the config service does not name Hearth)"
+    t=$(cat "$DIR/mem-target" 2>/dev/null)   # P70e: the marker counts only while the live file really names Ember
+    if [ "$t" = configd ]; then              # webOS 11: the marker counts only while the config service names Ember
+        if names_ember "$(configd_items)"; then log "memory list: already changed (config service)"; return 0; fi
+        log "memory list: the marker was stale (the config service does not name Ember)"
         rm -f "$DIR/mem-target"; t=
     fi
     if [ -n "$t" ] && grep -q "$LAUNCHER_ID" "$t" 2>/dev/null; then log "memory list: already changed ($t)"; return 0; fi
     if [ -n "$t" ]; then
-        log "memory list: the marker was stale (the live file does not name Hearth)"
+        log "memory list: the marker was stale (the live file does not name Ember)"
         rm -f "$DIR/mem-target"
         fast_mount "$t"; rc=$?
         case "$rc" in 0) return 0 ;; 2) return 1 ;; esac
     fi
     f=$(find_memfiles | head -n 1)
     [ -n "$f" ] || { patch_configd; return $?; }     # webOS 11: no file, the config service serves the list
-    if grep -q "$LAUNCHER_ID" "$f" 2>/dev/null; then log "memory list: Hearth is already named in $f"; return 0; fi
+    if grep -q "$LAUNCHER_ID" "$f" 2>/dev/null; then log "memory list: Ember is already named in $f"; return 0; fi
     if [ ! -f "$DISCOVERED" ]; then touch "$DISCOVERED"; ( discover_one "$f" ) & fi     # P70d/P75b: in the background, only when the list is built (not when the earlier copy is reused)
     copy="$DIR/memlist.copy"
     awk -v id="$LAUNCHER_ID" '
@@ -235,15 +238,15 @@ patch_memlist () {
     esac
     sum_of "$f" > "$DIR/memlist.sum"          # of the TV's own file, before the copy covers it
     if ! $MOUNT_CMD --bind "$copy" "$f" 2>/dev/null; then log "memory list: could not mount the changed copy over $f, nothing changed"; set_state mount-failed; rm -f "$copy"; return 1; fi
-    if ! grep -q "$LAUNCHER_ID" "$f" 2>/dev/null; then $UMOUNT_CMD "$f" 2>/dev/null; rm -f "$copy"; log "memory list: the copy was mounted but the live file does not name Hearth, undone"; set_state not-applied; return 1; fi
+    if ! grep -q "$LAUNCHER_ID" "$f" 2>/dev/null; then $UMOUNT_CMD "$f" 2>/dev/null; rm -f "$copy"; log "memory list: the copy was mounted but the live file does not name Ember, undone"; set_state not-applied; return 1; fi
     echo "$f" > "$DIR/mem-target"
-    log "memory list: Hearth added to the list in $f (changed copy mounted over it)"
+    log "memory list: Ember added to the list in $f (changed copy mounted over it)"
     after_mount "$f"
 }
 
 unpatch_memlist () {
-    if [ ! -f "$DIR/mem-target" ]; then         # webOS 11: no marker, but the config service still names Hearth (a run cut short): undo it too
-        names_hearth "$(configd_items)" && { unset_configd; restart_mem; }
+    if [ ! -f "$DIR/mem-target" ]; then         # webOS 11: no marker, but the config service still names Ember (a run cut short): undo it too
+        names_ember "$(configd_items)" && { unset_configd; restart_mem; }
         return 0
     fi
     f=$(cat "$DIR/mem-target" 2>/dev/null)
@@ -256,24 +259,24 @@ unpatch_memlist () {
     restart_mem
 }
 
-# ----- opening Hearth once after the change (only with the file "relaunch") -----
+# ----- opening Ember once after the change (only with the file "relaunch") -----
 
-relaunch_hearth () {
+relaunch_ember () {
     [ -f "$DIR/relaunch" ] || return 0
     $NAP 4
     running=$("$LUNA" -n 1 "$RUNNING_URI" '{}' 2>/dev/null | tr -d '\n')
-    case "$running" in *"\"id\":\"$LAUNCHER_ID\""*) log "relaunch: not needed, Hearth is in memory"; return 0 ;; esac
+    case "$running" in *"\"id\":\"$LAUNCHER_ID\""*) log "relaunch: not needed, Ember is in memory"; return 0 ;; esac
     front=$("$LUNA" -n 1 "$FRONT_URI" '{}' 2>/dev/null)
     x=$(app_id_of "$front")
     case "$x" in
-        ""|"$HOME_ID") "$LUNA" -n 1 "$LAUNCH_URI" "{\"id\":\"$LAUNCHER_ID\",\"keepAlive\":true}" >/dev/null 2>&1; log "relaunch: Hearth was not in memory (front: ${x:-none}), opened it with keepAlive" ;;
-        *) log "relaunch: Hearth is not in memory but $x is in front, not interrupting" ;;
+        ""|"$HOME_ID") "$LUNA" -n 1 "$LAUNCH_URI" "{\"id\":\"$LAUNCHER_ID\",\"keepAlive\":true}" >/dev/null 2>&1; log "relaunch: Ember was not in memory (front: ${x:-none}), opened it with keepAlive" ;;
+        *) log "relaunch: Ember is not in memory but $x is in front, not interrupting" ;;
     esac
 }
 
 # ----- the watcher -----
 
-log_why () {                             # what the system log says about Hearth (the memory manager names the app it closes)
+log_why () {                             # what the system log says about Ember (the memory manager names the app it closes)
     tail -n 600 "$SYSLOG" 2>/dev/null | grep -i "$LAUNCHER_ID" | grep -i -E 'MEMMGR|APP_CLOSED|clos|kill|keepAlive|pause|terminat|memory' | tail -n 6 | cut -c1-300 | while IFS= read -r l; do log "why:   $l"; done
 }
 
@@ -281,13 +284,13 @@ check_job () {
     x="$1"
     $NAP "$DELAY"
     front=$("$LUNA" -n 1 "$FRONT_URI" '{}' 2>/dev/null)
-    case "$front" in *"\"appId\":\"$LAUNCHER_ID\""*) log "check: Hearth is in front again"; return 0 ;; esac
+    case "$front" in *"\"appId\":\"$LAUNCHER_ID\""*) log "check: Ember is in front again"; return 0 ;; esac
     running=$("$LUNA" -n 1 "$RUNNING_URI" '{}' 2>/dev/null | tr -d '\n')
     case "$running" in
-        *"$LAUNCHER_ID"*) log "check: ${DELAY}s after $x came to the front: Hearth IS in memory"; return 0 ;;
+        *"$LAUNCHER_ID"*) log "check: ${DELAY}s after $x came to the front: Ember IS in memory"; return 0 ;;
     esac
     case "$running" in *'"returnValue":false'*|"") log "check: the TV did not list running apps"; return 0 ;; esac
-    log "check: ${DELAY}s after $x came to the front: Hearth is NOT in memory"
+    log "check: ${DELAY}s after $x came to the front: Ember is NOT in memory"
     log_why
 }
 
@@ -295,7 +298,7 @@ handle () {
     x=$(app_id_of "$1")
     [ -n "$x" ] || return 0
     case "$x" in
-        "$LAUNCHER_ID") log "front: Hearth"; return 0 ;;
+        "$LAUNCHER_ID") log "front: Ember"; return 0 ;;
         "$HOME_ID"|*screensaver*) return 0 ;;
     esac
     case "$x" in *[!A-Za-z0-9._-]*) return 0 ;; esac
@@ -305,7 +308,16 @@ handle () {
     echo $! > "$CHECKPID"
 }
 
+# a watcher (and its wait) started by the copy of this script from before the rename keeps its pid files under the old names: stop it, so only one runs
+stop_old_watcher () {
+    pid=$(cat "$OLD_PIDFILE" 2>/dev/null)
+    if [ -n "$pid" ] && [ "$pid" != "$$" ]; then pkill -P "$pid" 2>/dev/null; kill -9 "$pid" 2>/dev/null; fi
+    [ -f "$OLD_CHECKPID" ] && kill "$(cat "$OLD_CHECKPID" 2>/dev/null)" 2>/dev/null
+    rm -f "$OLD_PIDFILE" "$OLD_CHECKPID"
+}
+
 watch_front () {
+    stop_old_watcher
     if [ -f "$PIDFILE" ]; then
         other=$(cat "$PIDFILE" 2>/dev/null)
         if [ -n "$other" ] && [ "$other" != "$$" ] && kill -0 "$other" 2>/dev/null; then log "another watcher is already running (pid $other)"; return 0; fi
@@ -324,6 +336,7 @@ watch_front () {
 }
 
 stop_watcher () {
+    stop_old_watcher
     pid=$(cat "$PIDFILE" 2>/dev/null)
     if [ -n "$pid" ]; then pkill -P "$pid" 2>/dev/null; kill -9 "$pid" 2>/dev/null; fi
     [ -f "$CHECKPID" ] && kill "$(cat "$CHECKPID" 2>/dev/null)" 2>/dev/null
@@ -345,14 +358,14 @@ remove_all () {
 }
 
 run () {
-    if hearth_gone; then log "Hearth is not installed: removing the keep-ready files"; remove_all; return 0; fi
+    if ember_gone; then log "Ember is not installed: removing the keep-ready files"; remove_all; return 0; fi
     is_on || return 0
     log "run: on"
     set_state working
     patch_memlist || { log "run: the memory list was not changed (state $(cat "$DIR/state" 2>/dev/null)), no watcher"; return 1; }
     is_on || { log "run: switched off meanwhile, this run ends"; return 0; }   # P70c: two runs started side by side
     set_state ok
-    relaunch_hearth
+    relaunch_ember
     watch_front
 }
 

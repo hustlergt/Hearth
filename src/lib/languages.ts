@@ -1,4 +1,4 @@
-/** Hearth's interface languages (T0, T4). The saved id is `UserConfig.language`; an unknown id reads as English. */
+/** Ember's interface languages (T0, T4). The saved id is `UserConfig.language`; an unknown id reads as English. */
 export interface Language { id: string; name: string }
 
 import {BUNDLED_LANGUAGES} from '../config/bundledlanguages';

@@ -9,7 +9,7 @@ export const TIMELINE = `${PROBE_DIR}/timeline.txt`;
 
 // ASCII only, POSIX sh. Started by the Homebrew start-up scripts (no argument): it forks itself and returns at once.
 export const RECORDER_SH = `#!/bin/sh
-# Hearth SAM start-up recorder (probe 39). For 100 s after it starts it writes one line per round to timeline.txt:
+# Ember SAM start-up recorder (probe 39). For 100 s after it starts it writes one line per round to timeline.txt:
 # uptime, whether sam answers (and what it holds for LG Home), whether configd answers, the app in front, systemd's state.
 # The one thing it does: a trial of configd's blocked-app list nudge (adds an id that no app has, then puts the list
 # back). Remove it with probe 41.

@@ -69,11 +69,11 @@ eq([c.cleanSleep({id: 'k', step: 0, end: now + 1}, now), c.cleanSleep({id: 'k', 
 
 // ---- the job's shell text ----
 const cmd = c.sleepStartCommand('abc-1', 1800);
-eq([/hearth-sleep\.sh 'abc-1' 1800/.test(cmd), /echo 'abc-1' > \/tmp\/hearth-sleep\.id/.test(cmd), /nohup/.test(cmd), /echo started$/.test(cmd)], [true, true, true, true], 'start: writes the id, starts the job with nohup, says started');
+eq([/ember-sleep\.sh 'abc-1' 1800/.test(cmd), /echo 'abc-1' > \/tmp\/ember-sleep\.id/.test(cmd), /nohup/.test(cmd), /echo started$/.test(cmd)], [true, true, true, true], 'start: writes the id, starts the job with nohup, says started');
 eq(c.SLEEP_SCRIPT.indexOf('com.webos.service.tvpower/power/powerOff') !== -1 && c.SLEEP_SCRIPT.indexOf('getPowerState') !== -1, true, 'the job reads the power state and calls powerOff');
 
 // The script runs under sh with stand-ins for luna-send, date and sleep: the time passes at once.
-const dir = mkdtempSync(join(tmpdir(), 'hearth-cc-'));
+const dir = mkdtempSync(join(tmpdir(), 'ember-cc-'));
 const run = (state, idInFile) => {
   const id = join(dir, 'id'); const log = join(dir, 'calls');
   writeFileSync(log, '');
@@ -82,7 +82,7 @@ const run = (state, idInFile) => {
   writeFileSync(join(dir, 'date'), `#!/bin/sh\nn=$(cat '${dir}/clock' 2>/dev/null || echo 100); echo $n\n`, {mode: 0o755});
   writeFileSync(join(dir, 'sleep'), `#!/bin/sh\nn=$(cat '${dir}/clock' 2>/dev/null || echo 100); echo $((n + $1)) > '${dir}/clock'\n`, {mode: 0o755});
   writeFileSync(join(dir, 'clock'), '100');
-  const script = c.SLEEP_SCRIPT.split('/tmp/hearth-sleep.id').join(id);
+  const script = c.SLEEP_SCRIPT.split('/tmp/ember-sleep.id').join(id);
   writeFileSync(join(dir, 'job.sh'), script);
   execFileSync('sh', [join(dir, 'job.sh'), 'T1', '40'], {env: {...process.env, PATH: dir + ':' + process.env.PATH}});
   return {calls: readFileSync(log, 'utf8').trim().split('\n').filter(Boolean), idLeft: existsSync(id)};

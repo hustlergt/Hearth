@@ -1,4 +1,4 @@
-// "Set Hearth as the TV's Home app": Hearth's id goes into the TV's own Home app setting, so the Home button opens it
+// "Set Ember as the TV's Home app": Ember's id goes into the TV's own Home app setting, so the Home button opens it
 // directly. See homeappcmd.ts for how it works, and src/homeapp/README.md for the limits and how to undo it over SSH.
 //
 // The setting is read and changed through the Homebrew Channel's root shell: settingsservice answers an app's own Luna
@@ -46,7 +46,7 @@ function savedOnTv (): Promise<string> {
 	return exec(SAVED_COMMAND, 5000).then(parseSaved).catch(() => '');
 }
 
-/** The start-up check that puts `previous` back if Hearth is uninstalled (a failure is only logged: the method itself works). */
+/** The start-up check that puts `previous` back if Ember is uninstalled (a failure is only logged: the method itself works). */
 function installGuard (previous: string): Promise<void> {
 	const steps = guardSteps(lf(guardSh), previous);
 	const run = (i: number): Promise<void> => (i >= steps.length ? Promise.resolve()
@@ -63,13 +63,13 @@ export interface HomeAppOutcome {
 	detail: string;
 }
 
-/** Makes Hearth the Home app. The app that was there before is the outcome's detail, to be kept for switching it off. */
-export function setHearthAsHome (): Promise<HomeAppOutcome> {
+/** Makes Ember the Home app. The app that was there before is the outcome's detail, to be kept for switching it off. */
+export function setEmberAsHome (): Promise<HomeAppOutcome> {
 	if (!isWebOS()) return Promise.resolve({result: 'failed', detail: tt('homeapp.notRunningOnATv')});
 	return readHomeApp().then((current): HomeAppOutcome | Promise<HomeAppOutcome> => {
 		if (current === '') return {result: 'unsupported', detail: ''};
 		if (current === null) return {result: 'failed', detail: tt('homeapp.theTvDidNotAnswer')};
-		// already Hearth (set by hand, or Hearth's settings were cleared): what was there before is not known here
+		// already Ember (set by hand, or Ember's settings were cleared): what was there before is not known here
 		const before = current !== APP_ID ? Promise.resolve(current) : savedOnTv().then((saved) => saved || stockHome());
 		return before.then((previous) => writeHomeApp(APP_ID).then((ok) => {
 			if (!ok) return {result: 'refused', detail: ''} as HomeAppOutcome;
@@ -80,7 +80,7 @@ export function setHearthAsHome (): Promise<HomeAppOutcome> {
 }
 
 /** Switches it off: the Home button gets `previous` back (or, when that is not known, LG's own Home). If the setting no
- *  longer names Hearth, it is left as it is. Either way the start-up check is removed. */
+ *  longer names Ember, it is left as it is. Either way the start-up check is removed. */
 export function restoreHomeApp (previous: string): Promise<HomeAppOutcome> {
 	if (!isWebOS()) return Promise.resolve({result: 'failed', detail: tt('homeapp.notRunningOnATv')});
 	return readHomeApp().then((current): HomeAppOutcome | Promise<HomeAppOutcome> => {

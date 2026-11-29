@@ -20,7 +20,7 @@ export function planChange (markerText: string, change: GuardChange): ChangePlan
 }
 
 export interface StartPlan {
-	/** none: nothing to do. reached: Hearth showed after a boot the guard counted (tries back to 0). reverted: the guard
+	/** none: nothing to do. reached: Ember showed after a boot the guard counted (tries back to 0). reverted: the guard
 	 *  switched the rows off by itself; tell the user once. */
 	action: 'none' | 'reached' | 'reverted';
 	/** after `reverted`: write the marker again without the note (`marker`) or, with nothing left to guard, remove it (`remove`) */
@@ -28,7 +28,7 @@ export interface StartPlan {
 	state: GuardState;
 }
 
-/** Hearth shows (webOS 3 only): what the marker on the TV says to do. */
+/** Ember shows (webOS 3 only): what the marker on the TV says to do. */
 export function planStart (markerText: string): StartPlan {
 	const s = parseGuard(markerText);
 	if (s.reverted) return {action: 'reverted', clear: guardActive(s) ? 'marker' : 'remove', state: {...s, reverted: false}};

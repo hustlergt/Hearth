@@ -1,18 +1,18 @@
-# How to build a Hearth theme (guide for an AI agent or a person)
+# How to build an Ember theme (guide for an AI agent or a person)
 
-A Hearth theme is ONE zip file, e.g. `my-theme.zip`. Copy it to `/media/developer/themes` on a rooted TV (the Hearth picker makes the folder). In Hearth: Settings -> Look -> Theme -> *Current theme*, press OK, then pick the zip. Only rooted TVs can load themes; other TVs keep the built-in themes.
+An Ember theme is ONE zip file, e.g. `my-theme.zip`. Copy it to `/media/developer/themes` on a rooted TV (the Ember picker makes the folder). In Ember: Settings -> Look -> Theme -> *Current theme*, press OK, then pick the zip. Only rooted TVs can load themes; other TVs keep the built-in themes.
 
 ## Start here: export the base theme first (do this before anything else)
 
-Do NOT write a theme from nothing. Hearth writes a starting zip that already holds your apps (in their present order, with their names) and their icons. Without it you would have to type the app list and find every icon yourself.
+Do NOT write a theme from nothing. Ember writes a starting zip that already holds your apps (in their present order, with their names) and their icons. Without it you would have to type the app list and find every icon yourself.
 
-1. On the TV open **Settings, Look, Theme** and press OK on **Export theme base**. Hearth writes `theme_base.zip` into `/media/developer/themes` (rooted TVs only).
+1. On the TV open **Settings, Look, Theme** and press OK on **Export theme base**. Ember writes `theme_base.zip` into `/media/developer/themes` (rooted TVs only).
 2. Copy `theme_base.zip` to a computer: over SSH `scp root@<TV address>:/media/developer/themes/theme_base.zip .`, or with the file option of webOS Dev Manager, or on a USB drive.
 3. Unzip it. You get `manifest.json`, an `icons` folder and a copy of this guide.
 4. Change what you want (see the rules and the manifest below). Keep the parts you do not want to change as they are, or delete them: a missing part changes nothing.
 5. Zip it again so that `manifest.json` is at the top of the zip, not inside a folder.
 6. Copy the new zip to `/media/developer/themes` on the TV.
-7. On the TV open **Settings, Look, Theme, Current theme**, press OK and pick your zip. A wrong zip changes nothing and Hearth shows the reason.
+7. On the TV open **Settings, Look, Theme, Current theme**, press OK and pick your zip. A wrong zip changes nothing and Ember shows the reason.
 
 If you are an AI helper: ask the person for their exported `theme_base.zip` first and work from its `manifest.json`. Use the app ids and icon names found there; do not invent them. If the person has no export yet, tell them to do steps 1 and 2 above and send the zip.
 
@@ -22,10 +22,10 @@ The example in this repository (`docs/theme/theme_name.zip`) is only an empty ex
 - The zip holds `manifest.json` (required, at the top level of the zip, not inside a folder) and data files. Make the zip so that `manifest.json` is at its root.
 - Every part of the manifest is OPTIONAL. A part that is missing changes nothing on the TV. Build a theme of only colours, or only icons, or anything in between.
 - NO limit on how many apps, icons, fonts or cities a theme holds. Only a file above 100 MB is refused.
-- Allowed files: `.png .jpg .jpeg` (icons), `.woff2 .woff .ttf .otf` (fonts), `.json` (the manifest), `.md .txt` (notes). Anything else (scripts, pages, programs) makes Hearth refuse the whole theme. A theme never runs code.
+- Allowed files: `.png .jpg .jpeg` (icons), `.woff2 .woff .ttf .otf` (fonts), `.json` (the manifest), `.md .txt` (notes). Anything else (scripts, pages, programs) makes Ember refuse the whole theme. A theme never runs code.
 - File names inside the zip: plain relative paths with `/`, no `..`, no leading `/`, no backslash, no `:`, at most 200 characters.
-- A wrong or unsupported zip changes NOTHING; Hearth shows a pop-up with the reason (the first six problems).
-- WARNING: very heavy assets (huge pictures, many large fonts) slow Hearth down on the TV, which is about 30 times slower than a PC. Keep icons small (64-256 px square, a few KB each) and fonts to the weights actually used.
+- A wrong or unsupported zip changes NOTHING; Ember shows a pop-up with the reason (the first six problems).
+- WARNING: very heavy assets (huge pictures, many large fonts) slow Ember down on the TV, which is about 30 times slower than a PC. Keep icons small (64-256 px square, a few KB each) and fonts to the weights actually used.
 
 ## manifest.json (format 1)
 ```
@@ -60,13 +60,13 @@ The example in this repository (`docs/theme/theme_name.zip`) is only an empty ex
   "cities":[{"name": "Delhi", "lat": 28.6139, "lon": 77.209, "detail": "India"}]
 }
 ```
-Unknown keys anywhere in the manifest make the theme refused (a typo must not pass silently). The built-in font ids are listed in Hearth Settings -> Widget -> Font.
+Unknown keys anywhere in the manifest make the theme refused (a typo must not pass silently). The built-in font ids are listed in Ember Settings -> Widget -> Font.
 
 ## Notes
 - `accent` icon style is shown as `soft` in the OLED black theme.
 - Applied (everything below): `colors`, `fonts`, `iconStyle`, `wallpaper` (it replaces the user's wallpaper while the theme is loaded; *Remove theme* sets the default wallpaper again unless the user chose another one meanwhile; big pictures slow loading; 1920x1080 is the recommended resolution, a good balance of quality and performance, so please resize the theme's wallpapers to it) (they are put into the normal settings, which the user can still change). `icons`, `apps` and `cities` are applied too: icons are shrunk to 160 px and used for the apps whose id is on the TV (others are skipped); the `apps` order goes first and `name` becomes the edited name; `cities` are added at the top of the City list. A mismatch between the theme's apps/icons and the TV's apps shows a pop-up, but the theme is still applied. The user's own per-app icon wins over a theme icon.
-- `cards` (optional): a 16:10 picture per app for the *Card* tile shape (tvOS look). The recommended size is 400x250 pixels (16:10); any other size is centre-cropped to 16:10 and scaled to 400x250 when the theme is loaded. Same rules as `icons`: png or jpeg, one picture per app id, apps not on the TV are skipped. Keep each file small (a JPEG of 30-60 KB is plenty). The user's own card picture wins over a theme card; a theme card wins over the picture Hearth makes by itself. A theme without `cards` stays valid and changes nothing; *Remove theme* removes the card pictures too.
+- `cards` (optional): a 16:10 picture per app for the *Card* tile shape (tvOS look). The recommended size is 400x250 pixels (16:10); any other size is centre-cropped to 16:10 and scaled to 400x250 when the theme is loaded. Same rules as `icons`: png or jpeg, one picture per app id, apps not on the TV are skipped. Keep each file small (a JPEG of 30-60 KB is plenty). The user's own card picture wins over a theme card; a theme card wins over the picture Ember makes by itself. A theme without `cards` stays valid and changes nothing; *Remove theme* removes the card pictures too.
 - A theme font is read from the TV only while the widget or the names use it; until then, and if the file cannot be read, the text shows in Inter. Use `woff2` or `woff` (smallest); `ttf`/`otf` also work.
-- Font weights: Hearth asks for weights 200-700; a font file carries one weight, so choose the file whose weight fits the widget (the widget weight row still applies, the browser fakes the others).
+- Font weights: Ember asks for weights 200-700; a font file carries one weight, so choose the file whose weight fits the widget (the widget weight row still applies, the browser fakes the others).
 - This folder is a template: copy `manifest.json`, `icons/` and edit. This guide (`theme-guide.md`) may stay in the zip or be deleted (notes are allowed but ignored). The same file lies beside the dummy zip in `docs/theme/`.
 - Settings -> Look -> Theme: *Current theme* (← → browse built-in and saved themes), *Save this theme*, *Delete this theme* (the parts the theme set go back to the defaults).

@@ -1,13 +1,13 @@
 // Probe tests 49-52 (Tests tab only, 2.0.3 V probe): the root "stand-in" way of replacing LG's Home on TVs where LG's Home is a
 // NATIVE program (webOS 5-23). Instead of mounting a shim over Home's manifest and restarting SAM (our samHome), a small script is
 // mounted over Home's PROGRAM only; SAM keeps LG's manifest, is not restarted, and starts the script as Home. The script asks
-// webapp-mgr to open Hearth's copy as com.webos.app.home. The idea is from cleanyourtv-WebOS (MIT licence); this code is our own.
+// webapp-mgr to open Ember's copy as com.webos.app.home. The idea is from cleanyourtv-WebOS (MIT licence); this code is our own.
 // Everything is RAM only (a bind mount): a restart, test 52 or the 20-minute timer puts LG's Home back. No start-up link is written.
 // Pure parts only (text and parsers), so a node test can load this file.
 
 export const DIR = '/media/developer/launcher-standin';
 export const HOME_DIR = '/usr/palm/applications/com.webos.app.home';
-export const HEARTH_DIR = '/media/developer/apps/usr/palm/applications/tld.my.customlauncher';
+export const EMBER_DIR = '/media/developer/apps/usr/palm/applications/tld.my.customlauncher';
 export const LOG = '/tmp/launcher-standin.log';
 export const AUTO_UNDO_SECONDS = 1200;
 
@@ -27,16 +27,16 @@ export const FACTS_COMMAND = `${EXE_SNIPPET}; ` + [
 	`echo "sam: $(luna-send -n 1 -w 4000 luna://com.webos.applicationManager/getAppInfo '{"id":"com.webos.app.home"}' 2>&1 </dev/null | tr -d '\\n' | sed -n 's/.*"type" *: *"\\([^"]*\\)".*/type=\\1/p' | head -1)"`,
 	`echo "webapp-mgr: $(luna-send -n 1 -w 4000 luna://com.palm.webappmanager/listRunningApps '{}' 2>&1 </dev/null | grep -c '"returnValue": *true')"`,
 	`echo "front: $(luna-send -n 1 -w 3000 luna://com.webos.applicationManager/getForegroundAppInfo '{}' 2>&1 </dev/null | tr -d '\\n ' | sed 's/.*"appId":"\\([^"]*\\)".*/\\1/' | cut -c1-60)"`,
-	`echo "hearth-folder=$([ -f ${HEARTH_DIR}/index.html ] && echo yes || echo no)"`
+	`echo "ember-folder=$([ -f ${EMBER_DIR}/index.html ] && echo yes || echo no)"`
 ].join('; ');
 
 /** Test 50, step 1: refuses to go on in a state that would confuse the trial. Prints `ok exe=<path>` or one reason word. */
-export const PRE_COMMAND = `${EXE_SNIPPET}; if [ ! -f $A ]; then echo nohome; elif [ ! -f "$EXE" ]; then echo noexe; elif [ ! -f ${HEARTH_DIR}/index.html ]; then echo nohearth; elif grep -q " $EXE " /proc/mounts; then echo already; elif grep -q " $H " /proc/mounts; then echo samhome; else echo "ok exe=$EXE"; fi`;
+export const PRE_COMMAND = `${EXE_SNIPPET}; if [ ! -f $A ]; then echo nohome; elif [ ! -f "$EXE" ]; then echo noexe; elif [ ! -f ${EMBER_DIR}/index.html ]; then echo noember; elif grep -q " $EXE " /proc/mounts; then echo already; elif grep -q " $H " /proc/mounts; then echo samhome; else echo "ok exe=$EXE"; fi`;
 
 export const STOCK_APPINFO_COMMAND = `cat ${HOME_DIR}/appinfo.json`;
 
-/** Test 50, step 3: the staging folder, a backup of LG's manifest, and Hearth's own files (without the big optional folders). */
-export const STAGE_COMMAND = `mkdir -p ${DIR}/backup && rm -rf ${DIR}/overlay && mkdir -p ${DIR}/overlay && { [ -f ${DIR}/backup/home-appinfo.orig.json ] || cp ${HOME_DIR}/appinfo.json ${DIR}/backup/home-appinfo.orig.json; } && cp -r ${HEARTH_DIR}/. ${DIR}/overlay/ && rm -rf ${DIR}/overlay/saver ${DIR}/overlay/wallpapers && echo staged`;
+/** Test 50, step 3: the staging folder, a backup of LG's manifest, and Ember's own files (without the big optional folders). */
+export const STAGE_COMMAND = `mkdir -p ${DIR}/backup && rm -rf ${DIR}/overlay && mkdir -p ${DIR}/overlay && { [ -f ${DIR}/backup/home-appinfo.orig.json ] || cp ${HOME_DIR}/appinfo.json ${DIR}/backup/home-appinfo.orig.json; } && cp -r ${EMBER_DIR}/. ${DIR}/overlay/ && rm -rf ${DIR}/overlay/saver ${DIR}/overlay/wallpapers && echo staged`;
 
 /** Test 50, step 5: record the program, mount the stand-in over it, stop LG's running Home once, arm the 20-minute undo. */
 export const MOUNT_COMMAND = `${EXE_SNIPPET}; chmod 755 ${DIR}/standin.sh ${DIR}/undo.sh; echo "$EXE" > ${DIR}/exe; : > ${LOG}; echo "$(cut -d' ' -f1 /proc/uptime) test: mounting over $EXE" >> ${LOG}; mount --bind ${DIR}/standin.sh "$EXE" 2>&1; if grep -q " $EXE " /proc/mounts; then for p in $(ps 2>/dev/null | grep -F "$EXE" | grep -v 'grep\\|sh -c\\|luna-send' | awk '{print $1}'); do kill $p 2>/dev/null; done; (sleep ${AUTO_UNDO_SECONDS}; sh ${DIR}/undo.sh auto) </dev/null >/dev/null 2>&1 & echo "mounted exe=$EXE"; else echo "mountfailed"; fi`;
@@ -49,7 +49,7 @@ export const UNDO_COMMAND = `[ -f ${DIR}/undo.sh ] && sh ${DIR}/undo.sh test || 
 
 const NATIVE_ONLY = ['nativeLifeCycleInterfaceVersion', 'containerBasedApp', 'supportQuickStart', 'windowGroup', 'qmlIncludePath', 'qtModules'];
 
-/** Hearth's page described as LG's Home (id com.webos.app.home), derived from this TV's own Home manifest (nothing of LG's is shipped). */
+/** Ember's page described as LG's Home (id com.webos.app.home), derived from this TV's own Home manifest (nothing of LG's is shipped). */
 export function overlayAppinfo (stockText: string): Json | null {
 	let h: unknown;
 	try { h = JSON.parse(stockText); } catch (e) { return null; }
@@ -69,12 +69,12 @@ export function overlayAppinfo (stockText: string): Json | null {
 /** The webapp-mgr launchApp request; `asString` is the form older webapp-mgr versions may expect (the description as text). */
 export function launchRequest (appDesc: Json, asString: boolean): string {
 	const desc: Json = {...appDesc, folderPath: DIR + '/overlay'};
-	return JSON.stringify({appDesc: asString ? JSON.stringify(desc) : desc, parameters: {}, launchingAppId: '', launchingProcId: '', instanceId: 'hearth-standin'});
+	return JSON.stringify({appDesc: asString ? JSON.stringify(desc) : desc, parameters: {}, launchingAppId: '', launchingProcId: '', instanceId: 'ember-standin'});
 }
 
 export const STANDIN_SH = `#!/bin/sh
-# Hearth probe (tests 49-52): stand-in for LG's native Home program. The test mounts this file over that program (RAM only).
-# SAM starts it as Home; it asks webapp-mgr to open Hearth's copy as com.webos.app.home, and stays running so the Home key
+# Ember probe (tests 49-52): stand-in for LG's native Home program. The test mounts this file over that program (RAM only).
+# SAM starts it as Home; it asks webapp-mgr to open Ember's copy as com.webos.app.home, and stays running so the Home key
 # arrives as a "relaunch" event. Three refusals in a row: LG's Home is put back (undo.sh). Idea: cleanyourtv-WebOS (MIT).
 export PATH=/usr/bin:/usr/sbin:/bin:/sbin:$PATH
 D=/media/developer/launcher-standin
@@ -131,7 +131,7 @@ while :; do sleep 60; done
 `;
 
 export const UNDO_SH = `#!/bin/sh
-# Hearth probe (tests 49-52): takes the stand-in away and puts LG's Home back. $1: test, or auto (timer, three refusals).
+# Ember probe (tests 49-52): takes the stand-in away and puts LG's Home back. $1: test, or auto (timer, three refusals).
 export PATH=/usr/bin:/usr/sbin:/bin:/sbin:$PATH
 D=/media/developer/launcher-standin
 LOG=/tmp/launcher-standin.log

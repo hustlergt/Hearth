@@ -8,8 +8,8 @@
 import {log} from './log';
 import {startDelay, TIER2_MS} from './startup';
 
-const ID_KEY = 'hearth-bundled-id-v1';
-const DATA_KEY = 'hearth-bundled-data-v1';
+const ID_KEY = 'ember-bundled-id-v1';
+const DATA_KEY = 'ember-bundled-data-v1';
 const MAX_CHARS = 1600000;       // about 1.2 MB of picture; the largest bundled photo is 0.85 MB
 
 let memo: {id: string; data: string | null} | null = null;

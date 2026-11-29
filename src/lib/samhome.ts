@@ -60,13 +60,13 @@ export function installSamHome (): Promise<SamOutcome> {
 }
 
 export interface SamReapplied extends SamOutcome {
-	/** it cannot work on this TV (or Hearth is no longer there): turn the setting off */
+	/** it cannot work on this TV (or Ember is no longer there): turn the setting off */
 	fatal: boolean;
 	/** the Homebrew service did not answer yet (just after the TV starts): try again later, change nothing */
 	unreachable?: boolean;
 }
 
-/** After a TV start or when Hearth opens: rewrites the two files if they are from an older Hearth (nothing is
+/** After a TV start or when Ember opens: rewrites the two files if they are from an older Ember (nothing is
  *  switched), then lets the script check that the stand-in is in place. Cheap when it is. */
 export function reapplySamHome (): Promise<SamReapplied> {
 	if (!isWebOS()) return Promise.resolve({result: 'failed', detail: tt('homehook.notRunningOnATv'), fatal: false});

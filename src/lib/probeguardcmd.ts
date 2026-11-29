@@ -1,8 +1,8 @@
 // Probe tests 45-48 (Tests tab only, 2.0.3 L2 probe): facts for a boot guard on webOS 3.4 TVs, where starting on the
-// Hearth input can hang the TV at the logo. The guard idea: at start-up, retry Hearth; if it fails, delete the Hearth
+// Ember input can hang the TV at the logo. The guard idea: at start-up, retry Ember; if it fails, delete the Ember
 // input, show an OK pop-up, and ideally switch to another input. Open questions these tests answer on a real TV:
 // 45 which input/power methods answer; 46 does a system pop-up show; 47 can another input be started; 48 does
-// deleting the Hearth input (while on it) change the TV's last input. (Start-up scripts and their uptime: tests 39-41.)
+// deleting the Ember input (while on it) change the TV's last input. (Start-up scripts and their uptime: tests 39-41.)
 
 import {APP_ID} from '../config/constants';
 
@@ -21,12 +21,12 @@ export const FACTS_COMMAND = [
 	SEND,
 	'echo "up=$(cut -d\' \' -f1 /proc/uptime)"',
 	'echo "starfish=$(head -n 1 /etc/starfish-release 2>/dev/null)"',
-	'echo "hearth input listed: $($SEND -n 1 luna://com.webos.service.eim/getAllInputStatus \'{}\' 2>&1 | grep -c \'' + APP_ID + '\')"',
+	'echo "ember input listed: $($SEND -n 1 luna://com.webos.service.eim/getAllInputStatus \'{}\' 2>&1 | grep -c \'' + APP_ID + '\')"',
 	...READ_METHODS.map((m) => `echo "${m.replace('luna://com.webos.service.', '')}: $($SEND -n 1 '${m}' '{}' 2>&1 | ${CUT})"`)
 ].join('; ');
 
-const ALERT = JSON.stringify({sourceId: APP_ID, message: 'Hearth test pop-up. Press OK.', buttons: [{label: 'OK'}], isSysReq: true});
-const TOAST = JSON.stringify({sourceId: APP_ID, message: 'Hearth test toast'});
+const ALERT = JSON.stringify({sourceId: APP_ID, message: 'Ember test pop-up. Press OK.', buttons: [{label: 'OK'}], isSysReq: true});
+const TOAST = JSON.stringify({sourceId: APP_ID, message: 'Ember test toast'});
 
 /** Tries the alert; if refused, a plain toast; prints both answers. */
 export const ALERT_COMMAND = [
@@ -45,7 +45,7 @@ export const launchCommand = (id: string): string => [
 	`echo "in front: $($SEND -n 1 luna://com.webos.applicationManager/getForegroundAppInfo '{}' 2>&1 | ${CUT})"`
 ].join('; ');
 
-/** Last-input facts before and after deleting the Hearth input (the delete call is the app's own, tvinput.ts). */
+/** Last-input facts before and after deleting the Ember input (the delete call is the app's own, tvinput.ts). */
 export function deleteCommand (removeInputCommand: string): string {
 	const read = (w: string): string => `echo "${w} last: $($SEND -n 1 luna://com.webos.service.eim/getLastInput '{}' 2>&1 | ${CUT}) | current: $($SEND -n 1 luna://com.webos.service.eim/getCurrentInput '{}' 2>&1 | ${CUT}) | listed: $($SEND -n 1 luna://com.webos.service.eim/getAllInputStatus '{}' 2>&1 | grep -c '${APP_ID}')"`;
 	return [SEND, read('before'), `echo "delete: $(${removeInputCommand} | ${CUT})"`, 'sleep 2', read('after')].join('; ');

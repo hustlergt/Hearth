@@ -24,7 +24,7 @@ VFIX="${VFIX:-/tmp/launcher-verify-fix}"             # holds the time a check la
 FRONT_URI="luna://com.webos.applicationManager/getForegroundAppInfo"
 HOME_PATTERN='*"appId":"com.webos.app.home"*'
 # webOS 4.x: Home opens LG's full-screen overlay (com.webos.app.fullhome) instead. It is usually shown over the app in
-# front without becoming it (then only "Set Hearth as the TV's Home app" helps), but where the TV does report it, it is
+# front without becoming it (then only "Set Ember as the TV's Home app" helps), but where the TV does report it, it is
 # handled like LG Home. (PR #18, Obednal97)
 FULLHOME_PATTERN='*"appId":"com.webos.app.fullhome"*'
 LAUNCHER_PATTERN="*\"appId\":\"$LAUNCHER_ID\"*"
@@ -38,7 +38,7 @@ BAR_ON_LAUNCHER="*\"foregroundId\":\"$LAUNCHER_ID\"*"
 
 log () { { read _up _ < /proc/uptime; } 2>/dev/null; echo "$(date '+%H:%M:%S') up=${_up%%.*}s watcher: $*" >> "$LOG"; }   # P70e: no extra process for the uptime
 
-# "Keep Hearth ready" (on; its own script makes the file) makes every opening that starts the launcher ask for keepAlive,
+# "Keep Ember ready" (on; its own script makes the file) makes every opening that starts the launcher ask for keepAlive,
 # so the TV keeps the launcher in memory when another app is opened (P69, one switch since P73).
 KEEP_FLAG="${KEEP_FLAG:-/media/developer/launcher-keepready/on}"
 # P70e: the clock and the log note use shell built-ins only (no extra process while the hand-over is running).

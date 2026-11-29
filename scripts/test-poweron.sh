@@ -7,7 +7,7 @@ check () { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1 (got '$2'
 check "guard.sh is valid shell" "$(sh -n "$S/guard.sh" && echo ok)" "ok"
 
 sum () { md5sum "$1" | cut -d ' ' -f 1; }
-# a fake TV: LG's file, Hearth's copy of it with its notes, the start-up link, Hearth installed
+# a fake TV: LG's file, Ember's copy of it with its notes, the start-up link, Ember installed
 reset () {
     rm -rf "$T/dir" "$T/launcher" "$T/prefs" "$T/etc" "$T/init.d" "$T/loaded" "$T/log"
     mkdir -p "$T/dir" "$T/launcher" "$T/prefs" "$T/etc" "$T/init.d"
@@ -31,7 +31,7 @@ check "network wake-ups too: noted in what was loaded" "$(guard check; cat "$T/l
 youtube.leanback.v4+network"
 
 reset; rm -rf "$T/launcher"
-check "Hearth uninstalled: the copy is removed" "$(guard check)" "removed: no launcher"
+check "Ember uninstalled: the copy is removed" "$(guard check)" "removed: no launcher"
 check "the TV loaded it this time (noted)" "$(cat "$T/loaded")" "youtube.leanback.v4"
 check "the copy is gone, so the next start is the TV's own" "$(there "$T/prefs/bootd.json")" "no"
 check "the check removes its link" "$(there "$T/init.d/45-launcher-poweron")" "no"
@@ -46,7 +46,7 @@ check "and so is the check" "$(there "$T/init.d/45-launcher-poweron")" "no"
 reset; echo '{"someone":"else"}' > "$T/prefs/bootd.json"
 check "the copy was changed by someone else: left alone" "$(guard check)" "not ours"
 check "it is still there, as they left it" "$(cat "$T/prefs/bootd.json")" '{"someone":"else"}'
-check "the TV did not load Hearth's choice" "$(cat "$T/loaded")" "stock"
+check "the TV did not load Ember's choice" "$(cat "$T/loaded")" "stock"
 check "the check removes only itself" "$(there "$T/init.d/45-launcher-poweron")$(there "$T/dir")" "nono"
 
 reset; rm -f "$T/prefs/bootd.json"
@@ -63,7 +63,7 @@ check "it is gone" "$(there "$T/prefs/bootd.json")" "no"
 check "nothing loaded" "$(cat "$T/loaded")" "stock"
 
 reset; { echo 0123456789abcdef0123456789abcdef; sum "$T/prefs/bootd.json"; } > "$T/dir/override.md5"
-check "two sums noted (a change being finished): still Hearth's copy" "$(guard check)" "in place: youtube.leanback.v4"
+check "two sums noted (a change being finished): still Ember's copy" "$(guard check)" "in place: youtube.leanback.v4"
 check "and the log says it is in place" "$(grep -c 'in place' "$T/log")" "1"
 
 reset

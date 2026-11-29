@@ -1,5 +1,5 @@
 // The icon cache is keyed by the icon file's path, and an app update often keeps the path while
-// changing the picture. So next to each cached icon Hearth remembers the file's size and change
+// changing the picture. So next to each cached icon Ember remembers the file's size and change
 // time ("stamp"), read for every icon with one `stat` command, and an icon whose stamp changed is
 // read again. Pure (no imports from the app), so it can be tested on its own.
 

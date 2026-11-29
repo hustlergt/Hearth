@@ -19,26 +19,26 @@ or app drawer open, the clock and the home rows disappear: Home gets `screen--aw
 (`screen !== 'home'`, e.g. Settings), not while an overlay is up. Pass a separate prop (e.g. `hidden`) from `src/app.tsx`;
 Classic keeps today's behaviour. Done: under tvOS the rows and clock show, dimmed, behind all four overlays; Classic identical.
 
-**A2. Choosing the tvOS preset in a running session does not make Up open the Control Center until Hearth restarts.**
+**A2. Choosing the tvOS preset in a running session does not make Up open the Control Center until Ember restarts.**
 Reproduce: Settings → Look → Preset → tvOS (sets `controlCenter: 'up'`), Back to Home, Up on the top row: nothing. After a page
 reload, Up opens it. The wiring looks right (`onControl={config.controlCenter === 'up' ? openControl : undefined}` in
 `app.tsx`, `controlRef` in `Home.tsx`), so find the real cause first (check whether changing *Open Control Center with* in
 Settings → System has the same problem). Done: the change applies at once, with a test where the logic allows.
 
-**A3. Version line overlaps the Apps & Sources grid.** In the tvOS look the "Hearth 2.1.5 … · Root: …" line
+**A3. Version line overlaps the Apps & Sources grid.** In the tvOS look the "Ember 2.1.5 … · Root: …" line
 (`.settings__about`) sits on the last row's two-line labels (e.g. "LG Content Store") in Settings → Apps & Sources. Done:
 nothing overlaps on any tab at 1920×1080 (e.g. end the grid's viewport above the line under `.look-tvos`, or hide the line on
 grid tabs in the tvOS look; the version is also in System → Check for updates).
 
 **A4. The card-art queue polls every 2 s while an app is in front.** `src/lib/cardart.ts` around line 621: when
-`document.hidden`, the job is put back and `next` runs again in 2 s, for as long as the app stays in front (hours). Hearth's rule
+`document.hidden`, the job is put back and `next` runs again in 2 s, for as long as the app stays in front (hours). Ember's rule
 is to go quiet in the background. Done: the queue pauses while hidden and resumes on `visibilitychange`; extend
 `scripts/test-cardart.mjs` if the logic is testable.
 
 **A5. Screen saver caption always says "Photos from USB" and always uses a 24-hour clock.** `src/screensaver/main.qml`
 (~line 699, and `clockText` with `"HH:mm"`). Photos on the TV's own storage are not from USB; a 12-hour user gets 24-hour time.
 Fix: `screensaver.sh` already knows the source path: pass the caption text ("Photos from USB" for `/tmp/usb/*` or
-`/media/usb*` paths, "Your photos" otherwise) and the clock format (Hearth's 12/24 h setting; "same as the TV" may fall back to
+`/media/usb*` paths, "Your photos" otherwise) and the clock format (Ember's 12/24 h setting; "same as the TV" may fall back to
 24 h) through the same `sed` placeholders. Bump `SAVER_VERSION` in `src/lib/screensavercmd.ts`. Keep `scripts/test-screensaver.sh`
 passing (extend it for the new placeholders).
 
@@ -84,8 +84,8 @@ the old value back. Extend `scripts/test-lookpreset.mjs`.
   the text.
 - The bottom third of the panel is empty. Size the panel to its content (top 60, height auto) with "Back closes this panel."
   under the grid, or put the weather line there when weather is on. No empty slab.
-- "Hearth Settings" wraps to two lines while the other tiles have a one-line title plus a value line; use "Settings" as the
-  title (the value line can say "Hearth").
+- "Ember Settings" wraps to two lines while the other tiles have a one-line title plus a value line; use "Settings" as the
+  title (the value line can say "Ember").
 - The panel slides in but just vanishes on close; slide it out (transform, 200 ms) before unmounting.
 
 **B7. App switcher.**
@@ -101,14 +101,14 @@ animation.
 **B9. Wording.**
 - Look → "Restore my settings from before the update": say what it does: "Restore my Classic look" with the detail "Brings back
   the look you had before choosing tvOS. Used once."
-- Settings footer reads "Hearth 2.1.5 Transit edition" on the tvOS build: leave the version alone (the update check uses it) but
-  make sure nothing user-facing calls this build "Transit edition" where "tvOS" is meant.
+- Settings footer reads "Ember 2.1.5" on the tvOS build: leave the version alone (the update check uses it) but
+  make sure nothing user-facing calls this build by an edition name where "tvOS" is meant.
 
 ## C. Backend and storage
 
 **C1. Own card pictures live inside the main settings JSON.** `appEdits[id].cardData` / `sourceEdits[id].cardData` are up to
 90 000 characters each and the whole config is rewritten on every settings change; ten pictures make each save ~1 MB. Move
-`cardData` to its own store key (e.g. `hearth-own-cards-v1`, `{key: dataUri}`), written only when a picture changes, read once
+`cardData` to its own store key (e.g. `ember-own-cards-v1`, `{key: dataUri}`), written only when a picture changes, read once
 at start; migrate existing `cardData` out of the config on load (keep reading it once for old configs); add the key to the
 storeguard thinking (`src/lib/storeguard.ts`: own pictures are the user's work, free them last, never silently). Keep
 `ownCardsFrom` / `setOwnCards` working. Tests: migration and round trip in `scripts/test-cardart.mjs` or `test-settings.mjs`.

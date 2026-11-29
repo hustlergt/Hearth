@@ -1,8 +1,8 @@
 import {t as tt} from '../i18n';
-// Settings → Look → "When Home is pressed": where the highlight lands when Hearth comes back to the front.
-// 'first' is the first tile (as always); 'last' is the app or input last opened from Hearth.
+// Settings → Look → "When Home is pressed": where the highlight lands when Ember comes back to the front.
+// 'first' is the first tile (as always); 'last' is the app or input last opened from Ember.
 // The tile opened last is noted when it is opened (one small localStorage entry of its own, so it is still
-// known when the TV starts Hearth afresh) and read when Hearth is shown again: no timers, no TV calls.
+// known when the TV starts Ember afresh) and read when Ember is shown again: no timers, no TV calls.
 
 export type HomeFocus = 'first' | 'last';
 export const HOME_FOCUS_IDS: readonly HomeFocus[] = ['first', 'last'];

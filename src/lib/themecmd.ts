@@ -5,7 +5,7 @@
 import type {ThemeData} from './themefile';
 
 export const THEME_FOLDER = '/media/developer/themes';
-export const THEME_WORK = '/tmp/hearth-theme';
+export const THEME_WORK = '/tmp/ember-theme';
 export const THEME_STORE = '/media/developer/launcher-theme';
 /** the manifest is read through exec in one piece: at most this many bytes (+1 to notice a bigger one) */
 export const MANIFEST_READ = 3 * 1024 * 1024;

@@ -1,5 +1,5 @@
 // P97: a tiny zip writer (entries stored, not compressed) for the theme base file. Pure; no dependencies.
-// Output is a plain zip that `unzip`, busybox unzip and Hearth's own theme loader read.
+// Output is a plain zip that `unzip`, busybox unzip and Ember's own theme loader read.
 
 export interface ZipFile {
 	name: string;

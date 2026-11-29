@@ -1,5 +1,5 @@
 // H3a: after a TV boot the highlight starts on the first app, not on the app opened last (Settings -> Look -> When Home is pressed).
-// The page cannot tell a TV boot from a later reload by itself. Hearth writes the marker file /tmp/hearth-opened (the TV clears /tmp
+// The page cannot tell a TV boot from a later reload by itself. Ember writes the marker file /tmp/ember-opened (the TV clears /tmp
 // at every boot) the first time it opens an app; a page start that finds no marker means "no app opened since the TV started", so the
 // first app is the highlight until one is opened. One tiny read per page start (retried while the Homebrew service is not up yet,
 // only with *last app opened* set), one tiny write per page start that opens an app. Never throws.
@@ -8,7 +8,7 @@ import {exec} from './apps';
 import {isWebOS} from './luna';
 
 export const COLD_DELAYS = [0, 5000, 15000, 30000, 60000];   // the Homebrew exec answers only from about up=45 s
-export const MARKER_FILE = '/tmp/hearth-opened';
+export const MARKER_FILE = '/tmp/ember-opened';
 export const READ_COMMAND = `test -e ${MARKER_FILE} && echo 1 || echo 0`;
 export const WRITE_COMMAND = `touch ${MARKER_FILE}`;
 

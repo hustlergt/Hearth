@@ -1,12 +1,13 @@
 #!/bin/sh
+# launcher-script-v2: the app writes this file again when an installed copy lacks this mark (src/lib/scriptsynccmd.ts); bump it with SCRIPT_MARK.
 # Start-up check for "When the TV turns on, open..." (Settings, Options). Written to the TV by the launcher (rooted TVs
 # only); nothing to copy by hand. See README.md in this folder.
 #
 # That setting writes /var/luna/preferences/bootd.json, a copy of the TV's /etc/palm/bootd.json that sends the power
 # button to the chosen app. The TV's boot daemon reads it when it starts. At each start this script:
-#   1. notes in $LOADED which app bootd has just loaded ("<app>", "<app>+network", "stock" for none), so Hearth can say
+#   1. notes in $LOADED which app bootd has just loaded ("<app>", "<app>+network", "stock" for none), so Ember can say
 #      when a restart is needed;
-#   2. if Hearth is uninstalled, removes the copy (the TV is back to its own behaviour from the next start);
+#   2. if Ember is uninstalled, removes the copy (the TV is back to its own behaviour from the next start);
 #   3. if a software update changed the TV's own file, removes the copy too, so an old copy never hides the new file;
 #   4. if the copy was changed or removed by someone else, leaves it and removes only itself.
 # Nothing waits and nothing keeps running.
@@ -25,7 +26,7 @@ LOG="${LOG:-/tmp/launcher-poweron.log}"
 
 log () { echo "$(date '+%H:%M:%S') poweron: $*" >> "$LOG"; }
 sum () { md5sum "$1" 2>/dev/null | cut -d ' ' -f 1; }
-# the copy is one Hearth wrote: its sum is noted (two are noted while a change is being finished)
+# the copy is one Ember wrote: its sum is noted (two are noted while a change is being finished)
 ours () { [ -f "$OVERRIDE" ] && [ -s "$OVERRIDE" ] && grep -qx "$(sum "$OVERRIDE")" "$DIR/override.md5" 2>/dev/null; }
 leave () { rm -f "$LINK"; rm -rf "$DIR"; }
 
@@ -37,7 +38,7 @@ check () {
         echo "removed: empty"; return 0
     fi
     # what bootd read a moment ago, taken from the copy itself: the power button's app, and whether network wake-ups go
-    # to it too (Hearth writes one key per line)
+    # to it too (Ember writes one key per line)
     app=$(sed -n 's/.*"remoteKey": *"\([^"]*\)".*/\1/p' "$OVERRIDE" 2>/dev/null | head -n 1)
     case "$app" in ""|*[!A-Za-z0-9._-]*) app="" ;; esac
     net=$(sed -n 's/.*"wakeOnWiFi": *"\([^"]*\)".*/\1/p' "$OVERRIDE" 2>/dev/null | head -n 1)
@@ -45,17 +46,17 @@ check () {
     if ours && [ -n "$app" ]; then echo "$app$extra" > "$LOADED"; else echo stock > "$LOADED"; fi
 
     if ! ours; then
-        log "the start-up file is not Hearth's any more: left alone"
+        log "the start-up file is not Ember's any more: left alone"
         leave; echo "not ours"; return 0
     fi
     if [ ! -f "$LAUNCHER/appinfo.json" ]; then
         rm -f "$OVERRIDE"; leave
-        log "Hearth is not installed: the TV opens its last input again from the next start"
+        log "Ember is not installed: the TV opens its last input again from the next start"
         echo "removed: no launcher"; return 0
     fi
     if [ "$(sum "$STOCK")" != "$(cat "$DIR/stock.md5" 2>/dev/null)" ]; then
         rm -f "$OVERRIDE"; leave
-        log "the TV's own start-up file changed (software update?): Hearth's copy removed, choose the app again in Hearth"
+        log "the TV's own start-up file changed (software update?): Ember's copy removed, choose the app again in Ember"
         echo "removed: stock changed"; return 0
     fi
     log "in place: the TV opens $app when it is switched on${extra:+ (network wake-ups too)}"

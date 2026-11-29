@@ -21,8 +21,8 @@ const SAMPLE = 64;
 // v2 (P8d): made cards start from the app's brand colour (iconColor) when it has one.
 // v3 (design review): an icon with its own solid background keeps that colour (no box inside the card), and the icon's empty
 // margin is trimmed so the logo itself is fitted (TV icons are 130 px with wide padding, so logos came out small).
-export const CARD_STORE_KEY = 'hearth-cardart-v3';
-const OLD_STORE_KEYS = ['hearth-cardart-v1', 'hearth-cardart-v2'];
+export const CARD_STORE_KEY = 'ember-cardart-v3';
+const OLD_STORE_KEYS = ['ember-cardart-v1', 'ember-cardart-v2'];
 /** the trimmed logo's largest size on the made card, shares of the card width and height */
 export const LOGO_MAX_W = 0.62;
 export const LOGO_MAX_H = 0.5;
@@ -631,7 +631,7 @@ export function whenVisible (doc: {hidden: boolean; addEventListener: (t: string
 function next (): void {
 	const job = queue.shift();
 	if (!job) { busy = false; return; }
-	if (typeof document !== 'undefined' && document.hidden) { queue.unshift(job); whenVisible(document, next); return; }   // an app is in front: pause until Hearth is shown again (`busy` stays set, so nothing else starts the queue)
+	if (typeof document !== 'undefined' && document.hidden) { queue.unshift(job); whenVisible(document, next); return; }   // an app is in front: pause until Ember is shown again (`busy` stays set, so nothing else starts the queue)
 	const id = `${job.key}|${job.tile}`;
 	const finish = (entry: string | null) => {
 		if (entry) { mem[job.key] = entry; remember(job.key, entry); }

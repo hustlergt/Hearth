@@ -1,5 +1,5 @@
-// Probe tests 53-55 (Tests tab only, 2.0.3 V probe): can Hearth's own helper service (no root, the SSAP helper) see the remote's
-// key events, and open Hearth when Home is pressed? A separate no-root Home helper (Razdva122's clean-your-tv-lg-webos) works
+// Probe tests 53-55 (Tests tab only, 2.0.3 V probe): can Ember's own helper service (no root, the SSAP helper) see the remote's
+// key events, and open Ember when Home is pressed? A separate no-root Home helper (Razdva122's clean-your-tv-lg-webos) works
 // that way. Pure parts only: the answer of the service's `evdev` method turned into text.
 
 type Json = Record<string, unknown>;
@@ -44,7 +44,7 @@ export function eventsText (r: EvdevReply): string {
 		: 'no key events';
 	const home = codes.some((c) => HOME_CODES.indexOf(Number(c)) >= 0);
 	const launch = r.launch
-		? (r.launch.ok ? `; Hearth was asked to open ${r.launch.ms} ms after Home and the TV accepted` : r.launch.pending ? '; the launch request got no answer' : `; the launch failed: ${r.launch.error || '?'}`)
+		? (r.launch.ok ? `; Ember was asked to open ${r.launch.ms} ms after Home and the TV accepted` : r.launch.pending ? '; the launch request got no answer' : `; the launch failed: ${r.launch.error || '?'}`)
 		: '';
 	return `listened to ${(r.watched || []).join(', ') || 'nothing'}; ${keys}${home ? '' : '; NO Home key seen'}${launch}`;
 }

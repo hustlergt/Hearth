@@ -65,7 +65,7 @@ export const TRANSIT_OPACITY_VALUES: readonly number[] = [0, 10, 20, 30, 40, 50,
 export const TRANSIT_LEFT_VALUES: readonly number[] = steps(0, 100, 2);
 export const TRANSIT_TOP_VALUES: readonly number[] = steps(0, 90, 2);
 export const TRANSIT_COLOR_IDS: readonly string[] = ['station', 'lines', 'widget'].concat(PLAIN_COLOR_IDS);
-/** Only fonts shipped with Hearth ('tv' is the TV's own font, not bundled) */
+/** Only fonts shipped with Ember ('tv' is the TV's own font, not bundled) */
 export const TRANSIT_FONT_IDS: readonly string[] = ['clock'].concat(BUILTIN_FONT_IDS.filter((id) => id !== 'tv'));
 
 function steps (min: number, max: number, step: number): number[] {

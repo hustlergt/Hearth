@@ -1,6 +1,6 @@
 // Boot guard, part S3c (2.0.3): the page side. webOS 3 only (legacy bundle), rooted TVs only. Puts the guard on the TV
-// when "Add Hearth as a TV input" or "When the TV turns on, open..." is switched on, takes it away when both are off,
-// tells the guard that Hearth reached its screen, and reads the boot trace for the Debug report. The decisions are in
+// when "Add Ember as a TV input" or "When the TV turns on, open..." is switched on, takes it away when both are off,
+// tells the guard that Ember reached its screen, and reads the boot trace for the Debug report. The decisions are in
 // bootguardflow.ts, the commands in bootguardsh.ts, the start-up script in src/bootguard/guard.sh.
 
 import guardSh from '../bootguard/guard.sh?raw';
@@ -35,10 +35,10 @@ export function noteGuardChange (change: GuardChange): Promise<boolean> {
 }
 
 /** ok: nothing more to do (or nothing to do here). reverted: the guard switched the rows off after boots that never
- *  reached Hearth (tell the user). unreachable: the Homebrew service did not answer (often not up yet): try later. */
+ *  reached Ember (tell the user). unreachable: the Homebrew service did not answer (often not up yet): try later. */
 export type GuardStart = 'ok' | 'reverted' | 'unreachable';
 
-/** Hearth shows: sets the guard's count back to 0 (only when the guard is on and counted a boot), and reports a revert once. */
+/** Ember shows: sets the guard's count back to 0 (only when the guard is on and counted a boot), and reports a revert once. */
 export function guardAtStart (): Promise<GuardStart> {
 	if (!here()) return Promise.resolve('ok');
 	return exec(READ_MARKER_COMMAND, 6000).then((text): Promise<GuardStart> => {

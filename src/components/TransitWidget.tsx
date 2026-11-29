@@ -189,7 +189,7 @@ export function TransitWidget ({config, clock, theme, paused, shift, onStation, 
 		return () => window.clearInterval(timer);
 	}, [cycling, config.cycleSec, paused, toggle]);
 
-	// Long destinations slide to their end and back. Driven from script (Hearth's legacy CSS engine drops @keyframes, so a CSS
+	// Long destinations slide to their end and back. Driven from script (Ember's legacy CSS engine drops @keyframes, so a CSS
 	// animation would not move on webOS 3.x): the offsets are written straight onto the elements, without redrawing the board;
 	// the widths are measured about once a second; with nothing too long, it only looks again each second.
 	const rootRef = useRef<HTMLDivElement>(null);

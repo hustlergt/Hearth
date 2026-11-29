@@ -76,6 +76,6 @@ eq([r.stopped, r.ended, readFileSync(join(root, 'lunaargs'), 'utf8'), existsSync
 
 // the launch command writes the script and starts it (fake TV: setsid missing -> plain background)
 const launch = h.installLaunch(target);
-eq([launch.indexOf("<<'HEARTH_EOF'") > 0, launch.indexOf('\nHEARTH_EOF\n') > 0, /echo started$/.test(launch)], [true, true, true], 'launch: heredoc and detached start');
+eq([launch.indexOf("<<'EMBER_EOF'") > 0, launch.indexOf('\nEMBER_EOF\n') > 0, /echo started$/.test(launch)], [true, true, true], 'launch: heredoc and detached start');
 console.log(fail ? `\n${fail} FAILED` : '\nall ok');
 process.exit(fail ? 1 : 0);

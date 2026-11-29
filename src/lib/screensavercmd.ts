@@ -10,7 +10,7 @@ import {t as tt} from '../i18n';
 export {lastLine, parseExit, withStatus};
 
 /** Bump when the script or the QML change: the launcher then rewrites the installed copy. */
-export const SAVER_VERSION = '24';
+export const SAVER_VERSION = '25';
 export const SAVER_DIR = '/media/developer/launcher-screensaver';
 export const SAVER_LINK = '/var/lib/webosbrew/init.d/49-launcher-screensaver';
 
@@ -45,9 +45,9 @@ export interface SaverSettings {
 	aerialQuality?: string;
 	/** Aerial: the place names over the video (default on) */
 	aerialText?: boolean;
-	/** Hearth's language, for the place names (English when there are none in it) */
+	/** Ember's language, for the place names (English when there are none in it) */
 	lang?: string;
-	/** the corner texts' clock: Hearth's 12 or 24 hour setting ("same as the TV" is 24) */
+	/** the corner texts' clock: Ember's 12 or 24 hour setting ("same as the TV" is 24) */
 	hour12?: boolean;
 }
 

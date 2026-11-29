@@ -83,7 +83,7 @@ function listViaCatalog (): Promise<AppEntry[]> {
 
 // ---------- provider 3 (experimental): the TV's remote-control service, no root ----------
 
-const SSAP_ICONS_KEY = 'hearth-ssap-icons-v1';
+const SSAP_ICONS_KEY = 'ember-ssap-icons-v1';
 
 /** Icon addresses the page has already loaded once (P85): never probed again, so a refresh after boot needs no waiting. */
 function readGoodIcons (): Record<string, number> {

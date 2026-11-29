@@ -1,12 +1,12 @@
 #!/bin/sh
-# Hearth: stop LG's preloading of chosen apps. Written to the TV by the launcher; nothing to copy by hand.
+# Ember: stop LG's preloading of chosen apps. Written to the TV by the launcher; nothing to copy by hand.
 #
 # What it does: LG's preload manager keeps some apps loaded in the background so they open fast. Its list is the
 # configd value com.webos.service.preloadmanager.supportAppList. Two calls change it, and both are used:
 #   - configd setConfigs with the whole list (apps switched off get isEnabled false): read by the preload manager at
 #     its next start and kept across restarts of the TV;
 #   - the preload manager's setPreloadPolicy for one app: acts at once, lost when the manager restarts, so it is
-#     sent again at every start of the TV (the start-at-boot link) and when Hearth opens.
+#     sent again at every start of the TV (the start-at-boot link) and when Ember opens.
 # Nothing is ever closed (an app closed from outside has left HDMI unable to open on some TVs until a restart).
 # The launcher builds the JSON; this script only moves files and calls luna-send. Method and research: Glasshouse
 # (Rory Gallagher, MIT), server/lib/preload.js; the code here is our own.
@@ -21,7 +21,7 @@
 #        sh preload.sh apply           tell the manager again about every id in off.txt. Prints result=ok.
 #        sh preload.sh restore         put LG's list back (lg.json), tell the manager, remove the link and the files.
 #        sh preload.sh boot            (also: as run from the startup folder) apply after a start, in the background; if
-#                                       Hearth is no longer installed, put LG's list back and delete our own files.
+#                                       Ember is no longer installed, put LG's list back and delete our own files.
 #        sh preload.sh status          one word per line: switched-off (if any), linked.
 
 DIR="${DIR:-/media/developer/launcher-preload}"
@@ -117,11 +117,11 @@ cmd_restore () {
 }
 
 boot_job () {
-    # the app storage can be slow to appear at start-up: look a few times before deciding Hearth is gone
+    # the app storage can be slow to appear at start-up: look a few times before deciding Ember is gone
     rounds=0
     while [ ! -f "$LAUNCHER/appinfo.json" ] && [ "$rounds" -lt 6 ]; do $NAP 5; rounds=$((rounds + 1)); done
     if [ ! -f "$LAUNCHER/appinfo.json" ]; then
-        log "Hearth is not installed: putting LG's list back and removing the files"
+        log "Ember is not installed: putting LG's list back and removing the files"
         cmd_restore >/dev/null
         return 0
     fi
@@ -143,7 +143,7 @@ boot_job () {
     return 0
 }
 
-# Hearth's start asks for one apply per TV start: the boot job has already done it (stamp in /tmp), so this is then a no-op
+# Ember's start asks for one apply per TV start: the boot job has already done it (stamp in /tmp), so this is then a no-op
 cmd_once () {
     [ -f "$DONE" ] && { echo result=skipped; return 0; }
     : > "$DONE"

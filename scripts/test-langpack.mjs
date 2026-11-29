@@ -73,8 +73,8 @@ eq(m.t('pref.theme.label'), 'Thema', 'start-up applies the pack that was in use'
 eq(readFileSync(new URL('../docs/languages/en.json', import.meta.url), 'utf8') === baseFileText(), true, 'docs/languages/en.json is the current English table (run node scripts/gen-language-base.mjs)');
 { const b = readBundled(); eq(b.errors, [], 'every pack in docs/languages/packs is valid');
   eq(readFileSync(new URL('../src/config/bundledlanguages.ts', import.meta.url), 'utf8') === indexText(b.list), true, 'src/config/bundledlanguages.ts lists the packs (run node scripts/gen-bundled-languages.mjs)'); }
-store['hearth-langbundled-v1'] = JSON.stringify({code: 'xx', v: '0', strings: {'pref.theme.label': 'Bundled'}});
-m.applyLanguage('xx'); eq([m.t('pref.theme.label'), store['hearth-langactive-v1']], ['Bundled', 'xx'], 'a stored bundled language is applied (older version copy too)');
+store['ember-langbundled-v1'] = JSON.stringify({code: 'xx', v: '0', strings: {'pref.theme.label': 'Bundled'}});
+m.applyLanguage('xx'); eq([m.t('pref.theme.label'), store['ember-langactive-v1']], ['Bundled', 'xx'], 'a stored bundled language is applied (older version copy too)');
 eq(m.bundledReady('xx'), false, 'a bundled copy of another version is stale (refreshed by the app)');
 m.applyLanguage('en'); eq(m.t('pref.theme.label') !== 'Bundled', true, 'English comes back');
 const base = m.validatePack(baseFileText());

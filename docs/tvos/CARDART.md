@@ -24,7 +24,7 @@ that fills the card, instead of the square icon centred on a coloured tile. Othe
    - the icon drawn centred at about 64 % of the card height, keeping its own corners (no mask),
    - no blur, no filters, no shadows baked in.
    Generated off the critical path (after first paint, a few per frame/idle slice), cached in localStorage under a new
-   versioned key (see how `hearth-mono-v3` / `src/lib/monoicon.ts` caches and invalidates by icon stamp/URL), JPEG ~0.85,
+   versioned key (see how `ember-mono-v3` / `src/lib/monoicon.ts` caches and invalidates by icon stamp/URL), JPEG ~0.85,
    and regenerated only when the source icon changes. Respect the storage guard (`src/lib/storeguard.ts`): if the store is
    full, skip caching and fall back to today's look rather than failing.
 
@@ -69,10 +69,10 @@ Card size `CARD_W`×`CARD_H` = 400×250; `cropRect(iw, ih)` gives the centre 16:
   Nothing else to call: app.tsx runs `setOwnCards(ownCardsFrom(config.appEdits, config.sourceEdits))` on every render, which
   bumps `cardVersion()` when the pictures change, so the tiles update.
 - **P8c (theme card pictures)**: call `setThemeCards(map)` with `{appId: dataUri}` (400×250) whenever the theme's cards are known:
-  once at start (read your own kept copy, e.g. a `hearth-theme-cards-v1` entry handled like `themeicons.ts`; add it to the
+  once at start (read your own kept copy, e.g. a `ember-theme-cards-v1` entry handled like `themeicons.ts`; add it to the
   `GIVE_UP_FIRST`/storeguard thinking as needed) and after a theme is loaded; `setThemeCards(null)` when the theme is removed.
   The map is held in memory only; persisting it is P8c's job. Same-content calls are free (no redraw).
-- Made cards: `hearth-cardart-v1` (bump the version in `CARD_STORE_KEY` if the making rules change), freed by storeguard after the
+- Made cards: `ember-cardart-v1` (bump the version in `CARD_STORE_KEY` if the making rules change), freed by storeguard after the
   mono copies and by `setThemeIcons` when theme icons need the room.
 
 ## P8d: the app's own artwork as a per-app choice, and brand colour
@@ -85,7 +85,7 @@ Findings on the user's TV (2026-11-27, read-only): many apps' appinfo.json decla
 - Prime Video and Apple TV `bgImage` = LG's grey placeholder (the same 20464-byte file for both), `iconColor` #0578ff / #000000
 
 Scope:
-1. **Read the fields**: `bgImage` and `iconColor` alongside `largeIcon`/`icon` where Hearth lists apps (src/lib/apps.ts
+1. **Read the fields**: `bgImage` and `iconColor` alongside `largeIcon`/`icon` where Ember lists apps (src/lib/apps.ts
    `LaunchPoint` and the paths that read icons; the launch-points listing may already carry them, otherwise read the app's
    appinfo.json the way icons are read). Keep them on the app entry and in the apps cache (src/lib/appcache.ts serialize /
    deserialize, backwards compatible).

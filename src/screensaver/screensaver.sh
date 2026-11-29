@@ -1,5 +1,5 @@
 #!/bin/sh
-# Hearth screen saver (experimental): photos, animated GIFs and videos. Written to the TV by the launcher; nothing to copy by hand.
+# Ember screen saver (experimental): photos, animated GIFs and videos. Written to the TV by the launcher; nothing to copy by hand.
 #
 # What it does: the TV's own screen saver is a small app (com.webos.app.screensaver) whose picture is drawn by one QML
 # file. This puts a QML file of ours over that one file with a bind mount, so when the TV starts its screen saver (the
@@ -24,7 +24,7 @@
 #   off       switch off: LG's own screen saver is back. Prints removed.
 #   show      start the TV's screen saver now (to try it). Prints shown or failed.
 #   status    one word per line: enabled, mounted, linked.
-#   boot      (also: no argument, as run from the startup folder) apply after a restart, in the background. If Hearth is
+#   boot      (also: no argument, as run from the startup folder) apply after a restart, in the background. If Ember is
 #             no longer installed, this switches itself off and deletes its own files.
 #   diagnose  everything needed to see what is going on.
 #
@@ -35,7 +35,7 @@
 # dimlevel (10 to 80: how dark Dim is, % opacity of the black layer; default 40).
 # recursive (1: a folder's sub-folders are used too, all levels; 0: only the folder itself). There is no limit on the number of items.
 # source may also be @photos (the bundled photos), @video (the built-in video), @photo:photo-NN (one bundled photo) or
-# @aerial (streamed Aerial videos: the list and place names ship with Hearth in saver/aerial; the bundled photos are the
+# @aerial (streamed Aerial videos: the list and place names ship with Ember in saver/aerial; the bundled photos are the
 # fall-back when no clip plays). With @aerial: aerialsrc (apple,amazon,jetson,robin: which feeds; empty = all), aerialq (hd,
 # uhd or hdr: Full HD, 4K SDR, 4K HDR / Dolby Vision; default uhd), aerialtext (1: show the place names), lang (the
 # language of the place names; English when that language has none).
@@ -159,7 +159,7 @@ build_qml () {
     # the caption's second line: a folder on a USB stick says so, photos on the TV's own storage do not
     captiontext="Your photos"
     case "$(setting source)" in /tmp/usb/*|/media/usb*) captiontext="Photos from USB" ;; esac
-    # the clock of the corner texts: Hearth's 12 or 24 hour setting (clock=12; anything else, "same as the TV" too, is 24 hour)
+    # the clock of the corner texts: Ember's 12 or 24 hour setting (clock=12; anything else, "same as the TV" too, is 24 hour)
     clockfmt="HH:mm"; [ "$(setting clock)" = 12 ] && clockfmt="h:mm AP"
     # the settings first (one sed), then the photo list in place of its marker line (no program started per line)
     sed -e "s/__INTERVAL__/$interval/" -e "s/__SHUFFLE__/$shuffle/" -e "s/__DIM__/$dim/" -e "s/__CARE__/$care/" -e "s/__FILL__/$fill/" -e "s/__CAPTION__/$caption/" -e "s/__DIMLEVEL__/$dimlevel/" \
@@ -420,9 +420,9 @@ cmd_off () {
     echo removed
 }
 
-# Hearth is gone (uninstalled without switching this off): nothing of ours stays behind
+# Ember is gone (uninstalled without switching this off): nothing of ours stays behind
 clean_self () {
-    log "Hearth is not installed: removing the screen saver files"
+    log "Ember is not installed: removing the screen saver files"
     rm -f "$LINK" "$FLAG"
     stop_watcher
     unmount_all
@@ -432,7 +432,7 @@ clean_self () {
 
 boot_job () {
     $NAP 20      # nothing here is needed in the first seconds of a start: the Home button work goes first (P52d)
-    # the app storage can be slow to appear at start-up: look a few times before deciding Hearth is gone
+    # the app storage can be slow to appear at start-up: look a few times before deciding Ember is gone
     n=0
     while [ ! -f "$LAUNCHER/appinfo.json" ] && [ "$n" -lt 6 ]; do $NAP 5; n=$((n + 1)); done
     if [ ! -f "$LAUNCHER/appinfo.json" ]; then clean_self; return 0; fi

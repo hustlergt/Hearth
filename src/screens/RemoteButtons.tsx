@@ -5,7 +5,7 @@ import {log} from '../lib/log';
 import {buttonLabel, listedButtons, sameAction, type RemapAction, type RemapConfig} from '../lib/remapcmd';
 import {t as tt} from '../i18n';
 
-/** Something a button can be given: an app, an input, Hearth, mute, nothing, or the TV's own action (null). */
+/** Something a button can be given: an app, an input, Ember, mute, nothing, or the TV's own action (null). */
 export interface RemapTarget {
 	key: string;
 	label: string;
@@ -18,7 +18,7 @@ interface Props {
 	/** the buttons are also set at every TV start (boot link exists) */
 	/** everything a button can do, in the order the list shows it (the TV's own action first) */
 	targets: RemapTarget[];
-	/** the button Hearth was told about after "Press a button" (seq changes with each press) */
+	/** the button Ember was told about after "Press a button" (seq changes with each press) */
 	captured: {name: string; seq: number} | null;
 	/** the master switch is being changed, or a change is being saved */
 	busy: boolean;

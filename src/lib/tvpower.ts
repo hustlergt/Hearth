@@ -25,18 +25,18 @@ export function turnOffTv (): Promise<PowerOutcome> {
 		(e) => direct(why(e)));
 }
 
-const STORE = 'hearth-sleep-v1';
+const STORE = 'ember-sleep-v1';
 
-/** The timer Hearth set, if its time is not up. */
+/** The timer Ember set, if its time is not up. */
 export function readSleep (now = Date.now()): SleepState | null {
 	try { return cleanSleep(JSON.parse(localStorage.getItem(STORE) || 'null'), now); } catch { return null; }
 }
 
 function writeSleep (s: SleepState | null): void {
-	try { if (s) localStorage.setItem(STORE, JSON.stringify(s)); else localStorage.removeItem(STORE); } catch { /* the timer still runs, Hearth only forgets it */ }
+	try { if (s) localStorage.setItem(STORE, JSON.stringify(s)); else localStorage.removeItem(STORE); } catch { /* the timer still runs, Ember only forgets it */ }
 }
 
-/** Sets the timer to `minutes` (0 = off). Needs root: the job runs on the TV, so it keeps going while Hearth is in the background.
+/** Sets the timer to `minutes` (0 = off). Needs root: the job runs on the TV, so it keeps going while Ember is in the background.
  *  Resolves with the state now in force (null = off) and whether the change worked. */
 export function setSleep (minutes: number): Promise<{ok: boolean; state: SleepState | null; detail: string}> {
 	if (!isWebOS()) return Promise.resolve({ok: false, state: readSleep(), detail: 'not a TV'});

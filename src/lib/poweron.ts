@@ -50,7 +50,7 @@ export function setPowerOnApp (appId: string, network = false): Promise<PowerOnO
 		return exec(READ_STOCK_COMMAND, 6000).then((stock) => {
 			let override: string;
 			try { override = buildOverride(stock, appId, network); }
-			catch { throw new Error("the TV's start-up file is not the kind Hearth knows"); }
+			catch { throw new Error("the TV's start-up file is not the kind Ember knows"); }
 			return run(writeSteps(lf(guardSh), override, appId))
 				.then(() => exec(READ_NEW_COMMAND, 6000))
 				.then((written) => {

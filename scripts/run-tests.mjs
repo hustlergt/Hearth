@@ -5,6 +5,8 @@ const TESTS = [
   "node scripts/test-noupdate.mjs",
   "node scripts/test-fitscale.mjs",
   "node scripts/test-storeguard.mjs",
+  "node scripts/test-migrate.mjs",
+  "node scripts/test-scriptsync.mjs",
   "node scripts/test-probestorage.mjs",
   "node scripts/test-probeguard.mjs",
   "node scripts/test-bootguard.mjs",

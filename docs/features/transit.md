@@ -1,6 +1,6 @@
-# Transit: the Basel departure board (Transit edition)
+# Transit: the Basel departure board
 
-> **Transit edition only.** This board is part of an unofficial variant of Hearth, *Hearth 2.1.5 Transit edition*. It is not part of the original Hearth releases.
+> **Ember only.** This board is part of Ember (*Ember 2.1.5*), an unofficial fork of Hearth. It is not part of the original Hearth releases.
 
 The departure board shows the next trams and buses (BVB and BLT) from one or two stops in Basel, with live delays. Find it in **Settings, Transit**. A small live picture of the board sits beside the list, and under it a miniature of the whole screen, so you see where the board sits next to the clock.
 
@@ -8,7 +8,7 @@ The departure board shows the next trams and buses (BVB and BLT) from one or two
 
 ![Settings, Transit: Location 1 with the live preview and the miniature screen](../screenshots/settings-transit-location.jpg)
 
-- **Show the departure board:** off at first. The first time it is on, Hearth looks up the two starting stops, *Basel, Barfüsserplatz* and *Basel, Bahnhof SBB*.
+- **Show the departure board:** off at first. The first time it is on, Ember looks up the two starting stops, *Basel, Barfüsserplatz* and *Basel, Bahnhof SBB*.
 - **Location 1:** the **Stop** (OK opens a search; type at least two letters, the stops appear below), a **Label** shown instead of the stop's name, and three filters: **Lines** (for example `1, 8, N11`), **Direction** (part of a destination, for example `Riehen`; accents do not matter) and **Platform** (for example `C`, useful where one line leaves in both directions).
 
 ![Settings, Transit: the board options](../screenshots/settings-transit-board.jpg)
@@ -30,7 +30,7 @@ With two locations taking turns, press **Up** on the top row of apps: the board 
 
 ## About the data and privacy
 
-The departures come from [transport.opendata.ch](https://transport.opendata.ch), a free service with no account. Hearth sends only the stop's number (and the words you type in the stop search). It asks once a minute while Hearth is in front and the board is on, and waits longer (up to 5 minutes) after a failure. The last answer is kept, so the board shows at once at start; an answer older than 3 hours is not shown. Nothing is asked while the board is off.
+The departures come from [transport.opendata.ch](https://transport.opendata.ch), a free service with no account. Ember sends only the stop's number (and the words you type in the stop search). It asks once a minute while Ember is in front and the board is on, and waits longer (up to 5 minutes) after a failure. The last answer is kept, so the board shows at once at start; an answer older than 3 hours is not shown. Nothing is asked while the board is off.
 
 The line colours are approximate and not official; they can be changed in `src/lib/transitcolors.ts`.
 

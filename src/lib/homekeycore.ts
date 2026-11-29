@@ -1,6 +1,6 @@
-// "Home button opens Hearth" (test build), the part that needs no TV: LG's Home button codes, the Input Hook keybinds
-// file (what is in it, how to add and remove Hearth's entry without touching anyone else's), reading button codes out of
-// Input Hook's log, and the two small things Hearth remembers (what it set, and where detecting started).
+// "Home button opens Ember" (test build), the part that needs no TV: LG's Home button codes, the Input Hook keybinds
+// file (what is in it, how to add and remove Ember's entry without touching anyone else's), reading button codes out of
+// Input Hook's log, and the two small things Ember remembers (what it set, and where detecting started).
 //
 // Input Hook (org.webosbrew.inputhook) keeps its buttons in /home/root/.config/lginputhook/keybinds.json: an object keyed by
 // the button's number, for example {"773": {"action": "launch", "id": "tld.my.customlauncher"}}. It watches the file, so a
@@ -53,7 +53,7 @@ export function isHomeCode (code: number): boolean {
 	return HOME_CODES.some((h) => h.code === code);
 }
 
-/** Buttons that must never be given to Hearth: the arrows, OK, Back and the wheel click move around Hearth itself, and
+/** Buttons that must never be given to Ember: the arrows, OK, Back and the wheel click move around Ember itself, and
  *  Power is not something a Home button should be. Mapping one would make the remote hard to use. */
 const PROTECTED_CODES = [103, 105, 106, 108, 28, 412, 272, 116];
 
@@ -99,16 +99,16 @@ export function parseKeybinds (text: string): Keybinds | null {
 	}
 }
 
-/** P71 (experimental): with "Keep Hearth ready" on, the button runs this small script (it launches Hearth WITH keepAlive,
+/** P71 (experimental): with "Keep Ember ready" on, the button runs this small script (it launches Ember WITH keepAlive,
  *  which the hook's own `launch` action cannot do). The script lives in the key engine's folder. */
 export const OPEN_SCRIPT = '/media/developer/launcher-homekey/open.sh';
 export const OPEN_COMMAND = `sh ${OPEN_SCRIPT}`;
-export const OPEN_MARK = 'open-v2';
-/** P70c: keepAlive is sent only when Hearth is not running. A relaunch of a kept page that carries launch parameters
+export const OPEN_MARK = 'open-v3';
+/** P70c: keepAlive is sent only when Ember is not running. A relaunch of a kept page that carries launch parameters
  *  (keepAlive) made the TV load the page again on every Home press (P70b TV log); a plain launch of a kept page did not. */
 export const OPEN_SCRIPT_TEXT = [
 	'#!/bin/sh',
-	`# ${OPEN_MARK}: Home button: open Hearth. keepAlive only when Hearth is not in memory (Hearth P70c, experimental). Written by Hearth.`,
+	`# ${OPEN_MARK}: Home button: open Ember. keepAlive only when Ember is not in memory (Ember P70c, experimental). Written by Ember.`,
 	'PATH=/usr/sbin:/usr/bin:/sbin:/bin:$PATH',
 	'U=luna://com.webos.applicationManager',
 	'R=$(luna-send -n 1 $U/running \'{}\' 2>/dev/null | tr -d \'\\n\')',
@@ -119,27 +119,29 @@ export const OPEN_SCRIPT_TEXT = [
 	`\t\tluna-send -n 1 $U/launch '{"id":"${APP_ID}","keepAlive":true}' >/dev/null 2>&1 || luna-send -n 1 $U/launch '{"id":"${APP_ID}"}' >/dev/null 2>&1; form=keepAlive ;;`,
 	'esac',
 	`e=$(printf '%s' "$R" | grep -o '{[^{}]*"id":"${APP_ID}"[^{}]*}' | head -n 1 | grep -o '"processid":"[0-9]*"')`,
-	'echo "$(date \'+%H:%M:%S\') up=$(cut -d. -f1 /proc/uptime)s keep: home key: asked for Hearth, $form launch (before: ${e:-not running})" >> /tmp/hearth-keep.log',
+	'echo "$(date \'+%H:%M:%S\') up=$(cut -d. -f1 /proc/uptime)s keep: home key: asked for Ember, $form launch (before: ${e:-not running})" >> /tmp/ember-keep.log',
 	''
 ].join('\n');
 
-/** True for the entry Hearth writes: this button launches Hearth (plain launch, or the keepAlive script). */
-export function isHearthBind (bind: Keybind | undefined | null): boolean {
+/** True for the entry Ember writes: this button launches Ember (plain launch, or the keepAlive script). */
+export function isEmberBind (bind: Keybind | undefined | null): boolean {
 	if (!bind) return false;
 	if (bind.action === 'launch') return bind.id === APP_ID;
 	return bind.action === 'exec' && bind.command === OPEN_COMMAND;
 }
 
 /** Z5: while a key mapper listens, the Home codes that nobody uses are bound to a tiny recorder (test 42's way): the press is
- *  taken by the key engine, so LG Home does not open and Hearth stays; the code is read back from a hits file. */
-export const GUARD_MARK = 'hearth-hkguard';
+ *  taken by the key engine, so LG Home does not open and Ember stays; the code is read back from a hits file. */
+export const GUARD_MARK = 'ember-hkguard';
+/** the name before the rename: a recorder entry or file left behind by an older copy is still recognised and cleaned up */
+export const OLD_GUARD_MARK = 'hearth-hkguard';
 export const GUARD_CODES = [773, 774, 125];
-export const GUARD_HITS = '/tmp/hearth-hkguard.hits';
+export const GUARD_HITS = '/tmp/ember-hkguard.hits';
 export const guardScriptPath = (code: number): string => `/tmp/${GUARD_MARK}-${code}.sh`;
 export const guardScriptText = (code: number): string => `#!/bin/sh\necho ${code} >> ${GUARD_HITS}\n`;
 
 export function isGuardBind (bind: Keybind | undefined | null): boolean {
-	return !!bind && bind.action === 'exec' && bind.command.indexOf(GUARD_MARK) !== -1;
+	return !!bind && bind.action === 'exec' && (bind.command.indexOf(GUARD_MARK) !== -1 || bind.command.indexOf(OLD_GUARD_MARK) !== -1);
 }
 
 /** `binds` without the recorder entries (what the screens and the mapping code see). */
@@ -176,9 +178,9 @@ export function unbind (binds: Keybinds, code: number, restore?: Keybind | null)
 	return next;
 }
 
-/** The buttons (numbers) that currently open Hearth. */
-export function hearthCodes (binds: Keybinds): number[] {
-	return Object.keys(binds).filter((k) => isHearthBind(binds[k])).map(Number).filter(validCode);
+/** The buttons (numbers) that currently open Ember. */
+export function emberCodes (binds: Keybinds): number[] {
+	return Object.keys(binds).filter((k) => isEmberBind(binds[k])).map(Number).filter(validCode);
 }
 
 /** The file's text. ASCII only (the shell write goes through base64 of a plain string). */
@@ -194,7 +196,7 @@ export function sameBind (a: Keybind | undefined, b: Keybind | undefined): boole
 /** What a button does, in a few words. */
 export function describeBind (bind: Keybind | undefined | null): string {
 	if (!bind) return 'nothing';
-	if (isHearthBind(bind)) return tt('homekeycore.opensHearth');
+	if (isEmberBind(bind)) return tt('homekeycore.opensHearth');
 	if (bind.action === 'launch') return tt('homekeycore.opensId', {id: bind.id});
 	if (bind.action === 'replace') return tt('homekeycore.actsAsButtonKeycode', {keycode: bind.keycode});
 	if (bind.action === 'ignore') return tt('homekeycore.isSwitchedOff');
@@ -239,16 +241,16 @@ export function rankDetected (found: DetectedKey[]): DetectedKey[] {
 	return homes.concat(others);
 }
 
-// ----- what Hearth remembers (localStorage) -----
+// ----- what Ember remembers (localStorage) -----
 
 const RECORD_KEY = 'customlauncher-homekey-v1';
 const DETECT_KEY = 'customlauncher-homekey-detect-v1';
 
-/** How long a start of detecting stays valid: a Home press can take the user out of Hearth, and what they pressed must
+/** How long a start of detecting stays valid: a Home press can take the user out of Ember, and what they pressed must
  *  still be there when they come back. */
 export const DETECT_KEEP_MS = 30 * 60 * 1000;
 
-/** What Hearth set: the button, and what that button did before (given back when the mapping is removed). */
+/** What Ember set: the button, and what that button did before (given back when the mapping is removed). */
 export interface HomeKeyRecord {
 	code: number;
 	previous: Keybind | null;
@@ -268,7 +270,7 @@ function save (key: string, value: unknown): void {
 		if (typeof localStorage === 'undefined') return;
 		if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(value));
 	} catch (e) {
-		// storage full or refused: Hearth still works, it just forgets
+		// storage full or refused: Ember still works, it just forgets
 	}
 }
 
@@ -282,7 +284,7 @@ export function writeRecord (record: HomeKeyRecord | null): void {
 	save(RECORD_KEY, record);
 }
 
-/** The button Hearth set, or 0. */
+/** The button Ember set, or 0. */
 export function recordedCode (): number {
 	const r = readRecord();
 	return r ? r.code : 0;
@@ -301,15 +303,15 @@ export interface AutoResult {
 export type AutoPick = {code: number; blockedBy?: undefined} | {code: number; blockedBy: Keybind};
 
 /** The Home code (773, 774 or 125, in that order of LG's table) seen in the log that automatic mapping may use, or null
- *  when none was seen, Hearth already has a button, or the file is not known. A code another app already uses is
+ *  when none was seen, Ember already has a button, or the file is not known. A code another app already uses is
  *  returned with `blockedBy`: it is not overwritten without the user's yes. */
 export function autoPick (found: DetectedKey[], binds: Keybinds | null): AutoPick | null {
-	if (!binds || hearthCodes(binds).length) return null;
+	if (!binds || emberCodes(binds).length) return null;
 	const seen = rankDetected(found).filter((d) => isHomeCode(d.code) && !isProtected(d.code));
 	if (!seen.length) return null;
 	const code = seen[0].code;
 	const existing = binds[String(code)];
-	return existing && !isHearthBind(existing) ? {code, blockedBy: existing} : {code};
+	return existing && !isEmberBind(existing) ? {code, blockedBy: existing} : {code};
 }
 
 /** Where detecting started: how many lines each Input Hook log had at that moment. */

@@ -80,7 +80,7 @@ eq(m.entryArt(m.packEntry('data:x', '#101010'), '#101010'), 'data:x', 'entry: ti
 eq(m.entryArt(m.packEntry('data:x', '#101010'), '#0F1923'), undefined, 'entry: another theme makes it again');
 eq(m.entryArt(m.packEntry(null, ''), '#101010'), null, 'entry: cannot be made');
 check('CARD_STORE_KEY is versioned', /-v\d+$/.test(m.CARD_STORE_KEY));
-eq(m.CARD_STORE_KEY, 'hearth-cardart-v3', 'CARD_STORE_KEY: bumped for the v3 colour and trim rules');
+eq(m.CARD_STORE_KEY, 'ember-cardart-v3', 'CARD_STORE_KEY: bumped for the v3 colour and trim rules');
 
 // trimming
 const items = {a: 'x'.repeat(40), b: 'x'.repeat(40), c: 'x'.repeat(40)};
@@ -166,12 +166,12 @@ const plainK = 'art-' + m.cardKey('/media/a/bg.png');
 const placeK = 'art-' + m.cardKey('/media/p/bg.png');
 const made = 'data:made';
 kv[m.CARD_STORE_KEY] = JSON.stringify({order: [plainK, placeK, m.cardKey('data:icon\n#054553')], items: {[plainK]: m.packApp('9:9', 'data:artwork'), [placeK]: m.packApp('9:9', null), [m.cardKey('data:icon\n#054553')]: m.packEntry(made, '')}});
-kv['hearth-cardart-v1'] = 'old';
+kv['ember-cardart-v1'] = 'old';
 m.setArtSource({load: () => Promise.reject(new Error('not here')), stamps: () => Promise.resolve({})});
 m.setAppInfo([{id: 'app.a', artPath: '/media/a/bg.png', brand: '#054553'}, {id: 'app.p', artPath: '/media/p/bg.png'}, {id: 'app.n'}]);
 m.setCardModes({'app.a': 'app', 'app.p': 'app'});
 eq(m.cardArtFor('app.a', 'data:icon', '#101010'), 'data:artwork', 'resolve: a chosen app artwork beats the made card');
-eq(kv['hearth-cardart-v1'], undefined, 'the old store entry is removed');
+eq(kv['ember-cardart-v1'], undefined, 'the old store entry is removed');
 m.setThemeCards({'app.a': 'data:theme'});
 eq(m.cardArtFor('app.a', 'data:icon', '#101010'), 'data:theme', 'resolve: the theme card beats the app artwork');
 m.setOwnCards({'app.a': 'data:own'});

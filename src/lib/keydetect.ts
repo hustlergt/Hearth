@@ -31,7 +31,7 @@ function writeAt (at: number): void {
 	}
 }
 
-/** Starts listening and returns the start time. A start that is still fresh (the user pressed a button that took them out of Hearth
+/** Starts listening and returns the start time. A start that is still fresh (the user pressed a button that took them out of Ember
  *  and came back) is kept unless `forget`. */
 export function beginListening (forget: boolean): Promise<number> {
 	if (!isWebOS()) return Promise.resolve(0);
@@ -43,7 +43,7 @@ export function beginListening (forget: boolean): Promise<number> {
 	return Promise.all([exec(RAW_START_COMMAND, 8000).then((out) => { log(`keys: ${String(out).replace(/\s+/g, ' ').trim().slice(0, 100)}`); }, () => ''), startDetecting().catch(() => null), startHomeGuard()]).then(() => at);
 }
 
-/** The start time of a listening that is still fresh (the user pressed a button that took them out of Hearth and came back), else 0. Starts nothing. */
+/** The start time of a listening that is still fresh (the user pressed a button that took them out of Ember and came back), else 0. Starts nothing. */
 export function resumeListening (): number {
 	return isWebOS() ? readAt() : 0;
 }

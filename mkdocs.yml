@@ -1,4 +1,4 @@
-site_name: Hearth for WebOS
+site_name: Ember for WebOS
 site_description: A fast, calm home screen for LG webOS TVs
 site_url: https://rudra-avatar.github.io/Hearth/
 repo_url: https://github.com/rudra-avatar/Hearth
@@ -25,13 +25,13 @@ nav:
     - Overview: BEGINNERS-GUIDE.md
     - 1. Developer Mode: guide/developer-mode.md
     - 2. Root the TV: guide/rooting.md
-    - 3. Install Hearth: guide/install.md
-  - Everything Hearth can do:
+    - 3. Install Ember: guide/install.md
+  - Everything Ember can do:
     - Overview: customizing.md
-    - Using Hearth: features/using.md
+    - Using Ember: features/using.md
     - Look: features/look.md
     - Widget: features/widget.md
-    - Transit (Transit edition): features/transit.md
+    - Transit: features/transit.md
     - Wallpaper: features/wallpaper.md
     - Screen saver: features/screensaver.md
     - System: features/system.md

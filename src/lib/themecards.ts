@@ -7,7 +7,7 @@ import {CARD_W, CARD_H, cropRect, setThemeCards} from './cardart';
 import {log} from './log';
 import type {ThemeData} from './themefile';
 
-export const THEME_CARDS_KEY = 'hearth-theme-cards-v1';
+export const THEME_CARDS_KEY = 'ember-theme-cards-v1';
 /** a picture longer than this (as a data URI) is not kept: one card is about 30-60 000 characters as a JPEG */
 export const MAX_CARD_CHARS = 120000;
 /** a PNG (a source that may be transparent) is kept as PNG only while it is this small, else it becomes a JPEG */
@@ -38,7 +38,7 @@ export function parseCards (raw: string | null): Record<string, string> {
 /** At start: the kept pictures go to cardart.ts. Reads nothing when no theme is loaded. */
 export function restoreThemeCards (): void {
 	try {
-		if (!localStorage.getItem('hearth-theme-active-v1')) return;
+		if (!localStorage.getItem('ember-theme-active-v1')) return;
 		const map = parseCards(localStorage.getItem(THEME_CARDS_KEY));
 		const n = Object.keys(map).length;
 		if (n) { setThemeCards(map); log(`theme cards: ${n} in storage`); }
@@ -47,7 +47,7 @@ export function restoreThemeCards (): void {
 
 // Given up first when the cards do not fit: the TV-icon copies, the mono conversions and the made card pictures (all made again later).
 // The theme's square icons stay.
-const GIVE_UP_FIRST = ['hearth-ssap-icondata-v1', 'hearth-mono-v3', 'hearth-cardart-v3', 'hearth-cardart-v2', 'hearth-cardart-v1'];
+const GIVE_UP_FIRST = ['ember-ssap-icondata-v1', 'ember-mono-v3', 'ember-cardart-v3', 'ember-cardart-v2', 'ember-cardart-v1'];
 
 /** Keeps the pictures (null = none) and shows them. False when they could not be kept in the storage (they still show this session). */
 export function keepThemeCards (map: Record<string, string> | null): boolean {

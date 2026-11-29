@@ -36,7 +36,7 @@ eq(man.apps.map((a) => a.id), ['com.webos.app.browser', 'com.example.noicon', 'a
 eq(man.apps[1].name.length, 24, 'name cut to 24');
 eq(man.icons.map((i) => i.file), ['icons/com.webos.app.browser.png', 'icons/a_b_c.png', 'icons/a_b_c-2.png'], 'icon file names safe and unique');
 
-// the zip is readable by real tools, and Hearth's own validator accepts the manifest
+// the zip is readable by real tools, and Ember's own validator accepts the manifest
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tb-'));
 const zip = path.join(dir, 'theme_base.zip');
 fs.writeFileSync(zip, Buffer.from(r.bytes));
@@ -50,7 +50,7 @@ const files = {};
 const walk = (d, pre) => { for (const n of fs.readdirSync(d)) { const p = path.join(d, n); if (fs.statSync(p).isDirectory()) walk(p, pre + n + '/'); else files[pre + n] = fs.statSync(p).size; } };
 walk(out, '');
 const v = f.validateTheme(JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8')), files);
-eq(v.ok, true, 'Hearth validator accepts the base' + (v.ok ? '' : ' ' + v.errors.join(' | ')));
+eq(v.ok, true, 'Ember validator accepts the base' + (v.ok ? '' : ' ' + v.errors.join(' | ')));
 try { eq(execSync(`python3 -c "import zipfile,sys; print(zipfile.ZipFile(sys.argv[1]).testzip())" "${zip}"`).toString().trim(), 'None', 'python zipfile test'); } catch (e) { console.log('skip python'); }
 
 // the write commands, run in a shell against a temporary folder, give back the same file (both piece sizes)

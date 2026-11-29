@@ -3,9 +3,9 @@
 
 import {themeSlug} from './themeslug';
 
-export const ACTIVE_KEY = 'hearth-theme-active-v1';      // {slug, name} of the theme in use
-export const INDEX_KEY = 'hearth-themes-index-v1';        // [{slug, name}] saved themes
-export const savedKey = (slug: string): string => 'hearth-theme-saved-' + slug;
+export const ACTIVE_KEY = 'ember-theme-active-v1';      // {slug, name} of the theme in use
+export const INDEX_KEY = 'ember-themes-index-v1';        // [{slug, name}] saved themes
+export const savedKey = (slug: string): string => 'ember-theme-saved-' + slug;
 
 export interface ThemeListItem {slug: string; name: string; saved: boolean}
 

@@ -29,10 +29,10 @@ const IMAGE_NAME = /\.(jpe?g|png|webp|bmp)$/i;
 const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
 
 export const INTERNAL_ROOT: StorageRoot = {get label () { return tt('wallpaper.internalStorage'); }, path: '/media/developer'};
-/** The folders Hearth advises for your own pictures (wallpaper) and pictures or videos (screen saver); made once on a rooted TV. */
+/** The folders Ember advises for your own pictures (wallpaper) and pictures or videos (screen saver); made once on a rooted TV. */
 export const WALLPAPER_FOLDER: StorageRoot = {get label () { return tt('wallpaper.wallpapersFolder'); }, path: '/media/developer/wallpapers'};
 export const SAVER_FOLDER: StorageRoot = {get label () { return tt('wallpaper.screenSaversFolder'); }, path: '/media/developer/screensavers'};
-const FOLDERS_KEY = 'hearth-folders-made';
+const FOLDERS_KEY = 'ember-folders-made';
 
 /** Makes the two folders once (`mkdir -p`, never again once it worked, so a folder you delete stays deleted). A TV that cannot run
  *  commands is tried again at the next start. Never throws. */
@@ -156,7 +156,7 @@ export function listDir (path: string, gifs = false, zips = false, ext?: RegExp)
 
 /** Full paths of every picture in `path` and in all folders inside it (no limit). The list is made in a temporary file on the TV
  *  and read back in pages, so a very large tree never hits the shell service's output limit. Hidden files and folders are skipped. */
-const DEEP_FILE = '/tmp/hearth-wallpaper-list';
+const DEEP_FILE = '/tmp/ember-wallpaper-list';
 const DEEP_PAGE = 250;
 const DEEP_NAMES = ['jpg', 'jpeg', 'png', 'webp', 'bmp'].map((x) => `-iname '*.${x}'`).join(' -o ');
 export function listImagesDeep (path: string): Promise<string[]> {

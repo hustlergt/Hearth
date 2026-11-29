@@ -2,7 +2,7 @@ import {SYSTEM_APP} from '../config/constants';
 import {exec, shellQuote} from './apps';
 
 /** Recent apps through the TV's own services (root, via the Homebrew Channel's shell): the idea of the Back-key panel
- *  comes from a community contribution; the code is Hearth's own. */
+ *  comes from a community contribution; the code is Ember's own. */
 export interface RecentApp {
 	id: string;
 	title: string;
@@ -24,7 +24,7 @@ function lunaJson (uri: string, payload: object = {}): Promise<any> {
 let lastList: RecentApp[] | null = null;
 export function cachedRecents (): RecentApp[] | null { return lastList; }
 
-/** The apps the TV lists as recent, newest first, without Hearth and LG Home. Rejects with a plain reason. */
+/** The apps the TV lists as recent, newest first, without Ember and LG Home. Rejects with a plain reason. */
 export function listRecents (): Promise<RecentApp[]> {
 	return lunaJson('luna://com.webos.service.recent/listRecents').then(
 		(r) => {

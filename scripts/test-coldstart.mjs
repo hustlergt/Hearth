@@ -17,7 +17,7 @@ eq(c.parseMarker('1\n'), true, 'marker found');
 eq(c.parseMarker('0\n'), false, 'no marker');
 eq(c.parseMarker(''), null, 'empty output');
 eq(c.parseMarker('error'), null, 'not an answer');
-eq(c.READ_COMMAND.includes('/tmp/hearth-opened') && c.WRITE_COMMAND === 'touch /tmp/hearth-opened', true, 'commands use the marker file');
+eq(c.READ_COMMAND.includes('/tmp/ember-opened') && c.WRITE_COMMAND === 'touch /tmp/ember-opened', true, 'commands use the marker file');
 eq(c.openedThisPage(), false, 'nothing opened yet');
 c.markOpened();
 eq(c.openedThisPage(), true, 'opening an app is noted at once');

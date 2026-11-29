@@ -27,7 +27,7 @@ interface Props {
 	card?: string;
 }
 
-/** 2.0.3 U2: the length of the glide in move mode (CSS `.hearth-move .row__track` uses the same time). */
+/** 2.0.3 U2: the length of the glide in move mode (CSS `.ember-move .row__track` uses the same time). */
 const MOVE_MS = 150;
 
 /** The sideways shift a tile has right now (a glide may still be running). */

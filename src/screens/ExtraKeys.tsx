@@ -18,7 +18,7 @@ import {t as tt} from '../i18n';
 // method" (PR #19's key filter) is always there, so there is no automatic fallback: the user chooses.
 
 interface Props {
-	/** everything a button can do: the TV's own action first, then nothing, Hearth, mute, inputs, apps */
+	/** everything a button can do: the TV's own action first, then nothing, Ember, mute, inputs, apps */
 	targets: RemapTarget[];
 	/** P61c: the remote drawn beside the list, and how to change it */
 	model: RemoteModel;

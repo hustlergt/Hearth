@@ -1,10 +1,10 @@
-# Set Hearth as the TV's Home app (webOS 4.x)
+# Set Ember as the TV's Home app (webOS 4.x)
 
-Source of the "Set Hearth as the TV's Home app" setting (Settings → Options). The code is in `src/lib/homeapp.ts` and
+Source of the "Set Ember as the TV's Home app" setting (Settings → Options). The code is in `src/lib/homeapp.ts` and
 `src/lib/homeappcmd.ts`; this folder holds the start-up check that the launcher writes to the TV.
 
 **Nothing runs in the background, and nothing is replaced or mounted.** The Home button opens whichever app the TV's own
-system setting `general.defaultApps.home` names. This method writes Hearth's id (`tld.my.customlauncher`) there.
+system setting `general.defaultApps.home` names. This method writes Ember's id (`tld.my.customlauncher`) there.
 
 ## Why it exists
 
@@ -15,21 +15,21 @@ react to `com.webos.app.fullhome` where a TV does report it in front.)
 
 ## The switch (Settings → Options)
 
-- **On:** reads the setting, keeps the value it found (on webOS 4.5: `com.webos.app.fullhome`), and writes Hearth's id.
+- **On:** reads the setting, keeps the value it found (on webOS 4.5: `com.webos.app.fullhome`), and writes Ember's id.
   It needs root: the setting is changed through the Homebrew Channel's root shell, because settingsservice answers an
   app's own Luna call for it with "Access denied" (webOS 4.5).
   It is greyed out on a TV that has no such setting, and while the helper script or the SAM method is on.
-- **Off:** puts the kept value back. If that is not known (the setting was changed by hand, or Hearth's settings were
+- **Off:** puts the kept value back. If that is not known (the setting was changed by hand, or Ember's settings were
   cleared), it uses the value the start-up check kept, and otherwise LG's own Home: `com.webos.app.fullhome` where that app
-  exists, else `com.webos.app.home`. If the setting no longer names Hearth, it is left as it is.
+  exists, else `com.webos.app.home`. If the setting no longer names Ember, it is left as it is.
 - It also writes a small start-up check (`guard.sh`, in `/media/developer/launcher-homeapp`, linked as
-  `/var/lib/webosbrew/init.d/46-launcher-homeapp`) together with the value to put back. At each start, if Hearth is no longer
-  installed and the setting still names it, the check puts the old value back and deletes itself. While Hearth is
+  `/var/lib/webosbrew/init.d/46-launcher-homeapp`) together with the value to put back. At each start, if Ember is no longer
+  installed and the setting still names it, the check puts the old value back and deletes itself. While Ember is
   installed it does nothing. Switching the method off deletes it.
 
 ## Limits
 
-- **Uninstalling Hearth while it is on:** until the next start the Home button points at an app that is gone (not tried: what the TV then shows).
+- **Uninstalling Ember while it is on:** until the next start the Home button points at an app that is gone (not tried: what the TV then shows).
   The start-up check fixes it at the next start (or switch the method off before uninstalling, or undo it over SSH, below).
 - Only tested on webOS 4.5. Other versions may have the setting and ignore it, or not have it (then the row is greyed out).
 - The "LG Home" tile still opens `com.webos.app.home`, as before.
@@ -38,7 +38,7 @@ react to `com.webos.app.fullhome` where a TV does report it in front.)
 
 Any one of these works:
 
-1. In the launcher: **Settings → Options → Set Hearth as the TV's Home app → OK**.
+1. In the launcher: **Settings → Options → Set Ember as the TV's Home app → OK**.
 2. Over SSH (use `com.webos.app.home` on TVs other than webOS 4.x):
    ```
    luna-send -n 1 -f luna://com.webos.settingsservice/setSystemSettings '{"category":"general","settings":{"defaultApps":{"home":"com.webos.app.fullhome"}}}'

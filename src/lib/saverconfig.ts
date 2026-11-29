@@ -3,7 +3,7 @@
 import type {UserConfig} from './storage';
 import {t as tt} from '../i18n';
 
-/** Values of `screensaverSource` that are not paths: the 25 photos that come with Hearth, and the video that comes with it. */
+/** Values of `screensaverSource` that are not paths: the 25 photos that come with Ember, and the video that comes with it. */
 export const SAVER_PHOTOS = '@photos';
 export const SAVER_VIDEO = '@video';
 /** Streamed Aerial videos (the list ships in public/saver/aerial, see scripts/gen-aerial.mjs). */

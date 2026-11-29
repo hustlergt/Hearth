@@ -23,35 +23,35 @@
 @font-face { font-family: 'Oswald'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/oswald-latin-400.woff2') format('woff2'); }
 @font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 300; font-display: block; src: url('../assets/cormorant-garamond-latin-300.woff2') format('woff2'); }
 /* more clock fonts (WOFF, subset to Latin) */
-@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 500; font-display: block; src: url('../assets/hearth-poppins-500.woff') format('woff'); }
-@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 700; font-display: block; src: url('../assets/hearth-poppins-700.woff') format('woff'); }
-@font-face { font-family: 'Outfit'; font-style: normal; font-weight: 400 700; font-display: block; src: url('../assets/hearth-outfit.woff') format('woff'); }
-@font-face { font-family: 'Big Shoulders'; font-style: normal; font-weight: 400 700; font-display: block; src: url('../assets/hearth-bigshoulders.woff') format('woff'); }
-@font-face { font-family: 'Lora'; font-style: normal; font-weight: 400 700; font-display: block; src: url('../assets/hearth-lora.woff') format('woff'); }
-@font-face { font-family: 'Poiret One'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/hearth-poiret.woff') format('woff'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 500; font-display: block; src: url('../assets/ember-poppins-500.woff') format('woff'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 700; font-display: block; src: url('../assets/ember-poppins-700.woff') format('woff'); }
+@font-face { font-family: 'Outfit'; font-style: normal; font-weight: 400 700; font-display: block; src: url('../assets/ember-outfit.woff') format('woff'); }
+@font-face { font-family: 'Big Shoulders'; font-style: normal; font-weight: 400 700; font-display: block; src: url('../assets/ember-bigshoulders.woff') format('woff'); }
+@font-face { font-family: 'Lora'; font-style: normal; font-weight: 400 700; font-display: block; src: url('../assets/ember-lora.woff') format('woff'); }
+@font-face { font-family: 'Poiret One'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/ember-poiret.woff') format('woff'); }
 @font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/cormorant-garamond-latin-400.woff2') format('woff2'); }
 
 @font-face { font-family: 'Roboto Mono'; font-style: normal; font-weight: 200; font-display: block; src: url('../assets/roboto-mono-latin-200.woff2') format('woff2'); }
 @font-face { font-family: 'Roboto Mono'; font-style: normal; font-weight: 300; font-display: block; src: url('../assets/roboto-mono-latin-300.woff2') format('woff2'); }
 @font-face { font-family: 'Roboto Mono'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/roboto-mono-latin-400.woff2') format('woff2'); }
-@font-face { font-family: 'Work Sans'; font-style: normal; font-weight: 400 700; font-display: block; src: url('../assets/hearth-worksans.woff') format('woff'); }
-@font-face { font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 400 700; font-display: block; src: url('../assets/hearth-bricolage.woff') format('woff'); }
-@font-face { font-family: 'Jura'; font-style: normal; font-weight: 300 500; font-display: block; src: url('../assets/hearth-jura.woff') format('woff'); }
-@font-face { font-family: 'Tektur'; font-style: normal; font-weight: 400 500; font-display: block; src: url('../assets/hearth-tektur.woff') format('woff'); }
-@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400 700; font-display: block; src: url('../assets/hearth-jetbrains.woff') format('woff'); }
-@font-face { font-family: 'Pixelify Sans'; font-style: normal; font-weight: 500; font-display: block; src: url('../assets/hearth-pixelify.woff') format('woff'); }
+@font-face { font-family: 'Work Sans'; font-style: normal; font-weight: 400 700; font-display: block; src: url('../assets/ember-worksans.woff') format('woff'); }
+@font-face { font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 400 700; font-display: block; src: url('../assets/ember-bricolage.woff') format('woff'); }
+@font-face { font-family: 'Jura'; font-style: normal; font-weight: 300 500; font-display: block; src: url('../assets/ember-jura.woff') format('woff'); }
+@font-face { font-family: 'Tektur'; font-style: normal; font-weight: 400 500; font-display: block; src: url('../assets/ember-tektur.woff') format('woff'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400 700; font-display: block; src: url('../assets/ember-jetbrains.woff') format('woff'); }
+@font-face { font-family: 'Pixelify Sans'; font-style: normal; font-weight: 500; font-display: block; src: url('../assets/ember-pixelify.woff') format('woff'); }
 
 /* more clock fonts, from the Fontsource packages (Latin subset; variable ones keep their weight range) */
-@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 100 900; font-display: block; src: url('../assets/hearth-montserrat.woff2') format('woff2'); }
-@font-face { font-family: 'Jost'; font-style: normal; font-weight: 100 900; font-display: block; src: url('../assets/hearth-jost.woff2') format('woff2'); }
-@font-face { font-family: 'Raleway'; font-style: normal; font-weight: 100 900; font-display: block; src: url('../assets/hearth-raleway.woff2') format('woff2'); }
-@font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 400 900; font-display: block; src: url('../assets/hearth-playfair.woff2') format('woff2'); }
-@font-face { font-family: 'Bebas Neue'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/hearth-bebas.woff2') format('woff2'); }
-@font-face { font-family: 'Bevan'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/hearth-bevan.woff2') format('woff2'); }
-@font-face { font-family: 'Alfa Slab One'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/hearth-alfaslab.woff2') format('woff2'); }
-@font-face { font-family: 'Great Vibes'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/hearth-greatvibes.woff2') format('woff2'); }
-@font-face { font-family: 'Pinyon Script'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/hearth-pinyon.woff2') format('woff2'); }
-@font-face { font-family: 'Kaushan Script'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/hearth-kaushan.woff2') format('woff2'); }
+@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 100 900; font-display: block; src: url('../assets/ember-montserrat.woff2') format('woff2'); }
+@font-face { font-family: 'Jost'; font-style: normal; font-weight: 100 900; font-display: block; src: url('../assets/ember-jost.woff2') format('woff2'); }
+@font-face { font-family: 'Raleway'; font-style: normal; font-weight: 100 900; font-display: block; src: url('../assets/ember-raleway.woff2') format('woff2'); }
+@font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 400 900; font-display: block; src: url('../assets/ember-playfair.woff2') format('woff2'); }
+@font-face { font-family: 'Bebas Neue'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/ember-bebas.woff2') format('woff2'); }
+@font-face { font-family: 'Bevan'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/ember-bevan.woff2') format('woff2'); }
+@font-face { font-family: 'Alfa Slab One'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/ember-alfaslab.woff2') format('woff2'); }
+@font-face { font-family: 'Great Vibes'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/ember-greatvibes.woff2') format('woff2'); }
+@font-face { font-family: 'Pinyon Script'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/ember-pinyon.woff2') format('woff2'); }
+@font-face { font-family: 'Kaushan Script'; font-style: normal; font-weight: 400; font-display: block; src: url('../assets/ember-kaushan.woff2') format('woff2'); }
 
 * { box-sizing: border-box; }
 
@@ -139,9 +139,9 @@ html, body {
 }
 /* Quiet mode dim: a dark layer over everything, fading in; it exists only while the screen is dimmed. */
 /* the keyframes only name the start: the animation ends at the layer's own opacity (set per strength below) */
-@-webkit-keyframes hearth-dim-in { from { opacity: 0; } }
-@keyframes hearth-dim-in { from { opacity: 0; } }
-.hearth-dim::after {
+@-webkit-keyframes ember-dim-in { from { opacity: 0; } }
+@keyframes ember-dim-in { from { opacity: 0; } }
+.ember-dim::after {
 	content: '';
 	position: fixed;
 	top: 0;
@@ -152,20 +152,20 @@ html, body {
 	opacity: 0.5;
 	z-index: 4;
 	pointer-events: none;
-	-webkit-animation: hearth-dim-in 1500ms ease-out;
-	animation: hearth-dim-in 1500ms ease-out;
+	-webkit-animation: ember-dim-in 1500ms ease-out;
+	animation: ember-dim-in 1500ms ease-out;
 }
 /* strength: % darkness */
-.hearth-dim-10::after { opacity: 0.1; }
-.hearth-dim-20::after { opacity: 0.2; }
-.hearth-dim-30::after { opacity: 0.3; }
-.hearth-dim-40::after { opacity: 0.4; }
-.hearth-dim-50::after { opacity: 0.5; }
-.hearth-dim-60::after { opacity: 0.6; }
-.hearth-dim-70::after { opacity: 0.7; }
-.hearth-dim-80::after { opacity: 0.8; }
+.ember-dim-10::after { opacity: 0.1; }
+.ember-dim-20::after { opacity: 0.2; }
+.ember-dim-30::after { opacity: 0.3; }
+.ember-dim-40::after { opacity: 0.4; }
+.ember-dim-50::after { opacity: 0.5; }
+.ember-dim-60::after { opacity: 0.6; }
+.ember-dim-70::after { opacity: 0.7; }
+.ember-dim-80::after { opacity: 0.8; }
 /* Quiet mode: the fade goes with the apps. */
-.hearth-quiet .wallpaper__fade { opacity: 0; }
+.ember-quiet .wallpaper__fade { opacity: 0; }
 
 /* ---------- clock ---------- */
 
@@ -346,12 +346,12 @@ html, body {
 /* Quiet mode: the apps are hidden until a key is pressed. */
 .rows--quiet { opacity: 0; }
 /* Favourites: Down / Up swap between the favourites row alone and the pair. The rows change place at once while the whole block is invisible and then fades in (opacity only: no gliding, no overshoot). */
-.rows--fav-open { -webkit-animation: hearth-rows-a 0.3s ease-out; animation: hearth-rows-a 0.3s ease-out; }
-.rows--fav-shut { -webkit-animation: hearth-rows-b 0.3s ease-out; animation: hearth-rows-b 0.3s ease-out; }
-@-webkit-keyframes hearth-rows-a { from { opacity: 0; } to { opacity: 1; } }
-@keyframes hearth-rows-a { from { opacity: 0; } to { opacity: 1; } }
-@-webkit-keyframes hearth-rows-b { from { opacity: 0; } to { opacity: 1; } }
-@keyframes hearth-rows-b { from { opacity: 0; } to { opacity: 1; } }
+.rows--fav-open { -webkit-animation: ember-rows-a 0.3s ease-out; animation: ember-rows-a 0.3s ease-out; }
+.rows--fav-shut { -webkit-animation: ember-rows-b 0.3s ease-out; animation: ember-rows-b 0.3s ease-out; }
+@-webkit-keyframes ember-rows-a { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ember-rows-a { from { opacity: 0; } to { opacity: 1; } }
+@-webkit-keyframes ember-rows-b { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ember-rows-b { from { opacity: 0; } to { opacity: 1; } }
 /* OLED shift: the clock and the apps move by a few pixels (set on .screen as --shift-x / --shift-y). */
 .screen--shift .rows { transform: translate3d(var(--shift-x), var(--shift-y), 0); }
 .screen--shift .clock { transform: translateX(-50%) translate3d(var(--shift-x), var(--shift-y), 0); }
@@ -708,14 +708,14 @@ html, body {
 }
 .tile--lifted .tile__label { color: var(--color-text-primary); }
 /* 2.0.3 T2 move mode: darker wallpaper, a short text on top, the picked-up tile with a white frame and arrows (an arrow dims at an end) */
-.hearth-move .wallpaper::after { content: ''; position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 4; background: rgba(0, 0, 0, 0.5); }
+.ember-move .wallpaper::after { content: ''; position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 4; background: rgba(0, 0, 0, 0.5); }
 .movehint { position: absolute; left: 0; right: 0; top: 44px; padding: 0 120px; text-align: center; pointer-events: none; }
 .movehint__main { font-size: 24px; line-height: 1.35; color: var(--color-text-primary); }
 .movehint__sub { margin-top: 6px; font-size: 19px; line-height: 1.3; color: var(--color-text-muted); }
 /* 2.0.3 U1: the row viewport clips, so in move mode it gets more room for the lifted tile, its ring and its arrows (old: padding 16px 24px, margin -16px -24px) */
-.hearth-move .row__viewport { padding: 48px 80px; margin: -48px -80px; }
+.ember-move .row__viewport { padding: 48px 80px; margin: -48px -80px; }
 /* 2.0.3 U2: in move mode the track and the two swapped tiles glide with the same short linear move (Row.tsx); the lifted tile stays on top while they pass */
-.hearth-move .row__track { transition: transform 150ms linear; }
+.ember-move .row__track { transition: transform 150ms linear; }
 .tile--lifted { position: relative; z-index: 3; }
 .tile--moving .tile__ring { box-shadow: 0 0 0 4px #FFFFFF, 0 18px 40px var(--color-lift-shadow); }
 .tile__arrow { position: absolute; top: 50%; width: 26px; height: 26px; margin-top: -13px; fill: #FFFFFF; }
@@ -1033,7 +1033,7 @@ html, body {
    cards milky over bright wallpapers; tvOS barely dims rows, the lift and the name already show where the focus is. */
 .look-tvos .rows--multi .row:not(.row--focused) .row__viewport { opacity: 0.85; }
 /* More room round the row so the lifted card and its shadow are not clipped (move mode has its own, larger room) */
-.look-tvos body:not(.hearth-move) .rows .row__viewport { padding: 24px 40px 48px; margin: -24px -40px -48px; }
+.look-tvos body:not(.ember-move) .rows .row__viewport { padding: 24px 40px 48px; margin: -24px -40px -48px; }
 /* ==================== end tvOS: P1 ==================== */
 
 /* ==================== tvOS: P3 switcher and banner ==================== */

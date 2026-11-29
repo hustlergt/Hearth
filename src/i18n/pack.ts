@@ -4,11 +4,11 @@
 // Read at start-up only when a language other than English was in use (one localStorage read otherwise).
 
 import {setStrings} from './index';
-import {HEARTH_VERSION} from '../config/version';
+import {EMBER_VERSION} from '../config/version';
 
-export const PACK_KEY = 'hearth-langpack-v1';
-export const BUNDLED_KEY = 'hearth-langbundled-v1';
-export const ACTIVE_KEY = 'hearth-langactive-v1';
+export const PACK_KEY = 'ember-langpack-v1';
+export const BUNDLED_KEY = 'ember-langbundled-v1';
+export const ACTIVE_KEY = 'ember-langactive-v1';
 
 export interface PackData {
 	name: string;
@@ -35,8 +35,8 @@ function readBundled (): Bundled | null {
 /** Name of the kept own file, or '' when none is kept. */
 export function packName (): string { const k = readKept(); return k ? k.name : ''; }
 export function hasPack (): boolean { return readKept() !== null; }
-/** True when the bundled language `code` is stored and was copied by this Hearth version. */
-export function bundledReady (code: string): boolean { const b = readBundled(); return !!b && b.code === code && b.v === HEARTH_VERSION; }
+/** True when the bundled language `code` is stored and was copied by this Ember version. */
+export function bundledReady (code: string): boolean { const b = readBundled(); return !!b && b.code === code && b.v === EMBER_VERSION; }
 
 /** Strings of language `id` (`en` = null); undefined when they are not available yet. A bundled copy from an older version is used until refreshed. */
 function stringsFor (id: string): Record<string, string> | null | undefined {
@@ -82,9 +82,9 @@ export function loadBundled (code: string): Promise<boolean> {
 		if (!/^[A-Za-z0-9-]{2,12}$/.test(code)) { resolve(false); return; }
 		const w = window as any;
 		const s = document.createElement('script');
-		const done = (ok: boolean) => { w.__hearthLang = undefined; if (s.parentNode) s.parentNode.removeChild(s); resolve(ok); };
-		w.__hearthLang = (c: string, strings: Record<string, string>) => {
-			try { if (c === code && strings && typeof strings === 'object') localStorage.setItem(BUNDLED_KEY, JSON.stringify({code, v: HEARTH_VERSION, strings})); } catch (e) { /* reported as not loaded */ }
+		const done = (ok: boolean) => { w.__emberLang = undefined; if (s.parentNode) s.parentNode.removeChild(s); resolve(ok); };
+		w.__emberLang = (c: string, strings: Record<string, string>) => {
+			try { if (c === code && strings && typeof strings === 'object') localStorage.setItem(BUNDLED_KEY, JSON.stringify({code, v: EMBER_VERSION, strings})); } catch (e) { /* reported as not loaded */ }
 		};
 		s.onload = () => done(bundledReady(code));
 		s.onerror = () => done(false);

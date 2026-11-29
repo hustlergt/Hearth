@@ -1,4 +1,4 @@
-// "Reassign remote buttons": runs the commands from remapcmd.ts through the Homebrew Channel. Hearth writes the
+// "Reassign remote buttons": runs the commands from remapcmd.ts through the Homebrew Channel. Ember writes the
 // key filter and its script to the TV itself, so there is nothing to copy by hand. See src/remap/README.md for
 // how it works and how to undo it over SSH.
 
@@ -10,7 +10,7 @@ import {isWebOS} from './luna';
 import {lastLine, parseExit, withStatus} from './homehookcmd';
 import {t as tt} from '../i18n';
 import {
-	canonicalButton, captureCommand, CHECK_COMMAND, REMAP_UNKEEP_COMMAND, STATE_COMMAND, parseRemapResult, remapInstallSteps, REMAP_KEEP_COMMAND, REMAP_VERSION, REMOVE_COMMAND, saveMapCommand,
+	buttonFromParams, captureCommand, CHECK_COMMAND, REMAP_UNKEEP_COMMAND, STATE_COMMAND, parseRemapResult, remapInstallSteps, REMAP_KEEP_COMMAND, REMAP_VERSION, REMOVE_COMMAND, saveMapCommand,
 	VERSION_COMMAND, type RemapConfig, type RemapResult
 } from './remapcmd';
 
@@ -75,7 +75,7 @@ export function remapState (): Promise<'in' | 'out' | 'unknown'> {
 	return exec(STATE_COMMAND, 8000).then((out) => { const r = parseRemapResult(out); return r === 'applied' ? 'in' : r === 'removed' ? 'out' : 'unknown'; }).catch((): 'unknown' => 'unknown');
 }
 
-/** "Press a button": tells the filter (in memory only) that Hearth is waiting for one press, or not any more. */
+/** "Press a button": tells the filter (in memory only) that Ember is waiting for one press, or not any more. */
 export function setCapture (capture: boolean): Promise<boolean> {
 	if (!isWebOS()) return Promise.resolve(true);
 	return exec(captureCommand(capture), 6000).then((out) => parseRemapResult(out) === 'applied').catch(() => false);
@@ -89,7 +89,7 @@ export interface RemapCheck extends RemapOutcome {
 }
 
 /** Makes sure the filter is in place (after a restart, or if the TV's config service forgot it). If the copy on the
- *  TV is from an older version of Hearth, it is written again first. One cheap read when all is well. */
+ *  TV is from an older version of Ember, it is written again first. One cheap read when all is well. */
 export function checkRemap (remap: RemapConfig): Promise<RemapCheck> {
 	if (!isWebOS()) return Promise.resolve({result: 'applied', detail: '', fatal: false});
 	return exec(VERSION_COMMAND, 6000).then((out) => out.trim(), () => null).then((installed): RemapCheck | Promise<RemapCheck> => {
@@ -111,7 +111,7 @@ export function remapMessage (result: RemapResult, detail = ''): string {
 	}
 }
 
-/** The button the key filter reported, if this launch (or relaunch) of Hearth came from "Press a button". */
+/** The button the key filter reported, if this launch (or relaunch) of Ember came from "Press a button". */
 export function capturedButton (detail?: unknown): string | null {
 	try {
 		const w = window as unknown as {webOSSystem?: {launchParams?: string}; PalmSystem?: {launchParams?: string}};
@@ -119,11 +119,9 @@ export function capturedButton (detail?: unknown): string | null {
 		// P61b: the relaunch event carries the new parameters itself (an object or a string); the page's launchParams may be stale
 		let raw: unknown = detail;
 		if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch { raw = null; } }
-		if (!raw || typeof raw !== 'object' || !(raw as {hearthRemapKey?: unknown}).hearthRemapKey) raw = sys && sys.launchParams;
+		if (!(raw && typeof raw === 'object' && buttonFromParams(raw))) raw = sys && sys.launchParams;
 		if (!raw) return null;
-		const params = (typeof raw === 'string' ? JSON.parse(raw) : raw) as {hearthRemapKey?: unknown};
-		const name = params && params.hearthRemapKey;
-		return typeof name === 'string' && /^(Key_webOS_[A-Za-z0-9]{1,30}|#[0-9]{1,10})$/.test(name) ? canonicalButton(name) : null;
+		return buttonFromParams(typeof raw === 'string' ? JSON.parse(raw) : raw);
 	} catch {
 		return null;
 	}

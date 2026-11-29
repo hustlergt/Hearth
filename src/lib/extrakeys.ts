@@ -1,13 +1,13 @@
 // P61g: "Map additional keys" on the Input Hook engine (the same key hook that makes the Home button work): any remote button
 // found by detection (keydetect.ts) can open an app, be switched off or act as mute. Entries go into the same keybinds file as the
-// Home button; only entries Hearth wrote (listed in a small record) are ever changed or removed, and what the button did before
+// Home button; only entries Ember wrote (listed in a small record) are ever changed or removed, and what the button did before
 // is given back. The older way (PR #19's key filter, `remap.ts`) stays as a separate method behind its own button on the screen.
 
 import {APP_ID} from '../config/constants';
 import {readStatus, readBinds, verify, writeBinds, type Outcome} from './homekey';
 import {failureText} from './failure';
 import {setEngineAtBoot, startEngine} from './homeengine';
-import {describeBind, isHearthBind, keyLabel, unbind, type Keybinds} from './homekeycore';
+import {describeBind, isEmberBind, keyLabel, unbind, type Keybinds} from './homekeycore';
 import {actionToBind, readExtra, whyNot, writeExtra} from './extrakeyscore';
 import {ensureLgHomeScript} from './lghome';
 import {log} from './log';
@@ -33,7 +33,7 @@ function applyExtraKey (code: number, action: RemapAction): Promise<Outcome> {
 		.then((read): Promise<Outcome> => {
 		if (!read.ok) return Promise.resolve({ok: false, text: read.why});
 		const existing = read.binds[String(code)] || null;
-		if (isHearthBind(existing)) return Promise.resolve({ok: false, text: tt('extrakeys.thisButtonAlreadyOpensHearth')});
+		if (isEmberBind(existing)) return Promise.resolve({ok: false, text: tt('extrakeys.thisButtonAlreadyOpensHearth')});
 		const record = readExtra();
 		const previous = record[String(code)] ? record[String(code)].previous : existing;
 		const next: Keybinds = {};
@@ -53,7 +53,7 @@ function applyExtraKey (code: number, action: RemapAction): Promise<Outcome> {
 	}).catch((e): Outcome => ({ok: false, text: failureText(e, tt('extrakeys.changeTheButtonSettings'))}));
 }
 
-/** Takes Hearth's entry for `code` out and gives back what the button did before. */
+/** Takes Ember's entry for `code` out and gives back what the button did before. */
 export function clearExtraKey (code: number): Promise<Outcome> {
 	return readBinds().then((read): Promise<Outcome> => {
 		if (!read.ok) return Promise.resolve({ok: false, text: read.why});

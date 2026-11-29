@@ -1,5 +1,5 @@
 // Boot guard, part S3b (2.0.3): the shell side. Commands that put the start-up script and the marker on the TV, take
-// them off again, read the marker, and tell the script that Hearth reached its screen. Legacy bundle (webOS 3) only;
+// them off again, read the marker, and tell the script that Ember reached its screen. Legacy bundle (webOS 3) only;
 // nothing here runs until S3c wires the rows. The script itself: src/bootguard/guard.sh (tests: scripts/test-bootguard.sh).
 
 import {APP_ID} from '../config/constants';
@@ -9,7 +9,7 @@ import {GUARD_DIR, GUARD_FILE, parseGuard, serializeGuard, type GuardState} from
 
 export const GUARD_LINK = '/var/lib/webosbrew/init.d/44-launcher-bootguard';
 export const GUARD_SCRIPT = GUARD_DIR + '/guard.sh';
-/** The parameters the TV's input manager needs to delete the Hearth input: the same text the add call sends (tvinput.ts). */
+/** The parameters the TV's input manager needs to delete the Ember input: the same text the add call sends (tvinput.ts). */
 export const INPUT_PARAMS_FILE = GUARD_DIR + '/input.json';
 export const GUARD_LOG = '/tmp/launcher-bootguard.log';
 /** The boot trace (S3d), on storage that survives a hang; two files of at most 60 KB. Kept when the rows go off. */
@@ -52,7 +52,7 @@ export function writeMarkerCommands (state: GuardState): string[] {
 	return [...writeFileCommands(GUARD_FILE + NEW, serializeGuard(state)), `mv -f '${GUARD_FILE}${NEW}' '${GUARD_FILE}'`, 'sync'];
 }
 
-/** Hearth reached its screen: the script sets the count back to 0 (it writes only when the count was not 0). */
+/** Ember reached its screen: the script sets the count back to 0 (it writes only when the count was not 0). */
 export const REACHED_COMMAND = `[ -f '${GUARD_SCRIPT}' ] && sh '${GUARD_SCRIPT}' reached; true`;
 
 export const READ_MARKER_COMMAND = `cat '${GUARD_FILE}' 2>/dev/null; true`;

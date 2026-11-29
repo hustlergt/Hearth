@@ -1,4 +1,4 @@
-// S3: the app list without root through Hearth's own helper service (`services/tld.my.customlauncher.ssap`, packaged in
+// S3: the app list without root through Ember's own helper service (`services/tld.my.customlauncher.ssap`, packaged in
 // the ipk). Newer LG firmware closes the page's own connection to the TV's remote-control port with code 1008 before
 // anything is said; the service opens the same port from Node, where the Origin header can be chosen. The page only
 // calls the service over Luna; nothing runs at start-up.

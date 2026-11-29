@@ -15,10 +15,10 @@ import {t as tt} from '../i18n';
 interface Props {
 	format: TimeFormat;
 	weather: WeatherView | null;
-	/** the TV inputs (Hearth itself left out) and the user's names for them */
+	/** the TV inputs (Ember itself left out) and the user's names for them */
 	inputs: InputSource[];
 	sourceEdits: SourceEdits;
-	/** the app or input Hearth opened last: shown on the Inputs tile when it is an input */
+	/** the app or input Ember opened last: shown on the Inputs tile when it is an input */
 	lastOpened: string | null;
 	onInput: (input: InputSource) => void;
 	onSettings: () => void;
@@ -44,7 +44,7 @@ const ICONS: Record<TileId, preact.JSX.Element> = {
 };
 
 /** Control Center (tvOS look P5): a panel from the right with the time, and four tiles: Sleep timer, Inputs, Turn off TV and
- *  Hearth Settings. ← → ↑ ↓ move, OK acts, Back closes (from the input list: back to the tiles). */
+ *  Ember Settings. ← → ↑ ↓ move, OK acts, Back closes (from the input list: back to the tiles). */
 export function ControlCenter ({format, weather, inputs, sourceEdits, lastOpened, onInput, onSettings, onClose, onToast}: Props) {
 	const now = useClock();
 	const [shown, setShown] = useState(false);          // the slide-in: the panel is drawn off-screen first, then moved in

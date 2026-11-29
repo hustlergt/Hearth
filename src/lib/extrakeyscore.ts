@@ -1,4 +1,4 @@
-// P61g, the part of "Map additional keys" that needs no TV: what Hearth remembers about the extra buttons it set, the key-hook
+// P61g, the part of "Map additional keys" that needs no TV: what Ember remembers about the extra buttons it set, the key-hook
 // entry for a job, and which buttons may not be mapped. See extrakeys.ts for setting and removing them.
 
 import {isKeybind, isHomeCode, isProtected, keyLabel, recordedCode, validCode, type Keybind, type Keybinds} from './homekeycore';
@@ -8,7 +8,7 @@ import {t as tt} from '../i18n';
 
 const KEY = 'customlauncher-extrakeys-v1';
 
-/** Hearth's extra buttons: the button number, and what it did before (null: nothing). */
+/** Ember's extra buttons: the button number, and what it did before (null: nothing). */
 export type ExtraRecord = Record<string, {previous: Keybind | null}>;
 
 export function readExtra (): ExtraRecord {
@@ -32,11 +32,11 @@ export function writeExtra (record: ExtraRecord): void {
 		if (typeof localStorage === 'undefined') return;
 		if (Object.keys(record).length) localStorage.setItem(KEY, JSON.stringify(record)); else localStorage.removeItem(KEY);
 	} catch (e) {
-		// refused: the mapping still works, Hearth just forgets what it set
+		// refused: the mapping still works, Ember just forgets what it set
 	}
 }
 
-/** How many extra buttons Hearth set (for the settings row). */
+/** How many extra buttons Ember set (for the settings row). */
 export function extraCount (): number {
 	return Object.keys(readExtra()).length;
 }
@@ -49,7 +49,7 @@ export function actionToBind (action: RemapAction): Keybind {
 	return {action: 'ignore'};
 }
 
-/** The buttons Hearth set that are still in the file, with their entries. */
+/** The buttons Ember set that are still in the file, with their entries. */
 export function mappedExtras (binds: Keybinds): {code: number; bind: Keybind}[] {
 	const record = readExtra();
 	return Object.keys(record).filter((k) => !!binds[k]).map((k) => ({code: Number(k), bind: binds[k]})).sort((a, b) => a.code - b.code);

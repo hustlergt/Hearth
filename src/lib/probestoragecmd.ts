@@ -2,7 +2,7 @@
 // The headroom is measured by writing one temporary key in steps until the store refuses, then bisecting; the key is always removed again.
 import {storeReport, type Store} from './storeguard';
 
-export const FILL_KEY = 'hearth-probe-fill';
+export const FILL_KEY = 'ember-probe-fill';
 
 export interface Headroom { added: number; hitLimit: boolean }
 
@@ -32,7 +32,7 @@ export function storageText (store: Store, room: Headroom): string {
 	const rep = storeReport(store);          // [total line, top line]
 	const len = (key: string): number => { try { const v = store.getItem(key); return v === null ? 0 : v.length; } catch { return 0; } };
 	const own = len('customlauncher-wallpaper-data-v1');
-	const bundled = len('hearth-bundled-data-v1');
+	const bundled = len('ember-bundled-data-v1');
 	const total = parseInt((/, (\d+)k chars/.exec(rep[0]) || [])[1] || '0', 10) * 1000;
 	const limit = room.hitLimit ? `store limit about ${k(total + room.added)}` : `no limit found up to ${k(room.added)}`;
 	return `${rep[0]}; room left ${k(room.added)} (${limit}); ${rep[1]}; wallpaper copies: own ${k(own)}, bundled ${k(bundled)}${own && bundled ? ' (BOTH present)' : ''}`;

@@ -1,12 +1,12 @@
-# Hearth tvOS look: build plan
+# Ember tvOS look: build plan
 
-Shared brief for every coder on this branch (`feature/tvos-look`, folder `Hearth-tvos`). Read all of it before starting your package.
+Shared brief for every coder on this branch (`feature/tvos-look`, folder `Ember-tvos`). Read all of it before starting your package.
 Design canvas (for the human; you may not be able to open it): https://claude.ai/artifact/XxT8djsBX8PDfKwvbcp9VZ
 All values the canvas shows are copied below.
 
 ## Goal
 
-A switchable **tvOS look** for Hearth, built mostly from features Hearth already has. Settings → Look gets a **Preset** row
+A switchable **tvOS look** for Ember, built mostly from features Ember already has. Settings → Look gets a **Preset** row
 (Classic / tvOS). The classic look must keep working exactly as today when the preset is Classic.
 
 ## Hard rules
@@ -64,7 +64,7 @@ A switchable **tvOS look** for Hearth, built mostly from features Hearth already
   it shrinks back and hides.
 - **Control Center**: right panel 560 wide, top/bottom 60, radius 36, flat `rgba(28,28,30,.96)`, home dimmed `rgba(0,0,0,.5)`;
   time 72 px weight 200, date and weather 26 px; 2×2 grid of 180 px tiles (radius 26): Sleep timer, Inputs, Turn off TV,
-  Hearth Settings; focused tile = light bar style; "Back closes this panel." Panel slides in with transform only.
+  Ember Settings; focused tile = light bar style; "Back closes this panel." Panel slides in with transform only.
 - **Wiggle edit mode** (move mode): other tiles in the row rotate ±1–1.2° in a slow loop (transform only, staggered, stopped
   outside move mode); the picked tile is lifted (`translateY(-16px) scale(1.14)`) with arrows, name shown, hint pill
   "Left and right move <app>. OK puts it down."

@@ -32,15 +32,15 @@ check "both rows off: nothing to do" "$(g check)" "none"
 check "and nothing is counted" "$(now)" "input=0 powerOn=0 tries=0 reverted=0 "
 
 reset; st 1 0 0 0; echo other > "$T/fg"
-check "boot 1 without Hearth: retry" "$(g check)" "retry"
+check "boot 1 without Ember: retry" "$(g check)" "retry"
 check "the count is 1" "$(now)" "input=1 powerOn=0 tries=1 reverted=0 "
-check "Hearth was started" "$(grep -c customlauncher "$T/launched")" "1"
+check "Ember was started" "$(grep -c customlauncher "$T/launched")" "1"
 check "the input was not touched" "$(grep -c deleteDevice "$T/calls")" "0"
 check "the log says retry" "$(grep -c 'retry' "$T/log")" "2"
 
 reset; st 1 0 1 0; echo tld.my.customlauncher > "$T/fg"
 check "boot 2: retry again" "$(g check)" "retry"
-check "Hearth already in front: not started twice" "$(there "$T/launched")" "no"
+check "Ember already in front: not started twice" "$(there "$T/launched")" "no"
 
 reset; st 1 0 2 0
 check "boot 3: revert" "$(g check)" "revert"
@@ -64,14 +64,14 @@ check "no delete was sent into the dark" "$(grep -c deleteDevice "$T/calls")" "0
 reset; st 0 1 2 0
 echo '{"x":1}' > "$T/bootd.json"; md5sum "$T/bootd.json" | cut -d ' ' -f 1 > "$T/po/override.md5"; : > "$T/init.d/45-launcher-poweron"
 check "power-on app only: revert" "$(g check)" "revert"
-check "Hearth's copy is removed" "$(there "$T/bootd.json")" "no"
+check "Ember's copy is removed" "$(there "$T/bootd.json")" "no"
 check "and its check and folder" "$(there "$T/init.d/45-launcher-poweron")$(there "$T/po")" "nono"
 check "state: all clear, reverted" "$(now)" "input=0 powerOn=0 tries=0 reverted=1 "
 
 reset; st 0 1 2 0
 echo '{"someone":"else"}' > "$T/bootd.json"; echo 0123456789abcdef0123456789abcdef > "$T/po/override.md5"
 g check >/dev/null
-check "a copy that is not Hearth's is left alone" "$(cat "$T/bootd.json")" '{"someone":"else"}'
+check "a copy that is not Ember's is left alone" "$(cat "$T/bootd.json")" '{"someone":"else"}'
 check "and the state is clear (nothing of ours is set)" "$(now)" "input=0 powerOn=0 tries=0 reverted=1 "
 
 reset; st 1 1 2 0
@@ -103,15 +103,15 @@ check "trace: one line per round (3)" "$(grep -c ' round ' "$T/dir/boot-trace.lo
 check "trace: names the app in front" "$(grep -c 'front=other' "$T/dir/boot-trace.log")" "3"
 check "trace: names whether the input is listed" "$(grep -c 'input=yes' "$T/dir/boot-trace.log")" "3"
 check "trace: carries the uptime" "$(grep -c ' up=' "$T/dir/boot-trace.log")" "$(wc -l < "$T/dir/boot-trace.log" | tr -d ' ')"
-check "trace: the guard's own decision is in it" "$(grep -c 'log: boot 1 without Hearth' "$T/dir/boot-trace.log")" "1"
-check "trace: says when it ends without Hearth" "$(grep -c 'Hearth not in front after 3 rounds' "$T/dir/boot-trace.log")" "1"
+check "trace: the guard's own decision is in it" "$(grep -c 'log: boot 1 without Ember' "$T/dir/boot-trace.log")" "1"
+check "trace: says when it ends without Ember" "$(grep -c 'Ember not in front after 3 rounds' "$T/dir/boot-trace.log")" "1"
 check "trace: no memory figures" "$(grep -ci -E 'memfree|vmrss|memavail|free ram' "$T/dir/boot-trace.log")" "0"
 check "trace: the TV does not read the check's own output" "$(g check < /dev/null | head -n 1)" "retry"
 
 reset; st 1 0 0 0; echo tld.my.customlauncher > "$T/fg"
 g check >/dev/null
-check "trace: ends early when Hearth is in front twice" "$(grep -c ' round ' "$T/dir/boot-trace.log")" "2"
-check "trace: says so" "$(grep -c 'Hearth is in front: trace ends' "$T/dir/boot-trace.log")" "1"
+check "trace: ends early when Ember is in front twice" "$(grep -c ' round ' "$T/dir/boot-trace.log")" "2"
+check "trace: says so" "$(grep -c 'Ember is in front: trace ends' "$T/dir/boot-trace.log")" "1"
 
 reset; st 1 0 0 0; echo other > "$T/fg"
 printf '%s\n' 'coverui lastinput hdmi1' 'unrelated line about nothing' 'webappmanager asked for tld.my.customlauncher' > "$T/bootd.log"
@@ -135,7 +135,7 @@ check "trace: a big file becomes .old and a new one starts" "$(there "$T/dir/boo
 
 reset; st 1 0 2 0
 g check >/dev/null
-check "trace: the revert is in it" "$(grep -c 'the Hearth input is gone' "$T/dir/boot-trace.log")" "1"
+check "trace: the revert is in it" "$(grep -c 'the Ember input is gone' "$T/dir/boot-trace.log")" "1"
 
 rm -rf "$T"
 exit $fail

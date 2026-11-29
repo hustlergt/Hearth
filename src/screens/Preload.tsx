@@ -13,7 +13,7 @@ interface Props {
 	/** the app list, for the names of the apps (an app with no name here is not offered) */
 	apps: AppEntry[];
 	onClose: () => void;
-	/** how many apps are switched off now, so the Settings row can show it and Hearth knows to tell the TV again at start */
+	/** how many apps are switched off now, so the Settings row can show it and Ember knows to tell the TV again at start */
 	onChanged: (count: number) => void;
 	onToast: (text: string, kind?: 'info' | 'error') => void;
 }

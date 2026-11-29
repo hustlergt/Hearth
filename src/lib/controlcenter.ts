@@ -55,7 +55,7 @@ export function nextSleepStep (current: number): number {
 	return SLEEP_STEPS[(i + 1) % SLEEP_STEPS.length];
 }
 
-/** The running timer, as Hearth remembers it: the id of the job on the TV, the step chosen and when the TV turns off. */
+/** The running timer, as Ember remembers it: the id of the job on the TV, the step chosen and when the TV turns off. */
 export interface SleepState {id: string; step: number; end: number}
 
 /** Whole minutes left (rounded up); 0 when there is no timer or its time is up. */
@@ -80,15 +80,15 @@ export function cleanSleep (raw: unknown, now: number): SleepState | null {
 	return {id: r.id, step: r.step, end: r.end};
 }
 
-// The job on the TV (root, through the Homebrew Channel): a small script started with nohup, so it keeps counting when Hearth is in
+// The job on the TV (root, through the Homebrew Channel): a small script started with nohup, so it keeps counting when Ember is in
 // the background or closed. It gives up when the id file names another timer (changed or cancelled) or when the TV reports
 // standby, suspend or off (switched off meanwhile); any other state (on, screen saver, picture off for music, an empty or
 // unknown reply) keeps it counting, so the timer is never dropped by a state it does not know. It checks every 15 s; the power-state reply is the same
 // getPowerState the screen saver's power-off watcher reads, and the switch-off is the same powerOff call it makes.
 
 export const SLEEP_DIR = '/tmp';
-export const SLEEP_ID = `${SLEEP_DIR}/hearth-sleep.id`;
-export const SLEEP_SH = `${SLEEP_DIR}/hearth-sleep.sh`;
+export const SLEEP_ID = `${SLEEP_DIR}/ember-sleep.id`;
+export const SLEEP_SH = `${SLEEP_DIR}/ember-sleep.sh`;
 const POWER = 'luna://com.webos.service.tvpower/power';
 
 /** The command that switches the TV off (standby), as the screen saver's watcher does it: remoteKey first, then localKey. */
@@ -96,7 +96,7 @@ export const POWER_OFF_SH = `out=$(luna-send -n 1 ${POWER}/powerOff '{"reason":"
 	+ `*) out=$(luna-send -n 1 ${POWER}/powerOff '{"reason":"localKey"}' 2>&1); case "$out" in *'"returnValue":true'*|*'"returnValue": true'*) echo off ;; *) echo "failed: $out" ;; esac ;; esac`;
 
 export const SLEEP_SCRIPT = `#!/bin/sh
-# Hearth sleep timer: $1 = timer id, $2 = seconds
+# Ember sleep timer: $1 = timer id, $2 = seconds
 F=${SLEEP_ID}
 end=$(( $(date +%s) + $2 ))
 while [ "$(date +%s)" -lt "$end" ]; do

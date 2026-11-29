@@ -21,7 +21,7 @@ interface Props {
 	onReorder?: () => void;
 	onHide: () => void;
 	onUninstall: () => void;
-	/** R10: while the Settings tile is hidden (or being practised) the menu has an entry that opens Hearth Settings; the text is its detail line */
+	/** R10: while the Settings tile is hidden (or being practised) the menu has an entry that opens Ember Settings; the text is its detail line */
 	settingsDetail?: string;
 	onSettings?: () => void;
 	/** 2.0.2: open straight at the uninstall confirmation (Settings -> Apps -> Uninstall apps); Back then closes */

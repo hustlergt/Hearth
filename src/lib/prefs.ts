@@ -32,13 +32,13 @@ import {needsRestart, powerOnName, type PowerOnStatus} from './poweroncmd';
 import {LANGUAGES, PACK_ID, languageLabel, languageOf} from './languages';
 import {hasPack, packName} from '../i18n/pack';
 import {td} from '../i18n';
-import {HEARTH_LABEL} from '../config/version';
+import {EMBER_LABEL} from '../config/version';
 
 export type PrefTab = 'look' | 'clock' | 'transit' | 'wallpaper' | 'saver' | 'system';
 
 /** Facts about the TV (not user settings) that some rows display. */
 export interface SystemInfo {
-	/** K2: the TV has a memory list that Keep Hearth ready can change (false: none; null/undefined: unknown) */
+	/** K2: the TV has a memory list that Keep Ember ready can change (false: none; null/undefined: unknown) */
 	keepList?: boolean | null;
 	/** the hand-over watcher: running, and whether it starts at boot (null while unknown) */
 	homeHook: {running: boolean; linked: boolean} | null;
@@ -58,11 +58,11 @@ export interface SystemInfo {
 	logo?: LogoState | null;
 	/** can this TV run commands through the Homebrew Channel (rooted)? */
 	root?: RootState;
-	/** the remote button that opens Hearth (0 or null: none; undefined: read it from what Hearth saved) */
+	/** the remote button that opens Ember (0 or null: none; undefined: read it from what Ember saved) */
 	homeKey?: number | null;
 	/** the app the TV's Home button opens (its Home app setting): '' when the TV has no such setting (null while unknown) */
 	homeApp?: string | null;
-	/** P61i: Input Hook is installed and holds button settings that are not Hearth's (greys out the Remote control rows) */
+	/** P61i: Input Hook is installed and holds button settings that are not Ember's (greys out the Remote control rows) */
 	inputHook?: boolean;
 	/** free memory in MB (-1: could not be read; undefined: not read yet) */
 	/** what the TV said when it could not (shown under a greyed-out row) */
@@ -76,7 +76,7 @@ export const ROOT_OPTIONS = ['remap', 'replaceHome', 'samHome', 'homeApp', 'home
 
 
 /** Why a row is greyed out, or null when it is usable. */
-/** Is the TV's Home app setting naming Hearth? What the TV says once it has been read; until then, the saved choice. */
+/** Is the TV's Home app setting naming Ember? What the TV says once it has been read; until then, the saved choice. */
 function homeAppIsOn (info?: SystemInfo, config?: UserConfig): boolean {
 	if (info && typeof info.homeApp === 'string') return info.homeApp === APP_ID;
 	return !!(config && config.homeApp);
@@ -116,7 +116,7 @@ export function disabledReason (id: string, info?: SystemInfo, config?: UserConf
 	if (id === 'powerOnApp' && info && info.powerOn && !info.powerOn.supported) return td('disabled.powerOn');
 	// K2: no memory list on this TV: Keep cannot work (a row that is on stays usable, so it can be switched off)
 	if ((id === 'keepReady' || id === 'keepRelaunch') && info && info.keepList === false && config && !config.keepReady && !config.keepRelaunch) return td('disabled.keepList');
-	// Reopen needs Keep Hearth ready (a row that is on stays usable, so it can be switched off)
+	// Reopen needs Keep Ember ready (a row that is on stays usable, so it can be switched off)
 	if (id === 'keepRelaunch' && config && !config.keepReady && !config.keepRelaunch) return td('disabled.keepRelaunch');
 	if (id === 'lgLogo' && info && info.logo === 'unsupported') return td('disabled.lgLogo');
 	if (id === 'noUpdate' && info && info.noUpdate && !info.noUpdate.present && !info.noUpdate.linked) return td('disabled.noUpdate');
@@ -524,7 +524,7 @@ const BASE_PREFS: PrefDef[] = [
 	{
 		// 2.0.3 R2-a: press-only update check (opens its own screen); the row shows the version in use
 		id: 'updates', tab: 'system', kind: 'action',
-		text: () => HEARTH_LABEL
+		text: () => EMBER_LABEL
 	},
 	{
 		id: 'homeKey', tab: 'system', kind: 'action',
@@ -569,7 +569,7 @@ const BASE_PREFS: PrefDef[] = [
 		}
 	},
 	{
-		// 2.0.2 (D1): one toggle row: OK adds Hearth to the TV's inputs, or takes it out when it is listed
+		// 2.0.2 (D1): one toggle row: OK adds Ember to the TV's inputs, or takes it out when it is listed
 		id: 'tvInput', tab: 'system', kind: 'action',
 		text: (_c, info) => (info && info.tvInput ? td('common.on') : td('common.off'))
 	},

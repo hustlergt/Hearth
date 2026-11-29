@@ -14,7 +14,7 @@ eq(c.autoPick(seen(398), {}), null, 'a colour key is not a Home code');
 eq(c.autoPick(seen(773), null), null, 'keybinds file unknown: nothing is written');
 eq(c.autoPick([], {}), null, 'nothing detected');
 const ours = {'773': {action: 'launch', id: 'tld.my.customlauncher'}};
-eq(c.autoPick(seen(774), ours), null, 'Hearth already has a button: no second one');
+eq(c.autoPick(seen(774), ours), null, 'Ember already has a button: no second one');
 const foreign = {'773': {action: 'launch', id: 'com.other.app'}};
 const p = c.autoPick(seen(773), foreign);
 eq(p && p.code === 773 && !!p.blockedBy, true, 'a code used by another app is reported blocked, not overwritten');
@@ -34,6 +34,9 @@ eq(codes('keyid=774, state=1\n'), [774], 'a keyid line without uinput_code still
 	eq(c.isGuardBind(g.binds['773']) && c.isGuardBind(g.binds['125']) && !c.isGuardBind(g.binds['774']), true, 'guard: recorder entries are recognised');
 	eq(Object.keys(c.stripGuard(g.binds)).sort(), ['398', '774'], 'guard: stripGuard leaves the other entries');
 	eq(c.guardScriptText(773).includes('773 >> ' + c.GUARD_HITS), true, 'guard: the script appends its code to the hits file');
-	eq(c.hearthCodes(c.stripGuard(g.binds)), [398, 774], 'guard: recorder entries are not Hearth mappings');
+	eq(c.emberCodes(c.stripGuard(g.binds)), [398, 774], 'guard: recorder entries are not Ember mappings');
+	// a recorder entry left behind by a copy from before the rename (Hearth) is still recognised and stripped
+	const old = {'773': {action: 'exec', command: 'sh /tmp/hearth-hkguard-773.sh'}, '774': {action: 'launch', id: 'tld.my.customlauncher'}};
+	eq([c.isGuardBind(old['773']), Object.keys(c.stripGuard(old))], [true, ['774']], 'guard: an entry with the old name is recognised and stripped');
 }
 process.exit(fail ? 1 : 0);

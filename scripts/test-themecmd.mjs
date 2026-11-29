@@ -46,17 +46,17 @@ try {
 	eq(r.ok, true, 'the extracted dummy theme validates' + (r.ok ? '' : ' ' + r.errors.join('|')));
 	eq(c.parseInspect(sh(c.inspectCommand('/nonexistent.zip'))).noFile, true, 'a missing zip is reported');
 	// a zip with a script is refused before extraction
-	const dir = fs.mkdtempSync('/tmp/hearth-tt-');
+	const dir = fs.mkdtempSync('/tmp/ember-tt-');
 	fs.writeFileSync(dir + '/manifest.json', '{"format":1,"name":"x"}'); fs.writeFileSync(dir + '/run.sh', 'echo hi');
 	sh(`cd ${dir} && zip -q ../bad-theme.zip manifest.json run.sh`);
 	const i2 = c.parseInspect(sh(c.inspectCommand(dir + '/../bad-theme.zip')));
 	eq(v.checkFiles(i2.entries).length, 1, 'a zip holding a script is refused before extraction');
 	sh(`rm -rf ${dir} ${dir}/../bad-theme.zip`);
 	// a broken zip
-	fs.writeFileSync('/tmp/hearth-notzip.zip', 'not a zip');
-	const i3 = c.parseInspect(sh(c.inspectCommand('/tmp/hearth-notzip.zip')));
+	fs.writeFileSync('/tmp/ember-notzip.zip', 'not a zip');
+	const i3 = c.parseInspect(sh(c.inspectCommand('/tmp/ember-notzip.zip')));
 	eq(Object.keys(i3.entries).length, 0, 'a file that is not a zip has no entries');
-	fs.unlinkSync('/tmp/hearth-notzip.zip');
+	fs.unlinkSync('/tmp/ember-notzip.zip');
 } catch (err) { fail++; console.log('FAIL command run', String(err).slice(0, 300)); }
 sh(c.CLEAN_COMMAND);
 process.exit(fail ? 1 : 0);

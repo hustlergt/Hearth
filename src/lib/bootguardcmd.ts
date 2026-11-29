@@ -1,6 +1,6 @@
 // Boot guard, part S3a (2.0.3): state and decisions only. No TV effect, no imports (so a node test can load it).
 // User 2026-11-05: the guard is on whenever the TV-input row (`tvInput`) or the power-on app row is on, ONLY in the
-// legacy bundle (webOS 3), and it reverts AUTOMATICALLY after a boot that never reached Hearth (a pop-up could not
+// legacy bundle (webOS 3), and it reverts AUTOMATICALLY after a boot that never reached Ember (a pop-up could not
 // be answered during a hang). S3b writes the marker on the TV and runs the revert at start-up; S3c wires the rows.
 // The marker is plain `key=value` lines so a start-up shell script can read it without a parser.
 
@@ -8,15 +8,15 @@
 export const GUARD_DIR = '/media/developer/launcher-bootguard';
 export const GUARD_FILE = GUARD_DIR + '/state';
 
-/** Boots that did not reach Hearth: up to this many are retried, the next one reverts. UNMEASURED proposal (undecided). */
+/** Boots that did not reach Ember: up to this many are retried, the next one reverts. UNMEASURED proposal (undecided). */
 export const RETRY_BOOTS = 2;
 
 export interface GuardState {
-	/** the TV input was added by Hearth (`tvInput` on) */
+	/** the TV input was added by Ember (`tvInput` on) */
 	input: boolean;
-	/** the power-on app was set by Hearth */
+	/** the power-on app was set by Ember */
 	powerOn: boolean;
-	/** boots counted since Hearth last reached its screen */
+	/** boots counted since Ember last reached its screen */
 	tries: number;
 	/** the guard already reverted; kept so the next start can tell the user (S3c) */
 	reverted: boolean;
@@ -47,8 +47,8 @@ export function applyChange (s: GuardState, change: GuardChange): GuardState {
 /** A boot was seen at start-up (S3b script). */
 export const bootSeen = (s: GuardState): GuardState => (guardActive(s) ? {...s, tries: s.tries + 1} : s);
 
-/** Hearth reached its screen: the boot worked, the count restarts. */
-export const hearthReached = (s: GuardState): GuardState => (s.tries === 0 ? s : {...s, tries: 0});
+/** Ember reached its screen: the boot worked, the count restarts. */
+export const emberReached = (s: GuardState): GuardState => (s.tries === 0 ? s : {...s, tries: 0});
 
 /** What a start-up should do with the state it finds (after bootSeen). */
 export function decide (s: GuardState): GuardDecision {

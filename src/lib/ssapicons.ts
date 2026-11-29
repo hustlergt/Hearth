@@ -5,7 +5,7 @@
 
 import {log} from './log';
 
-const KEY = 'hearth-ssap-icondata-v1';
+const KEY = 'ember-ssap-icondata-v1';
 const SIDE = 128;
 const MAX_CHARS = 60000;
 const DELAY_MS = 6000;

@@ -1,7 +1,7 @@
 // P68: tells the next page start what the previous page was doing when it ended, so the helper log can show whether
-// Hearth is being closed by the TV while hidden (a reload after "hidden N s") or something else restarts it.
+// Ember is being closed by the TV while hidden (a reload after "hidden N s") or something else restarts it.
 // One tiny localStorage write per hide/show change; nothing at idle.
-const KEY = 'hearth-life-v1';
+const KEY = 'ember-life-v1';
 
 interface Life {t: number; h: boolean}
 

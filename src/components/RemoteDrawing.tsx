@@ -5,7 +5,7 @@ interface Props {
 	layout: DrawLayout;
 	/** the code of the row in focus (0: none): that button is outlined and filled white */
 	focusCode: number;
-	/** codes Hearth already gave a job: thin ring */
+	/** codes Ember already gave a job: thin ring */
 	mappedCodes: number[];
 }
 

@@ -29,7 +29,7 @@ import {log, logLines, allLogLines} from './lib/log';
 import {noteLife, previousLife} from './lib/lifemark';
 import {startDelay, TIER2_MS, TIER3_MS} from './lib/startup';
 import {debugPages, reportText} from './lib/debuginfo';
-import {HEARTH_LABEL} from './config/version';
+import {EMBER_LABEL} from './config/version';
 import {autoIcon, setEdit, type SourceEdit} from './lib/sourceicons';
 import {Toast, type ToastMessage} from './components/Toast';
 import {PhotoShow, Wallpaper} from './components/Wallpaper';
@@ -47,15 +47,16 @@ import {lgHomeLearnRequested, openLgHomeByKey} from './lib/lghome';
 import {exportThemeBase} from './lib/themeexport';
 import {isWebOS} from './lib/luna';
 import {listening, resumeListening} from './lib/keydetect';
-import {hearthCodes, keyLabel, readRecord, type AutoResult} from './lib/homekeycore';
+import {emberCodes, keyLabel, readRecord, type AutoResult} from './lib/homekeycore';
 import {setEngineAtBoot} from './lib/homeengine';
 import {readBinds, syncKeepBind} from './lib/homekey';
 import {Notice, type NoticeButton} from './components/Notice';
 import {Preload} from './screens/Preload';
-import {homeAppMessage, readHomeApp, restoreHomeApp, setHearthAsHome} from './lib/homeapp';
+import {homeAppMessage, readHomeApp, restoreHomeApp, setEmberAsHome} from './lib/homeapp';
 import {clearPowerOnApp, powerOnMessage, readPowerOn, restartTv, setPowerOnApp} from './lib/poweron';
 import {needsRestart, powerOnName} from './lib/poweroncmd';
 import {applyPreload} from './lib/preload';
+import {syncInstalledScripts} from './lib/scriptsync';
 import {applyKeepReady, readKeepList, readKeepStatus} from './lib/keepready';
 import {applyNoUpdate, readNoUpdate} from './lib/noupdate';
 import {KEEP_WARNING, keepMessage, keepProblemText, statusMatches} from './lib/keepreadycmd';
@@ -121,7 +122,7 @@ const MISC_TILES: TileModel[] = [
 ];
 
 export function App () {
-	// W2: Hearth was left while listening for buttons (the user pressed Home) and starts again within the window: back to the button screen, which finishes the mapping and shows its pop-up
+	// W2: Ember was left while listening for buttons (the user pressed Home) and starts again within the window: back to the button screen, which finishes the mapping and shows its pop-up
 	const [screen, setScreen] = useState<Screen>(() => (listening(resumeListening()) ? 'homekey' : 'home'));
 	const settingsOpen = screen !== 'home';   // Settings stays open under its sub-screens (editor, pickers)
 	const [config, setConfig] = useState<UserConfig>(loadConfig);
@@ -163,11 +164,11 @@ export function App () {
 	const noteOpened = useCallback((key: string) => {
 		if (lastOpened.current !== key) { lastOpened.current = key; writeLastOpened(key); }
 		bootFirst.current = false;          // H3a: until an app is opened after the TV started, the first app stays the highlight
-		markOpened();                       // H3a: /tmp/hearth-opened, once per page start
+		markOpened();                       // H3a: /tmp/ember-opened, once per page start
 		log(`home: opened tile noted ${key}`);
 		const next = noteRecent(recentRef.current || readRecent(), key);
 		recentRef.current = next;
-		writeRecent(next);          // the row itself reorders when Hearth next comes to the front (see orderedTiles)
+		writeRecent(next);          // the row itself reorders when Ember next comes to the front (see orderedTiles)
 	}, []);
 	const [settingsTab, setSettingsTab] = useState('');            // the Settings tab showing (Widget tab: live preview, P76)
 	useEffect(() => { if (screen === 'home' && settingsTab) setSettingsTab(''); }, [screen]);        // Settings opens on its first tab again
@@ -244,6 +245,13 @@ export function App () {
 		return () => window.clearTimeout(timer);
 	}, []);
 
+	// Installed helper scripts without a version file (Keep ready, power-on, boot guard, Home app check) are written again when they are from an older build.
+	useEffect(() => {
+		if (!isWebOS() || rootState() === 'no') return undefined;
+		const timer = window.setTimeout(() => { syncInstalledScripts(); }, startDelay(TIER3_MS, 9000));
+		return () => window.clearTimeout(timer);
+	}, []);
+
 	// The helper watcher and the key engine's start-up job are started from main.tsx (lib/earlystart.ts) after the first frame (P56).
 
 	// Colours follow the theme setting.
@@ -298,7 +306,7 @@ export function App () {
 		el.toggle('mono-light', config.iconLight && hasLightTile(iconStyle));          // P59b: light tile, dark shape
 	}, [iconStyle, config.iconLight]);
 
-	useEffect(() => { log(`Hearth ${HEARTH_LABEL} started${NOROOT_MOCK ? ' (MOCK NON-ROOT TEST BUILD: root calls are disabled)' : ''}`); return startLogFile(TIMING.backgroundWorkMs + 1000); }, []);
+	useEffect(() => { log(`${EMBER_LABEL} started${NOROOT_MOCK ? ' (MOCK NON-ROOT TEST BUILD: root calls are disabled)' : ''}`); return startLogFile(TIMING.backgroundWorkMs + 1000); }, []);
 
 	const showToast = useCallback((text: string, kind: ToastMessage['kind'] = 'info') => {
 		window.clearTimeout(toastTimer.current);
@@ -307,7 +315,7 @@ export function App () {
 		toastTimer.current = window.setTimeout(() => setToast(null), TIMING.toastMs);
 	}, []);
 
-	// Phase 3a: the LG Home button job found no key device and opened Hearth with a request to learn it (lghome.ts); also read once at page start
+	// Phase 3a: the LG Home button job found no key device and opened Ember with a request to learn it (lghome.ts); also read once at page start
 	const lgLearning = useRef(false);
 	const lgLearnRef = useRef<() => void>(() => undefined);
 	lgLearnRef.current = () => {
@@ -354,7 +362,7 @@ export function App () {
 		return () => { live = false; };
 	}, [config.language]);
 
-	// P69/P73/P74 Keep Hearth ready (experimental, one switch). A change in Settings is applied 1.5 s after the last press.
+	// P69/P73/P74 Keep Ember ready (experimental, one switch). A change in Settings is applied 1.5 s after the last press.
 	const keepSeen = useRef(config.keepReady);
 	const relaunchSeen = useRef(config.keepRelaunch);
 	// A failure (from the TV script or at the start-up check): the switch goes back to Off, the TV is cleaned up, the reason is shown.
@@ -411,7 +419,7 @@ export function App () {
 	// front. Shaking the remote still brings it back.
 	useEffect(() => hidePointerOnForeground(), []);
 	useEffect(() => { startPointerGuard(); }, []);
-	// A button maps to Hearth: make sure the key engine's own start-up link is in place (repairs TVs set up before the engine had its own link).
+	// A button maps to Ember: make sure the key engine's own start-up link is in place (repairs TVs set up before the engine had its own link).
 	useEffect(() => {
 		if (!isWebOS() || !readRecord()) return undefined;
 		const t = window.setTimeout(() => { log(`startup: engine link check at page +${Math.round(performance.now())} ms`); setEngineAtBoot(true, true); }, startDelay(TIER3_MS, 8000));
@@ -511,7 +519,7 @@ export function App () {
 	// keeps its screen: if the TV ever reports "hidden" wrongly, the launcher must still be visible,
 	// not a black screen. The state is also re-read every second as a safety net.
 	replaceRef.current = config.replaceHome || config.samHome;
-	// X1: Home pressed while the key mapper listens: it stays open (and keeps reading the key log) when Hearth comes back; every other screen goes home
+	// X1: Home pressed while the key mapper listens: it stays open (and keeps reading the key log) when Ember comes back; every other screen goes home
 	const keepKeyMapper = (s: Screen): Screen => (s === 'homekey' && listening(resumeListening()) ? s : 'home');
 	useEffect(() => {
 		const sync = (why: string) => {
@@ -520,7 +528,7 @@ export function App () {
 				setWakes((n) => n + 1);
 			}
 			if (wasHidden.current !== hidden) noteLife(hidden);
-			if (hidden || wasHidden.current) clearLaunchZoom();      // tvOS (P4): the opened app is in front (or Hearth is back): the launch zoom's layer goes
+			if (hidden || wasHidden.current) clearLaunchZoom();      // tvOS (P4): the opened app is in front (or Ember is back): the launch zoom's layer goes
 			wasHidden.current = hidden;
 			setAsleep((was) => {
 				if (was !== hidden && replaceRef.current) {
@@ -540,7 +548,7 @@ export function App () {
 		const onRelaunch = (ev?: Event) => {
 			if (lgHomeLearnRequested(ev && (ev as CustomEvent).detail)) lgLearnRef.current();    // the LG Home button job found no key device (lghome.ts)
 			if (askedRecently()) { log('keep: relaunch event from the keepAlive request ignored'); return; }
-			// "Press a button" in Reassign remote buttons: the TV's key filter opened Hearth again to say which button it was
+			// "Press a button" in Reassign remote buttons: the TV's key filter opened Ember again to say which button it was
 			const detail = ev && (ev as CustomEvent).detail;
 			const pressed = capturedButton(detail);
 			if (captureOn.current) {
@@ -719,7 +727,7 @@ export function App () {
 					tryHelper(0);
 				}
 				if (config.samHome) {
-					// 2.0.3 (R3): the SAM stand-in is kept in place the same way (files from an older Hearth are rewritten, nothing is switched)
+					// 2.0.3 (R3): the SAM stand-in is kept in place the same way (files from an older Ember are rewritten, nothing is switched)
 					const trySam = (attempt: number) => reapplySamHome().then(({result, detail, fatal, unreachable}) => {
 						if (unreachable) {
 							if (attempt < 4) retryTimer = window.setTimeout(() => { if (!document.hidden) trySam(attempt + 1); }, [10000, 30000, 90000, 240000][attempt]);
@@ -747,9 +755,9 @@ export function App () {
 		return () => { window.clearTimeout(timer); window.clearTimeout(retryTimer); document.removeEventListener('visibilitychange', onVisibility); };
 	}, [config.closeHome, config.replaceHome, config.samHome, showToast]);
 
-	// 2.0.3 (S3c, webOS 3 only): Hearth reached its screen, so the boot guard (on while the TV input or the power-on app
-	// is on) sets its count of boots without Hearth back to 0. If the guard switched the rows off by itself after boots that
-	// never reached Hearth, say so once. The Homebrew service is often not up yet just after the TV starts: tried again later.
+	// 2.0.3 (S3c, webOS 3 only): Ember reached its screen, so the boot guard (on while the TV input or the power-on app
+	// is on) sets its count of boots without Ember back to 0. If the guard switched the rows off by itself after boots that
+	// never reached Ember, say so once. The Homebrew service is often not up yet just after the TV starts: tried again later.
 	useEffect(() => {
 		if (!LEGACY || !isWebOS() || rootState() === 'no') return undefined;
 		let timer = 0;
@@ -769,7 +777,7 @@ export function App () {
 					}
 					done = true;
 					if (state !== 'reverted') return;
-					log('bootguard: the guard switched the TV input / power-on app off after boots that never reached Hearth');
+					log('bootguard: the guard switched the TV input / power-on app off after boots that never reached Ember');
 					showToast(tt('app.bootGuardReverted'), 'error');
 					readPowerOn().then((status) => {       // the saved power-on choice follows what the TV has now
 						if (status) setConfig((c) => { const next = {...c, powerOnApp: status.chosen, powerOnNetwork: status.network}; saveConfig(next); return next; });
@@ -883,7 +891,7 @@ export function App () {
 			showToast(tt('app.pairedReadingTheApp'));
 		}, (e) => showToast(tt('app.couldNotPair', {why: e && e.message ? e.message : e}), 'error'));
 	};
-	// K1: an automatic Home button mapping ended: the pop-up comes at once (it waits on screen if Hearth is hidden) and the row shows the button
+	// K1: an automatic Home button mapping ended: the pop-up comes at once (it waits on screen if Ember is hidden) and the row shows the button
 	const onAutoMap = (result: AutoResult) => {
 		log(`homekey: auto map pop-up and row (${result.ok ? 'mapped ' + result.code : 'not mapped: ' + result.why})`);
 		if (result.ok) setSystemInfo((previous) => ({...previous, homeKey: result.code}));
@@ -935,7 +943,7 @@ export function App () {
 	}, [inputs, config.appEdits, config.sourceEdits]);
 
 	// apps and inputs share one order (Move to start / left / right / end); LG Home and Settings always end the row
-	// With "Order by last opened" the row follows the opened tiles (favourites keep their places); it is rebuilt when Hearth comes
+	// With "Order by last opened" the row follows the opened tiles (favourites keep their places); it is rebuilt when Ember comes
 	// back to the front, so a tile never jumps while its app is opening. The manual order stays saved underneath.
 	const recentWake = config.orderByRecent ? wakes : 0;
 	const orderedTiles: TileModel[] = useMemo(
@@ -962,7 +970,7 @@ export function App () {
 
 	const timeFormat: TimeFormat = config.clockFormat === 'tv' ? tvFormat : config.clockFormat;
 
-	/** What the Debug tab shows (built when it opens, not while Hearth runs). */
+	/** What the Debug tab shows (built when it opens, not while Ember runs). */
 	const buildDebug = () => {
 		const li = listInfo.current;
 		const mins = li ? Math.round((Date.now() - li.at) / 60000) : 0;
@@ -996,7 +1004,7 @@ export function App () {
 	const noRoot = rootState() === 'no';                       // the Screen saver tab is for rooted TVs only
 	const groupsOf = (tab: PrefTab, info?: SystemInfo) => optionsFor(tab, config, info, openGroups[tab] || '');
 	// ----- When the TV turns on, open... (P55b; from PR #25 by Obednal97, adapted) -----
-	// The choices: the TV's own default, Hearth, then every app by name.
+	// The choices: the TV's own default, Ember, then every app by name.
 	const powerOnChoices: PowerOnChoice[] = useMemo(() => {
 		const list: PowerOnChoice[] = [
 			{id: '', label: tt('app.liveTvOrThe'), detail: tt('app.whatTheTvDoes')},
@@ -1098,9 +1106,9 @@ export function App () {
 	// ----- actions -----
 	const onActivate = useCallback((item: TileModel, noZoom?: boolean) => {
 		if (item.key === MISC.settings) { setHidePractice(false); setScreen('settings'); return; }
-		// tvOS look (P4): what leaves Hearth for a full-screen app (apps, inputs, the TV's Settings) zooms the tile up to the whole screen;
-		// the launch is sent first and never waits for it. Hearth's Settings and LG Home do not zoom: one is Hearth itself, the other
-		// opens over Hearth on many TVs (and may first go through the helper or the Home key), so the layer could not tell it opened.
+		// tvOS look (P4): what leaves Ember for a full-screen app (apps, inputs, the TV's Settings) zooms the tile up to the whole screen;
+		// the launch is sent first and never waits for it. Ember's Settings and LG Home do not zoom: one is Ember itself, the other
+		// opens over Ember on many TVs (and may first go through the helper or the Home key), so the layer could not tell it opened.
 		// `noZoom`: the launch does not come from the focused home tile (Control Center's input list), so there is no tile to grow
 		const zoom = config.look === 'tvos' && !noZoom;
 		let zoomed = 0;
@@ -1291,7 +1299,7 @@ export function App () {
 					});
 				} else {
 					showToast(tt('app.settingUp2'));
-					setHearthAsHome().then(({result, detail}) => {
+					setEmberAsHome().then(({result, detail}) => {
 						if (result === 'applied') patchConfig({homeApp: true, homeAppPrevious: detail});
 						refresh();
 						showToast(homeAppMessage(result, detail), result === 'applied' ? 'info' : 'error');
@@ -1309,7 +1317,7 @@ export function App () {
 						showToast(tt('app.turnedOffLgHome'));
 					});
 				} else {
-					// on (P61h): the helper only; it no longer binds the Home button. Without a Hearth Home binding the user is warned first.
+					// on (P61h): the helper only; it no longer binds the Home button. Without an Ember Home binding the user is warned first.
 					const proceed = () => {
 						setNotice(null);
 						showToast(tt('app.settingUp3'));
@@ -1320,7 +1328,7 @@ export function App () {
 							showToast(tt('app.lgHomeIsReplaced'));
 						});
 					};
-					readBinds().then((read) => (read.ok ? hearthCodes(read.binds).length > 0 : false), () => false).then((bound) => {
+					readBinds().then((read) => (read.ok ? emberCodes(read.binds).length > 0 : false), () => false).then((bound) => {
 						if (bound) { proceed(); return; }
 						setNotice({
 							title: tt('app.replaceLgHomeAnyway'),
@@ -1506,7 +1514,7 @@ export function App () {
 		setMenu({key: item.key, title: item.label, app});
 	}, [apps]);
 
-	// R10: the menu entry that opens Hearth Settings; during the practice it also hides the tile for good
+	// R10: the menu entry that opens Ember Settings; during the practice it also hides the tile for good
 	const onMenuSettings = useCallback(() => {
 		setMenu(null);
 		setDrawer(false);
@@ -1558,15 +1566,15 @@ export function App () {
 	const onMoveExit = useCallback(() => { flushMoveSave(); setMoveMode(null); }, []);
 	const onMovePick = useCallback((key: string | null) => { if (!key) flushMoveSave(); setMoveMode((m) => (m ? {picked: key} : m)); }, []);
 	useEffect(() => { if (!moveMode) flushMoveSave(); }, [!!moveMode]);                  // any way out of the mode saves the order
-	useEffect(() => {                                                      // Hearth sent to the background or closed: nothing waits for the timer
+	useEffect(() => {                                                      // Ember sent to the background or closed: nothing waits for the timer
 		const out = () => { if (document.hidden) flushMoveSave(); };
 		document.addEventListener('visibilitychange', out);
 		window.addEventListener('pagehide', flushMoveSave);
 		return () => { document.removeEventListener('visibilitychange', out); window.removeEventListener('pagehide', flushMoveSave); };
 	}, []);
-	useEffect(() => {                                                      // the wallpaper darkens while the mode is on (CSS: `body.hearth-move`)
-		document.body.classList.toggle('hearth-move', !!moveMode);
-		return () => document.body.classList.remove('hearth-move');
+	useEffect(() => {                                                      // the wallpaper darkens while the mode is on (CSS: `body.ember-move`)
+		document.body.classList.toggle('ember-move', !!moveMode);
+		return () => document.body.classList.remove('ember-move');
 	}, [!!moveMode]);
 	useEffect(() => { if (moveMode && config.orderByRecent) setMoveMode(null); }, [config.orderByRecent]);       // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -1598,13 +1606,13 @@ export function App () {
 	const menuVerdict = menu && menu.app ? uninstallVerdict(menu.app) : null;
 	const menuHidden = !!(menu && menu.app && !shownApps.some((a) => a.id === menu.key));          // opened from the app drawer on a hidden app
 	// ----- Reassign remote buttons (P61; PR #19 by Obednal97, adapted) -----
-	// What a button can be given: the TV's own action, nothing, Hearth, mute, the inputs, then every app.
+	// What a button can be given: the TV's own action, nothing, Ember, mute, the inputs, then every app.
 	const remapTargets: RemapTarget[] = useMemo(() => {
 		if (screen !== 'remote' && screen !== 'extrakeys') return [];
 		const list: RemapTarget[] = [
 			{key: 'default', label: tt('app.theTvSOwn'), detail: tt('app.whatTheButtonDid'), action: null},
 			{key: 'none', label: tt('app.nothing'), detail: tt('app.theButtonIsSwitched'), action: {t: 'none'}},
-			{key: 'hearth', label: tt('app.hearth2'), detail: tt('app.thisHomeScreen2'), action: {t: 'app', id: APP_ID}},
+			{key: 'ember', label: tt('app.hearth2'), detail: tt('app.thisHomeScreen2'), action: {t: 'app', id: APP_ID}},
 			{key: 'mute', label: tt('app.muteOrUnmute'), detail: tt('app.likeTheMuteButton'), action: {t: 'mute'}}
 		];
 		// only "Map additional keys" (key hook) can open LG Home; the other method's key filter has no such job
@@ -1699,7 +1707,7 @@ export function App () {
 		if (screen !== 'remote' && captureOn.current) { captureOn.current = false; setCapture(false); }
 	}, [screen]);                                                            // eslint-disable-line react-hooks/exhaustive-deps
 
-	// Only when the user kept the buttons (the boot link exists): shortly after Hearth comes to the front (at most every 10 minutes), make
+	// Only when the user kept the buttons (the boot link exists): shortly after Ember comes to the front (at most every 10 minutes), make
 	// sure the filter is still in place; the TV's config service forgets it if it reconfigures. One cheap read when all is well.
 	// Never before the user confirmed the remote works, so a bad filter cannot come back after a restart.
 	useEffect(() => {

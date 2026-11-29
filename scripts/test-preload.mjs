@@ -100,12 +100,12 @@ stage(p.planChange(r1, 'netflix', false));
 eq(/result=ok/.test(sh('set 1 netflix')), true, 'give back: ok');
 eq([readFileSync(join(dir, 'off.txt'), 'utf8'), existsSync(link)], ['', false], 'the off list is empty and the link is removed');
 
-// boot with Hearth gone: LG's list back, files deleted
+// boot with Ember gone: LG's list back, files deleted
 stage(plan);
 sh('set 0 netflix');
 rmSync(join(app, 'appinfo.json'));
 execSync(`${env} DRY_RUN=1 sh '${dir}/preload.sh' boot`, {shell: '/bin/sh'});
-eq([existsSync(dir), existsSync(link)], [false, false], 'boot with Hearth uninstalled: LG\'s list is sent back and our files and link are deleted');
+eq([existsSync(dir), existsSync(link)], [false, false], 'boot with Ember uninstalled: LG\'s list is sent back and our files and link are deleted');
 eq(callLog().split('\n').filter((l) => /setConfigs/.test(l)).length >= 3, true, 'LG\'s list was sent again');
 rmSync(root, {recursive: true, force: true});
 console.log(fail ? `${fail} FAILED` : 'all ok');

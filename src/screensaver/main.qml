@@ -1,5 +1,5 @@
 /*
- * Hearth screen saver (experimental): a slideshow of the user's wallpaper photos, animated GIFs and videos.
+ * Ember screen saver (experimental): a slideshow of the user's wallpaper photos, animated GIFs and videos.
  *
  * The TV's own screen saver app (com.webos.app.screensaver) loads this file instead of its own: screensaver.sh
  * bind-mounts it over the app's QML (memory only, nothing on the flash changes). The settings below and the list of
@@ -76,7 +76,7 @@ WebOSWindow {
     // Slow zoom 1.0 to 1.06 on a picture: only with Fill (the picture covers the screen, so no edge shows; Fit would show bars
     // moving), no care frame, and a slideshow (a lone picture stays as it is)
     property bool zoomOn: fill && frame === 0 && list.length > 1
-    // The clock of the corner texts, in Hearth's 12 or 24 hour setting (the script fills it in; "same as the TV" gives 24 hour here).
+    // The clock of the corner texts, in Ember's 12 or 24 hour setting (the script fills it in; "same as the TV" gives 24 hour here).
     property string clockFmt: "__CLOCK_FMT__"
     property string clockText: Qt.formatTime(new Date(), clockFmt)
 
@@ -108,7 +108,7 @@ WebOSWindow {
         // one item only (picture, GIF or video): the thin frame and the slow drift
         if (l.length === 1 && careMode > 0) {
             frame = 10;
-            console.log("hearth-saver: care frame on, kind " + kindOf(l[0]));
+            console.log("ember-saver: care frame on, kind " + kindOf(l[0]));
         }
     }
 
@@ -124,10 +124,10 @@ WebOSWindow {
     // A lone video loops by the player itself (QtMultimedia 5.8 or later: loops); older Qt: restarted from videoEnded().
     function makeVideo(parentLayer) {
         if (list.length === 1) {
-            try { return Qt.createQmlObject(videoQml("5.8", true), parentLayer, "hearthVideo"); }
-            catch (e) { console.log("hearth-saver: no player loop here: " + e); }
+            try { return Qt.createQmlObject(videoQml("5.8", true), parentLayer, "emberVideo"); }
+            catch (e) { console.log("ember-saver: no player loop here: " + e); }
         }
-        return Qt.createQmlObject(videoQml("5.6", false), parentLayer, "hearthVideo");
+        return Qt.createQmlObject(videoQml("5.6", false), parentLayer, "emberVideo");
     }
 
     property int fails: 0
@@ -211,13 +211,13 @@ WebOSWindow {
     // on every webOS version, and a saver that never plays video would be worse.)
     function aerialCheckDecoder() {
         try {
-            aerialCheck = Qt.createQmlObject('import QtQuick 2.4; import WebOSServices 1.0; Service { property var done: null; service: "com.webos.service.videooutput"; method: "getStatus"; onCallResponse: if (done) done((typeof response === "string") ? response : JSON.stringify(response)); onCallFailure: if (done) done(""); }', win, "hearthDecoder");
-        } catch (e) { console.log("hearth-saver: no decoder check here: " + e); aerialCheck = null; }
+            aerialCheck = Qt.createQmlObject('import QtQuick 2.4; import WebOSServices 1.0; Service { property var done: null; service: "com.webos.service.videooutput"; method: "getStatus"; onCallResponse: if (done) done((typeof response === "string") ? response : JSON.stringify(response)); onCallFailure: if (done) done(""); }', win, "emberDecoder");
+        } catch (e) { console.log("ember-saver: no decoder check here: " + e); aerialCheck = null; }
         if (!aerialCheck) { aerialDecide(false); return; }
         aerialCheck.appId = win.appId;
         aerialCheck.done = function (text) { aerialDecide(/"connectedSource" *: *"VDEC/.test(text)); };
         decoderWait.start();
-        try { aerialCheck.callService({}); } catch (e2) { console.log("hearth-saver: decoder check failed: " + e2); aerialDecide(false); }
+        try { aerialCheck.callService({}); } catch (e2) { console.log("ember-saver: decoder check failed: " + e2); aerialDecide(false); }
     }
 
     function aerialDecide(held) {
@@ -265,7 +265,7 @@ WebOSWindow {
         placeName = aerialNames[a.n] || "";
         placeText = "";
         try {
-            aerialVideo = Qt.createQmlObject(videoQml("5.6", false), aerialLayer, "hearthAerial");
+            aerialVideo = Qt.createQmlObject(videoQml("5.6", false), aerialLayer, "emberAerial");
             aerialPending = true;
             aerialVideo.source = a.u;
             aerialWatch.restart();
@@ -290,13 +290,13 @@ WebOSWindow {
         if (!aerialActive || (who && who !== aerialVideo)) return;
         aerialFails++;
         note = "aerial: " + why;
-        console.log("hearth-saver: aerial clip failed: " + why);
+        console.log("ember-saver: aerial clip failed: " + why);
         if (aerialFails >= 5) aerialFallback("clips did not play (" + why + ")");
         else aerialNext();
     }
 
     function aerialFallback(why) {
-        console.log("hearth-saver: aerial off, photos instead: " + why);
+        console.log("ember-saver: aerial off, photos instead: " + why);
         aerialDrop();
         aerialActive = false;
         note = "aerial: " + why + "; photos instead";
