@@ -1,4 +1,5 @@
 #!/bin/sh
+# launcher-script-v2: the app writes this file again when an installed copy lacks this mark (src/lib/scriptsynccmd.ts); bump it with SCRIPT_MARK.
 # Boot guard for webOS 3 (2.0.3 S3b). Written to the TV by the launcher (rooted TVs, legacy bundle only); nothing to copy by hand.
 # It runs from the Homebrew start-up folder at every TV start while "Add Ember as a TV input" or "When the TV turns on,
 # open..." is on. State is plain key=value lines in $STATE (input, powerOn, tries, reverted), the same text as

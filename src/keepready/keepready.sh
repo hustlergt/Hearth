@@ -1,4 +1,5 @@
 #!/bin/sh
+# launcher-script-v2: the app writes this file again when an installed copy lacks this mark (src/lib/scriptsynccmd.ts); bump it with SCRIPT_MARK.
 # Keep Ember ready (experimental; Settings -> System -> Memory). Written to the TV by the launcher (rooted TVs only);
 # nothing to copy by hand.
 #
@@ -42,6 +43,8 @@ MOUNT_CMD="${MOUNT_CMD:-mount}"
 UMOUNT_CMD="${UMOUNT_CMD:-umount}"
 SYSTEMCTL="${SYSTEMCTL:-systemctl}"
 MEM_RESTART="${MEM_RESTART:-1}"
+OLD_PIDFILE="${OLD_PIDFILE:-/tmp/hearth-keep-watch.pid}"      # the names before the rename: a watcher an older copy of this script left running
+OLD_CHECKPID="${OLD_CHECKPID:-/tmp/hearth-keep-check.pid}"
 DISCOVERED="${DISCOVERED:-/tmp/ember-keep-discovered}"   # once per start: the search of the system files
 FRONT_URI="luna://com.webos.applicationManager/getForegroundAppInfo"
 RUNNING_URI="luna://com.webos.applicationManager/running"
@@ -305,7 +308,16 @@ handle () {
     echo $! > "$CHECKPID"
 }
 
+# a watcher (and its wait) started by the copy of this script from before the rename keeps its pid files under the old names: stop it, so only one runs
+stop_old_watcher () {
+    pid=$(cat "$OLD_PIDFILE" 2>/dev/null)
+    if [ -n "$pid" ] && [ "$pid" != "$$" ]; then pkill -P "$pid" 2>/dev/null; kill -9 "$pid" 2>/dev/null; fi
+    [ -f "$OLD_CHECKPID" ] && kill "$(cat "$OLD_CHECKPID" 2>/dev/null)" 2>/dev/null
+    rm -f "$OLD_PIDFILE" "$OLD_CHECKPID"
+}
+
 watch_front () {
+    stop_old_watcher
     if [ -f "$PIDFILE" ]; then
         other=$(cat "$PIDFILE" 2>/dev/null)
         if [ -n "$other" ] && [ "$other" != "$$" ] && kill -0 "$other" 2>/dev/null; then log "another watcher is already running (pid $other)"; return 0; fi
@@ -324,6 +336,7 @@ watch_front () {
 }
 
 stop_watcher () {
+    stop_old_watcher
     pid=$(cat "$PIDFILE" 2>/dev/null)
     if [ -n "$pid" ]; then pkill -P "$pid" 2>/dev/null; kill -9 "$pid" 2>/dev/null; fi
     [ -f "$CHECKPID" ] && kill "$(cat "$CHECKPID" 2>/dev/null)" 2>/dev/null

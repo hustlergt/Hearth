@@ -1,4 +1,5 @@
 #!/bin/sh
+# launcher-script-v2: the app writes this file again when an installed copy lacks this mark (src/lib/scriptsynccmd.ts); bump it with SCRIPT_MARK.
 # Start-up check for "Set Ember as the TV's Home app" (Settings, Options). Written to the TV by the launcher (rooted
 # TVs only); nothing to copy by hand.
 #

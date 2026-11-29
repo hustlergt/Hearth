@@ -56,6 +56,7 @@ import {homeAppMessage, readHomeApp, restoreHomeApp, setEmberAsHome} from './lib
 import {clearPowerOnApp, powerOnMessage, readPowerOn, restartTv, setPowerOnApp} from './lib/poweron';
 import {needsRestart, powerOnName} from './lib/poweroncmd';
 import {applyPreload} from './lib/preload';
+import {syncInstalledScripts} from './lib/scriptsync';
 import {applyKeepReady, readKeepList, readKeepStatus} from './lib/keepready';
 import {applyNoUpdate, readNoUpdate} from './lib/noupdate';
 import {KEEP_WARNING, keepMessage, keepProblemText, statusMatches} from './lib/keepreadycmd';
@@ -241,6 +242,13 @@ export function App () {
 	useEffect(() => {
 		if (!config.preloadOff || !isWebOS()) return undefined;
 		const timer = window.setTimeout(() => { log(`startup: preload at page +${Math.round(performance.now())} ms`); applyPreload(); }, startDelay(TIER3_MS, 6000));
+		return () => window.clearTimeout(timer);
+	}, []);
+
+	// Installed helper scripts without a version file (Keep ready, power-on, boot guard, Home app check) are written again when they are from an older build.
+	useEffect(() => {
+		if (!isWebOS() || rootState() === 'no') return undefined;
+		const timer = window.setTimeout(() => { syncInstalledScripts(); }, startDelay(TIER3_MS, 9000));
 		return () => window.clearTimeout(timer);
 	}, []);
 

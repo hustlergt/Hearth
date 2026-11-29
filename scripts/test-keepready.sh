@@ -171,6 +171,13 @@ sh "$SH" apply on >/dev/null; sleep 1
 st=$(ps -o stat= -p "$bp" 2>/dev/null | cut -c1)
 if kill -0 "$bp" 2>/dev/null && [ "$st" != Z ]; then fail "the boot watcher survived apply"; fi; ok "apply stops the watcher the start-up link made"
 
+# a watcher left running by the copy from before the rename (pid file under the old name) is stopped, so only one watcher runs
+sleep 60 & oldw=$!; echo "$oldw" > "$S/oldpid"
+OLD_PIDFILE="$S/oldpid" OLD_CHECKPID="$S/oldcpid" sh "$SH" apply on >/dev/null; sleep 1
+st=$(ps -o stat= -p "$oldw" 2>/dev/null | cut -c1)
+if kill -0 "$oldw" 2>/dev/null && [ "$st" != Z ]; then kill "$oldw" 2>/dev/null; fail "the watcher of the old copy survived"; fi; ok "apply stops a watcher left by the old copy (old pid file)"
+[ ! -f "$S/oldpid" ] || fail "old pid file left"; ok "and removes the old pid file"
+
 # a list without an LG Home entry is left alone
 echo '{"KeepOnLaunchEx":["x.y"]}' > "$S/etc/mm/memchute.json"; echo '{}' > "$S/apps/tld.my.customlauncher/appinfo.json"
 mkdir -p "$DIR"; echo on > "$DIR/on"; rm -f "$S/mounted_src"
