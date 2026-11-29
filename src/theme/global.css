@@ -1321,4 +1321,14 @@ html, body {
 .look-tvos .drawer--cards .grid__track .tile:nth-child(6n) { margin-right: 0; }
 .look-tvos .drawer--cards .tile__label { width: calc(var(--layout-tile-size) + var(--layout-tile-gap) - 8px); height: 32px; margin-top: 14px; line-height: 32px; font-size: 24px; white-space: nowrap; text-overflow: ellipsis; }
 .look-tvos .drawer--cards .tile__monogram { font-size: 64px; }
+
+/* B6: Control Center. The grid starts at the text's left edge; the panel is as tall as its content (top 60) with the footer line under the
+   grid; it slides out again before it goes (Back; the colour button toggles it at once). Transform only, 200 ms both ways. */
+.cc__panel {
+	bottom: auto; padding-bottom: 36px;
+	-webkit-transition: -webkit-transform 200ms ease-out; transition: transform 200ms ease-out;
+}
+.cc__grid { margin-left: 0; margin-right: 0; }
+.cc__foot { position: static; margin-top: 12px; }
+.cc__list + .cc__foot { margin-top: 24px; }
 /* ==================== end tvOS: P9 ==================== */
