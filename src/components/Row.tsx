@@ -44,6 +44,9 @@ export function Row ({label, items, focused, selected, emptyText, onSelect, onAc
 	const step = tileSize + tileGap;
 	const fits = items.length * step - tileGap <= viewportWidth;
 	const offset = trackOffset(items.length, selected, tileSize, tileGap, viewportWidth);
+	// more apps beyond an edge: a soft fade there (CSS .row__more, home rows only)
+	const moreLeft = !fits && offset > 0.5;
+	const moreRight = !fits && offset < items.length * step - tileGap - viewportWidth - 0.5;
 
 	// Steps that follow each other quickly (a held arrow key) glide with a short linear move instead of
 	// restarting the usual ease-out curve every time.
@@ -105,6 +108,8 @@ export function Row ({label, items, focused, selected, emptyText, onSelect, onAc
 						))}
 					</div>}
 			</div>
+			{items.length > 0 && !fits && <div class={`row__more row__more--left${moreLeft ? ' row__more--on' : ''}`} />}
+			{items.length > 0 && !fits && <div class={`row__more row__more--right${moreRight ? ' row__more--on' : ''}`} />}
 		</section>
 	);
 }

@@ -1364,3 +1364,16 @@ html, body {
    centre card and its neighbours keep their layers between moves, so a move does not start by building them. */
 .switcher__card--far { -webkit-transition: none; transition: none; }
 .switcher__card--near { will-change: transform, opacity; }
+
+/* More apps beyond a row's edge: a soft dark fade at that edge of the home rows (Row.tsx sets --on). Static gradient on its own small
+   layer, shown and hidden with opacity only; nothing when the row fits; never over the move-mode arrows (they sit on the lifted tile). */
+.rows .row { position: relative; }
+.row__more { display: none; }
+.rows .row__more {
+	display: block; position: absolute; top: -16px; bottom: -16px; width: 120px; pointer-events: none; opacity: 0;
+	-webkit-transition: opacity var(--motion-focus-ms) ease-out; transition: opacity var(--motion-focus-ms) ease-out;
+}
+.rows .row__more--left { left: -24px; background: -webkit-linear-gradient(left, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0)); background: linear-gradient(to right, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0)); }
+.rows .row__more--right { right: -24px; background: -webkit-linear-gradient(right, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0)); background: linear-gradient(to left, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0)); }
+.rows .row__more--on { opacity: 1; }
+.rows--quiet .row__more { opacity: 0; }
