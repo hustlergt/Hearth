@@ -11,7 +11,7 @@ import {t as tt} from '../i18n';
 
 export {lastLine, withStatus};
 
-export const PRELOAD_VERSION = '4';
+export const PRELOAD_VERSION = '5';
 export const PRELOAD_KEY = 'com.webos.service.preloadmanager.supportAppList';
 export const PRELOAD_DIR = '/media/developer/launcher-preload';
 export const PRELOAD_SCRIPT = `${PRELOAD_DIR}/preload.sh`;

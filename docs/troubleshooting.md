@@ -32,7 +32,7 @@ sh /media/developer/launcher-remap/apply.sh off
 rm -f /var/lib/webosbrew/init.d/47-launcher-remap /var/lib/webosbrew/init.d/48-launcher-homehook /var/lib/webosbrew/init.d/49-launcher-homekey
 ```
 
-   If the first line says it cannot find the file, you never used *Reassigned buttons*: just go on with the second line. Then restart the TV again.
+   If the first line says it cannot find the file, you never used the old *Reassign remote buttons*: just go on with the second line. Then restart the TV again.
 3. **Only if you also use the Input Hook app,** and the remote still does not work after step 2, type these two lines as well. The first deletes the Input Hook app's own start-up link. The second deletes the button settings it saved (this also removes Ember's Home button mapping, and you must set your buttons again afterwards).
 
 ```
@@ -41,7 +41,7 @@ rm -f /home/root/.config/lginputhook/keybinds.json
 ```
 
    Then restart the TV again.
-4. **When the remote works again,** open Ember, then **Settings, System, Remote control**, and turn **Reassigned buttons** Off. Otherwise Ember can put the button changes back into the TV's memory when it opens (until the next restart).
+4. **When the remote works again,** note that the old *Reassigned buttons* switch no longer exists. If the problem comes back when Ember opens, go to **Settings, System, Remote control** and remove the buttons you mapped in **Map additional keys** and **Map home button**.
 
 ## Other problems
 
@@ -52,7 +52,7 @@ rm -f /home/root/.config/lginputhook/keybinds.json
 - **The LG Home tile does not open on webOS 3.** Reported on one TV; the cause is not known.
 - **A picture will not show.** The message says why: over 8 MB, over 25 megapixels, or not a picture.
 - **The USB stick is missing in the picker.** Plug it in, then open the picker again.
-- **No weather.** Check the TV's internet. Ember tries again by itself.
+- **No weather.** Check the TV's internet. Ember tries again by itself. If your network blocks Open-Meteo's main server, Ember switches to another Open-Meteo server by itself; the first time this can take about 10 seconds longer.
 - **The layout looks odd after changing sizes.** Settings, Look, **Reset Ember visual settings to default**.
 - **After updating to 2.0.0 my look changed.** That happens once on purpose. Settings, Look, **Restore my Classic look** brings it back.
 - **No full app list without root.** Turn **LG Connect Apps** on, then use the app-list row in Settings, System and press OK on the TV when it asks. See [Without root](features/no-root.md). It may not work on every TV.

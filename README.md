@@ -82,7 +82,7 @@ Live tram and bus departures for one or two Basel stops (BVB, BLT) beside the cl
 
 ### Smaller widgets
 
-The clock goes down to size 40 (a small corner clock), with separate **Date size** and **Weather size** rows (40 to 200 %). The transit board's text runs from 40 % to 200 %.
+The clock goes down to size 0 (a small corner clock), with separate **Date size** and **Weather size** rows (40 to 200 %). The transit board's text runs from 40 % to 200 %.
 
 ### Aerial screen saver
 

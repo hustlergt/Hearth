@@ -12,7 +12,7 @@ import {GUARD_LINK, GUARD_SCRIPT} from './bootguardsh';
 import {HOME_APP_DIR, HOME_APP_LINK} from './homeappcmd';
 
 /** Bump this (here and in the second line of the four scripts) when any of them changes; test-scriptsync.mjs checks they agree. */
-export const SCRIPT_MARK = 'launcher-script-v2';
+export const SCRIPT_MARK = 'launcher-script-v3';
 const TEMP = '.ember-new';
 
 export interface SyncTarget {name: string; path: string; link: string}

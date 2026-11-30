@@ -30,7 +30,7 @@ How to make a theme: [Custom themes](../theme/theme-guide.md).
 
 ![Look: Home row group](../screenshots/settings-home-row.jpg)
 
-**Rows of apps** (one or two), **Row scroll speed** (how fast a held arrow runs), **When Home is pressed**, **Side margin** and **Bottom margin**, **Show input status**, the switches for the **LG Home** and **System Settings** tiles, **App drawer** (Down on the bottom row opens every app; on at first), and **Hide the Ember Settings tile**. Before it hides the tile, Ember makes you try the way back once: hold OK on any app and choose **Ember Settings**. Once the tile is hidden, that is how you open the settings. Ember Settings is also always at the end of the app drawer (Down on the bottom row of the Home screen).
+**Home row: rows of apps** (one or two), **Home row: scroll speed** (how fast a held arrow runs, or the row scrolls at the pointer's edge), **When Home is pressed**, **Side margin** and **Bottom margin**, **Show input status**, the switches for the **LG Home** and **System Settings** tiles, **App drawer** (Down on the bottom row opens every app; on at first), and **Hide the Ember Settings tile**. Before it hides the tile, Ember makes you try the way back once: hold OK on any app and choose **Ember Settings**. Once the tile is hidden, that is how you open the settings. Ember Settings is also always at the end of the app drawer (Down on the bottom row of the Home screen).
 
 ## Labels (the app names)
 

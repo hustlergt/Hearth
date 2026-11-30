@@ -29,7 +29,7 @@ interface Props {
 	onSelect: (index: number) => void;
 	onActivate: (index: number) => void;
 	/** panel width in px (the tab bar's width); default 1116 */
-	width?: number;
+	width?: number | string;
 	/** tvOS look: the list sits on the right and a preview column on the left (Widget, Transit) */
 	side?: boolean;
 }
@@ -93,7 +93,7 @@ export function OptionList ({options, focused, selected, onSelect, onActivate, w
 	useEffect(() => { shiftRef.current = 0; setShift(0); }, [first]);
 
 	return (
-		<div class={side ? 'options options--side' : 'options'} ref={viewRef} style={width ? {height: `${height}px`, width: `${width}px`} : {height: `${height}px`}}>
+		<div class={side ? 'options options--side' : 'options'} ref={viewRef} style={width ? {height: `${height}px`, width: typeof width === 'number' ? `${width}px` : width} : {height: `${height}px`}}>
 			<div class="options__track" ref={trackRef} style={{transform: `translateY(${-shift}px)`}}>
 				{options.map((o, i) => o.header ? (
 					<div

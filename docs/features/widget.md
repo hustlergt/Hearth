@@ -6,11 +6,15 @@ The widget is the group of time, date and weather at the top of the home screen.
 
 - **Show widget:** switches all of it off if you want a clean screen.
 - **Time and date:** 12-hour, 24-hour or the same as the TV; show the date; show AM or PM.
-- **Widget look:** size (40 to 220; 40 to 70 makes a small corner clock), **Date size** and **Weather size** (40 to 200 percent, on top of the size that follows the clock), font (27 typefaces), thickness, position (up-down and left-right, 50 is the middle), alignment (left, centre or right), colour, shadow, backdrop and opacity. A light picture makes white text hard to read: choose a dark colour, a shadow or a backdrop. The *backdrop* is a soft dark or light glow behind the widget that fades out towards its edges; Off, or 5 to 100 percent in steps of 5 (more percent = stronger); it is dark behind light text and light behind dark text. It is Off until you turn it on. *Follow theme* picks a nice colour for each theme.
-- **Weather:** off at first. Switch it on, choose **City** and the **temperature unit** (Celsius or Fahrenheit), and choose whether the city name and today's high and low show. Pick a city from the list of about 75, or choose **Search for a city** and type any place.
+- **Widget look:** size (0 to 200; 0 to 30 makes a small corner clock), **Date size** and **Weather size** (40 to 200 percent, on top of the size that follows the clock), font (27 typefaces), thickness, position (up-down and left-right, 50 is the middle), alignment (left, centre or right), colour, shadow, backdrop and opacity. A light picture makes white text hard to read: choose a dark colour, a shadow or a backdrop. The *backdrop* is a soft dark or light glow behind the widget that fades out towards its edges; Off, or 5 to 100 percent in steps of 5 (more percent = stronger); it is dark behind light text and light behind dark text. It is Off until you turn it on. *Follow theme* picks a nice colour for each theme.
+- **Weather:** off at first. Switch it on, choose **City** and the **temperature unit** (Celsius or Fahrenheit), and choose whether the city name and today's high and low show. Pick a city from the list (grouped by country, up to 50 each), or choose **Search for a city** and type any place.
+
+![Choose a city: the list is grouped by country](../screenshots/cities-thailand.jpg)
 
 ![Home with the weather line](../screenshots/home-weather.jpg)
 
 ## About the weather and privacy
 
 The weather comes from [Open-Meteo](https://open-meteo.com), a free service with no account. Ember sends only the place's map position (and the words you type in the city search). It asks a few seconds after Ember appears and then every 30 minutes while Ember is in front. The last answer is kept, so the home screen never waits for the internet. An answer older than 6 hours is not shown. It needs the TV to be online.
+
+Some networks block the address of Open-Meteo's main forecast server (`api.open-meteo.com`) while the rest of Open-Meteo stays reachable. When the main server does not answer, Ember asks two other Open-Meteo servers that give the same forecast (`historical-forecast-api.open-meteo.com`, then `previous-runs-api.open-meteo.com`) and remembers the one that answered, so the next refresh asks it first. Only Open-Meteo is ever asked, and it is sent the same map position.

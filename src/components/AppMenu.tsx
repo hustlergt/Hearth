@@ -17,7 +17,7 @@ interface Props {
 	onFavourite?: () => void;
 	/** the Hide entry's text; an app hidden from the home screen gets "Show on the home screen" instead */
 	hideLabel?: string;
-	/** 2.0.3 T2: starts the home row's move mode with this tile picked up; not given while the row follows the last opened apps */
+	/** 2.0.3 T2: starts the home row's move mode with this tile picked up; not given while the row follows the most used apps */
 	onReorder?: () => void;
 	onHide: () => void;
 	onUninstall: () => void;

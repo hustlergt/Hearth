@@ -4,18 +4,11 @@ import {layoutSize, layoutX} from '../lib/fitscale';
 /** the preview column of the tvOS look (px) */
 export const TVOS_PREVIEW_W = 640;
 /** clear space between the option list and a preview */
-export const PREVIEW_GAP = 16;
-/** clear space at the right of the screen */
-export const PREVIEW_EDGE = 20;
+export const PREVIEW_GAP = 20;
+/** clear space at the right of the screen: the Settings area's edge share (60 px at 1920) */
+export const PREVIEW_EDGE_PCT = 0.03125;
 /** narrower than this: no preview */
 export const PREVIEW_MIN_W = 160;
-/** the width a preview is given on a tab that has one: the rows panel is kept narrow enough to leave it */
-export const PREVIEW_ROOM = 492;
-
-/** The widest the rows panel may be on a tab with a preview, when the panel starts at `panelLeft` (layout px). */
-export function previewPanelMax (panelLeft: number): number {
-	return Math.floor(layoutSize().w - PREVIEW_EDGE - PREVIEW_ROOM - PREVIEW_GAP - panelLeft);
-}
 
 /** The free space right of the Settings option list (layout px), where a live preview is drawn (Widget, Transit). Measured
  *  from the list itself, so a preview never overlaps the rows; `fallbackRight` is used when the list is not found. */
@@ -26,14 +19,15 @@ export function useFreeSpace (fallbackRight: number): {left: number; width: numb
 			// tvOS look: the preview sits in a column on the left, under the tab title, and the list is on the right
 			if (document.documentElement.classList.contains('look-tvos')) {
 				const area = document.querySelector('.settings');
-				const at = area ? Math.round(layoutX(area.getBoundingClientRect().left)) : 140;
+				// the Settings area spans the screen; its side padding is where its content (the tab title) starts
+				const at = area ? Math.round(layoutX(area.getBoundingClientRect().left) + (parseFloat(window.getComputedStyle(area).paddingLeft) || 0)) : 60;
 				setFree((was) => (was && was.left === at && was.width === TVOS_PREVIEW_W ? was : {left: at, width: TVOS_PREVIEW_W}));
 				return;
 			}
 			const list = document.querySelector('.options');
 			const right = list ? layoutX(list.getBoundingClientRect().right) : fallbackRight;
 			const left = Math.round(right + PREVIEW_GAP);
-			const width = Math.floor(layoutSize().w - PREVIEW_EDGE - left);
+			const width = Math.floor(layoutSize().w - Math.round(layoutSize().w * PREVIEW_EDGE_PCT) - left);
 			setFree((was) => (was && was.left === left && was.width === width ? was : {left, width}));
 		};
 		measure();

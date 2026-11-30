@@ -1,5 +1,5 @@
 #!/bin/sh
-# launcher-script-v2: the app writes this file again when an installed copy lacks this mark (src/lib/scriptsynccmd.ts); bump it with SCRIPT_MARK.
+# launcher-script-v3: the app writes this file again when an installed copy lacks this mark (src/lib/scriptsynccmd.ts); bump it with SCRIPT_MARK.
 # Start-up check for "When the TV turns on, open..." (Settings, Options). Written to the TV by the launcher (rooted TVs
 # only); nothing to copy by hand. See README.md in this folder.
 #

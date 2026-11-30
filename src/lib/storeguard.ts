@@ -5,7 +5,7 @@
 export interface Store { getItem (k: string): string | null; setItem (k: string, v: string): void; removeItem (k: string): void; key (i: number): string | null; readonly length: number }
 
 export const FREE_ORDER: ReadonlyArray<readonly string[]> = [
-	['ember-probe-fill'],          // J: a leftover of test 44 (only if the page was killed during it)
+	['ember-probe-fill'],          // J: a leftover of test 36 (only if the page was killed during it)
 	['ember-mono-v3'],
 	['ember-cardart-v3', 'ember-cardart-v2', 'ember-cardart-v1'],          // P8a: made card pictures (made again from the icons)
 	['ember-ssap-icondata-v1'],

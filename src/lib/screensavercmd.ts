@@ -10,7 +10,7 @@ import {t as tt} from '../i18n';
 export {lastLine, parseExit, withStatus};
 
 /** Bump when the script or the QML change: the launcher then rewrites the installed copy. */
-export const SAVER_VERSION = '25';
+export const SAVER_VERSION = '28';
 export const SAVER_DIR = '/media/developer/launcher-screensaver';
 export const SAVER_LINK = '/var/lib/webosbrew/init.d/49-launcher-screensaver';
 
@@ -49,6 +49,10 @@ export interface SaverSettings {
 	lang?: string;
 	/** the corner texts' clock: Ember's 12 or 24 hour setting ("same as the TV" is 24) */
 	hour12?: boolean;
+	/** Tests tab only (Q5): the care drift step in ms; left out of the file when not set */
+	driftMs?: number;
+	/** Tests tab only (Q6): draw the probe overlay; left out of the file when not set */
+	overlay?: boolean;
 }
 
 const SAFE_PATH = /^[\x20-\x7e]+$/;
@@ -61,7 +65,8 @@ export function settingsText (s: SaverSettings): string {
 	const aerialQ = s.aerialQuality === 'hd' || s.aerialQuality === 'hdr' ? s.aerialQuality : 'uhd';
 	const lang = s.lang && /^[A-Za-z-]{1,12}$/.test(s.lang) ? s.lang : 'en';
 	return `source=${source}\ninterval=${interval}\nshuffle=${s.shuffle ? 1 : 0}\ndim=${s.dim ? 1 : 0}\ncare=${s.care === 0 ? 0 : 1}\nfill=${s.fill === 1 ? 1 : 0}\npoweroff=${Math.max(0, Math.min(86400, Math.round(s.powerOff) || 0))}\nrecursive=${s.recursive ? 1 : 0}\ndimlevel=${Math.max(10, Math.min(80, Math.round(s.dimLevel) || 40))}\n` +
-		`aerialsrc=${aerialSrc}\naerialq=${aerialQ}\naerialtext=${s.aerialText === false ? 0 : 1}\nlang=${lang}\nclock=${s.hour12 ? 12 : 24}\n`;
+		`aerialsrc=${aerialSrc}\naerialq=${aerialQ}\naerialtext=${s.aerialText === false ? 0 : 1}\nlang=${lang}\nclock=${s.hour12 ? 12 : 24}\n` +
+		`${s.driftMs ? `driftms=${Math.max(4000, Math.min(60000, Math.round(s.driftMs)))}\n` : ''}${s.overlay ? 'overlay=1\n' : ''}`;
 }
 
 export interface SaverFiles {
