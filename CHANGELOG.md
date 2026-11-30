@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.2.2
 
 - **Tell me about updates** (Settings, System): about once a day Ember looks at its update list and says once when there is a newer version. It never installs by itself.
 
