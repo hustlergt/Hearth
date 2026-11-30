@@ -2,6 +2,16 @@
   "format": 1,
   "versions": [
     {
+      "version": "2.3.0",
+      "date": "2026-11-30",
+      "summary": [
+        "Quick Panel: screen off, picture, sound and sleep settings over whatever is playing. Install it under System, Remote control (rooted TVs)."
+      ],
+      "ipkUrl": "https://github.com/hustlergt/Hearth/releases/download/v2.3.0/tld.my.customlauncher_2.3.0_all.ipk",
+      "sha256": "6eb6790a4132a3d1a7db76d026ad088993046f701b181d7deb35ba5afa1077b4",
+      "size": 22788464
+    },
+    {
       "version": "2.2.2",
       "date": "2026-11-30",
       "summary": [
