@@ -14,18 +14,18 @@
       "fullDescriptionUrl": "https://raw.githubusercontent.com/hustlergt/Hearth/HEAD/repo/description.html",
       "manifest": {
         "id": "tld.my.customlauncher",
-        "version": "2.2.1",
+        "version": "2.2.2",
         "type": "web",
         "title": "Ember for WebOS",
         "appDescription": "A fast, calm home screen for LG webOS TVs: clock, weather, your apps and inputs, wallpaper or slideshow.",
         "iconUri": "https://raw.githubusercontent.com/hustlergt/Hearth/HEAD/public/largeIcon.png",
         "sourceUrl": "https://github.com/hustlergt/Hearth",
         "rootRequired": "optional",
-        "ipkUrl": "https://github.com/hustlergt/Hearth/releases/download/v2.2.1/tld.my.customlauncher_2.2.1_all.ipk",
+        "ipkUrl": "https://github.com/hustlergt/Hearth/releases/download/v2.2.2/tld.my.customlauncher_2.2.2_all.ipk",
         "ipkHash": {
-          "sha256": "be1d3995feb43cda119445c7f94d248346247a5626e32e93ef1bb975d12b3cf1"
+          "sha256": "028433ff4047217d18b84bd3469373dda949e964f43752ef93acb4c669a4bb1c"
         },
-        "ipkSize": 22673800
+        "ipkSize": 22675330
       }
     }
   ]

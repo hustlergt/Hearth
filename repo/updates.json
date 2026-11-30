@@ -2,6 +2,16 @@
   "format": 1,
   "versions": [
     {
+      "version": "2.2.2",
+      "date": "2026-11-30",
+      "summary": [
+        "Tell me about updates: a short notice once for each newer version. It never installs by itself."
+      ],
+      "ipkUrl": "https://github.com/hustlergt/Hearth/releases/download/v2.2.2/tld.my.customlauncher_2.2.2_all.ipk",
+      "sha256": "028433ff4047217d18b84bd3469373dda949e964f43752ef93acb4c669a4bb1c",
+      "size": 22675330
+    },
+    {
       "version": "2.2.1",
       "date": "2026-11-30",
       "summary": [
