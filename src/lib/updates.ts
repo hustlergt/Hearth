@@ -1,4 +1,5 @@
-// R2-a: asking GitHub for the update list. Only on a press (the Check for updates screen), never at start-up.
+// R2-a: asking GitHub for the update list. On a press (the Check for updates screen), and once a day
+// with the switch for it on (autoupdate.ts).
 // Direct first (the web view); on a rooted TV the TV's own curl or wget is the second try (old TVs and certificates).
 
 import {fetchText} from './weathernet';

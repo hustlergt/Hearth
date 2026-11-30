@@ -71,7 +71,7 @@ export interface SystemInfo {
 
 /** The options that run shell commands, so they can't work without root. */
 /** System rows that stay while root has failed (P83). */
-export const NO_ROOT_ROWS = ['updates', 'language', 'languageRemove', 'tvApps', 'noRootGuide', 'showDebug'];
+export const NO_ROOT_ROWS = ['updates', 'updateNotify', 'language', 'languageRemove', 'tvApps', 'noRootGuide', 'showDebug'];
 export const ROOT_OPTIONS = ['remap', 'replaceHome', 'samHome', 'homeApp', 'homeKey', 'preload', 'keepReady', 'keepRelaunch', 'tvInput', 'powerOnApp', 'lgLogo', 'quietPowerOff', 'screensaver', 'screensaverPictures', 'screensaverAerialQuality', 'screensaverAerialApple', 'screensaverAerialAmazon', 'screensaverAerialJetson', 'screensaverAerialRobin', 'screensaverAerialText', 'screensaverInterval', 'screensaverShuffle', 'screensaverCare', 'screensaverFit', 'screensaverDim', 'screensaverPowerOff', 'screensaverShow', 'undoAll'];
 
 
@@ -528,6 +528,8 @@ const BASE_PREFS: PrefDef[] = [
 		id: 'updates', tab: 'system', kind: 'action',
 		text: () => EMBER_LABEL
 	},
+	toggle('updateNotify', 'system',
+		(c) => c.updateNotify, (c, v) => ({...c, updateNotify: v})),
 	{
 		id: 'homeKey', tab: 'system', kind: 'action',
 		text: (_c, info) => {
@@ -674,7 +676,7 @@ const LAYOUT: [PrefTab, string, string[]][] = [
 	['transit', 'Position', ['transitAlign', 'transitLeft', 'transitTop']],
 	['wallpaper', '', ['wallpaper', 'wallpaperFit', 'interval', 'shuffle', 'wallpaperOpacity', 'fadeStrength']],   // P66b: few rows, no groups (was Background and Picture)
 	['saver', '', ['screensaver', 'screensaverPictures', 'screensaverAerialQuality', 'screensaverAerialApple', 'screensaverAerialAmazon', 'screensaverAerialJetson', 'screensaverAerialRobin', 'screensaverAerialText', 'screensaverInterval', 'screensaverShuffle', 'screensaverFit', 'screensaverCare', 'screensaverDim', 'screensaverPowerOff', 'screensaverShow']],
-	['system', '', ['updates', 'language', 'languageRemove']],
+	['system', '', ['updates', 'updateNotify', 'language', 'languageRemove']],
 	['system', 'Remote control', ['homeKey', 'remap', 'controlCenter']],
 	['system', 'TV start', ['tvApps', 'noRootGuide', 'tvInput', 'replaceHome', 'samHome', 'powerOnApp', 'lgLogo', 'homeApp']],
 	['system', 'Memory', ['preload', 'keepReady', 'keepRelaunch']],

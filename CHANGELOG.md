@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Tell me about updates** (Settings, System): about once a day Ember looks at its update list and says once when there is a newer version. It never installs by itself.
+
 ## 2.2.1
 
 - **Magic Remote:** hold OK on a tile for its menu; Control Center, the tile editor rows and the update rows respond to the pointer.

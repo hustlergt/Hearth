@@ -179,6 +179,8 @@ export interface UserConfig {
 	language: string;
 	/** show the Debug tab in Settings (Options → last row) */
 	showDebug: boolean;
+	/** look for a newer version once a day and say so (never installs) */
+	updateNotify: boolean;
 	/** a watcher opens this launcher whenever LG Home comes to the front (kept running whenever the launcher opens) */
 	replaceHome: boolean;
 	/** "Set Ember as the TV's Home app" (experimental, webOS 4.x; PR #18): Ember's id is in the TV's Home app setting; see src/homeapp */
@@ -380,6 +382,7 @@ export const DEFAULT_CONFIG: UserConfig = {
 	tvApps: false,
 	language: DEFAULT_LANGUAGE,
 	showDebug: false,
+	updateNotify: true,
 	replaceHome: false,
 	homeApp: false,
 	homeAppPrevious: '',
@@ -477,7 +480,7 @@ function ranged (value: unknown, name: RangeName): number {
 }
 
 /** Fields left alone by the P41f reset: the user's own apps, order, names and favourites, and everything installed on the TV (helper, Home key, power-on app, saver, keep-ready, remote, debug). */
-const KEPT_ON_RESET: readonly (keyof UserConfig)[] = ['appIds', 'hiddenIds', 'sourceIds', 'tileOrder', 'essentials', 'favourites', 'sourceEdits', 'appEdits', 'closeHome', 'tvApps', 'showDebug', 'language', 'hideSettings',
+const KEPT_ON_RESET: readonly (keyof UserConfig)[] = ['appIds', 'hiddenIds', 'sourceIds', 'tileOrder', 'essentials', 'favourites', 'sourceEdits', 'appEdits', 'closeHome', 'tvApps', 'showDebug', 'updateNotify', 'language', 'hideSettings',
 	'replaceHome', 'homeApp', 'homeAppPrevious', 'preloadOff', 'keepReady', 'keepRelaunch', 'takeoverHome', 'samHome', 'screensaver', 'screensaverSource', 'screensaverInterval', 'screensaverShuffle',
 	'screensaverCare', 'screensaverPowerOff', 'screensaverDim', 'screensaverDimLevel', 'screensaverFit', 'screensaverRecursive', 'screensaverAerialSources', 'screensaverAerialQuality', 'screensaverAerialText', 'powerOnApp', 'powerOnNetwork', 'remoteModel', 'remap', 'remapKept', 'transit', 'defaultsV'];
 
@@ -623,6 +626,7 @@ export function loadConfig (): UserConfig {
 			tvApps: parsed.tvApps === true,
 			language: typeof parsed.language === 'string' ? languageId(parsed.language) : DEFAULT_LANGUAGE,
 			showDebug: parsed.showDebug === true,
+			updateNotify: parsed.updateNotify !== false,
 			replaceHome: parsed.replaceHome === true,
 			homeApp: parsed.homeApp === true,
 			homeAppPrevious: typeof parsed.homeAppPrevious === 'string' && /^[A-Za-z0-9._-]+$/.test(parsed.homeAppPrevious) ? parsed.homeAppPrevious : '',

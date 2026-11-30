@@ -42,6 +42,7 @@ import {keepKnownIcons, sameApps} from './lib/appcache';
 import type {TimeFormat} from './lib/clock';
 import {listInputs, MOCK_INPUTS, readCecDevices, withDeviceNames, type CecDevice, type InputSource} from './lib/inputs';
 import {launchApp, launchLgHome, launchSystemSettings} from './lib/launch';
+import {checkDue, findNewVersion} from './lib/autoupdate';
 import {clearLaunchZoom, launchZoomFailed, startLaunchZoom} from './lib/launchzoom';
 import {lgHomeLearnRequested, openLgHomeByKey} from './lib/lghome';
 import {exportThemeBase} from './lib/themeexport';
@@ -323,12 +324,32 @@ export function App () {
 
 	useEffect(() => { log(`${EMBER_LABEL} started${NOROOT_MOCK ? ' (MOCK NON-ROOT TEST BUILD: root calls are disabled)' : ''}`); return startLogFile(TIMING.backgroundWorkMs + 1000); }, []);
 
-	const showToast = useCallback((text: string, kind: ToastMessage['kind'] = 'info') => {
+	const showToast = useCallback((text: string, kind: ToastMessage['kind'] = 'info', ms: number = TIMING.toastMs) => {
 		window.clearTimeout(toastTimer.current);
 		if (kind === 'error') log('Problem shown: ' + text);
 		setToast({text, kind});
-		toastTimer.current = window.setTimeout(() => setToast(null), TIMING.toastMs);
+		toastTimer.current = window.setTimeout(() => setToast(null), ms);
 	}, []);
+
+	// Check and notify: looked at some time after the start, after each return, and now and then while on screen (autoupdate.ts)
+	useEffect(() => {
+		if (!config.updateNotify) return undefined;
+		let off = false, busy = false, soon = 0;
+		const onScreen = () => !off && !document.hidden;
+		const look = () => {
+			if (busy || !onScreen() || !checkDue(Date.now())) return;
+			busy = true;
+			findNewVersion(onScreen).then((version) => {
+				busy = false;
+				if (version) showToast(tt('updates.available', {version}), 'info', TIMING.updateToastMs);
+			}, () => { busy = false; });
+		};
+		const later = () => { window.clearTimeout(soon); soon = window.setTimeout(look, TIMING.updateCheckDelayMs); };
+		later();
+		const every = window.setInterval(look, TIMING.updateLookMs);
+		document.addEventListener('visibilitychange', later);
+		return () => { off = true; window.clearTimeout(soon); window.clearInterval(every); document.removeEventListener('visibilitychange', later); };
+	}, [config.updateNotify]);
 
 	// Phase 3a: the LG Home button job found no key device and opened Ember with a request to learn it (lghome.ts); also read once at page start
 	const lgLearning = useRef(false);

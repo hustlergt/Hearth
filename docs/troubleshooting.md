@@ -45,7 +45,7 @@ rm -f /home/root/.config/lginputhook/keybinds.json
 
 ## Other problems
 
-- **Check for updates says *Could not check*.** The TV could not reach the internet or the list. Check the TV's internet and press OK again. It never looks by itself.
+- **Check for updates says *Could not check*.** The TV could not reach the internet or the list. Check the TV's internet and press OK again.
 - **The update bar stays at 0 or the install fails.** Wait a minute first; the TV can be slow. If it fails, nothing is changed and a button opens the Homebrew Channel, where you can update by hand.
 - **The Settings tile is gone.** You hid it on purpose. Hold OK on any app and choose **Ember Settings**, or press Down on the bottom row of the Home screen and choose **Ember Settings** at the end of the app drawer. Then turn off **Hide the Ember Settings tile** in Look -> Home row.
 - **Hold OK does nothing.** Turn the TV off and on again (unplug it for a minute). That fixed it for users. The cause is not known.

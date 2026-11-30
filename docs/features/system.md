@@ -6,7 +6,9 @@
 
 ## Check for updates
 
-The first row. It tells you if a newer Ember exists and, on a rooted TV, can install it for you. Ember looks **only when you press OK**, never by itself, and it needs the TV to be online.
+The first row. It tells you if a newer Ember exists and, on a rooted TV, can install it for you. It needs the TV to be online.
+
+**Tell me about updates** (the row below, on at first). About once a day, while Ember is on screen, it asks for the same list and shows a short notice once for each newer version. It never installs anything by itself. Switch it off to have Ember look only when you press OK.
 
 **Looking.** Press **OK** on the row. Ember asks the internet for a small list of Ember versions. This screen shows every version newer than yours, newest first. Press **Up** and **Down** to choose a version; on the right you read a short summary of what changed in it. If yours is already the newest, the screen says *Ember is up to date*. If the TV cannot reach the internet, it says *Could not check*; press **OK** to try again.
 

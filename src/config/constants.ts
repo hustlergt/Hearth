@@ -33,6 +33,11 @@ export const KEY = {
 export const TIMING = {
 	lunaTimeoutMs: 4000,
 	toastMs: 2200,
+	/** the "newer version" notice: shown longer, nobody asked for it */
+	updateToastMs: 10000,
+	/** check and notify: the wait after a start or a return, and how often the day is looked at while on screen */
+	updateCheckDelayMs: 60000,
+	updateLookMs: 30 * 60000,
 	clockTickMs: 1000,
 	longPressMs: 600,       // OK held this long opens the tile's menu
 	/** Everything that is not needed to show the home screen (re-reading the app list, the helper check,
