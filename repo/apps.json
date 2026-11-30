@@ -8,24 +8,24 @@
   "packages": [
     {
       "id": "tld.my.customlauncher",
-      "title": "Hearth for WebOS",
-      "iconUri": "https://raw.githubusercontent.com/rudra-avatar/Hearth/main/public/largeIcon.png",
+      "title": "Ember for WebOS",
+      "iconUri": "https://raw.githubusercontent.com/hustlergt/Hearth/HEAD/public/largeIcon.png",
       "shortDescription": "Fast, calm home screen: clock, weather, apps, inputs, wallpaper.",
-      "fullDescriptionUrl": "https://raw.githubusercontent.com/rudra-avatar/Hearth/main/repo/description.html",
+      "fullDescriptionUrl": "https://raw.githubusercontent.com/hustlergt/Hearth/HEAD/repo/description.html",
       "manifest": {
         "id": "tld.my.customlauncher",
-        "version": "2.2.0",
+        "version": "2.2.1",
         "type": "web",
-        "title": "Hearth for WebOS",
+        "title": "Ember for WebOS",
         "appDescription": "A fast, calm home screen for LG webOS TVs: clock, weather, your apps and inputs, wallpaper or slideshow.",
-        "iconUri": "https://raw.githubusercontent.com/rudra-avatar/Hearth/main/public/largeIcon.png",
-        "sourceUrl": "https://github.com/rudra-avatar/Hearth",
+        "iconUri": "https://raw.githubusercontent.com/hustlergt/Hearth/HEAD/public/largeIcon.png",
+        "sourceUrl": "https://github.com/hustlergt/Hearth",
         "rootRequired": "optional",
-        "ipkUrl": "https://github.com/rudra-avatar/Hearth/releases/download/v2.2.0/tld.my.customlauncher_2.2.0_all.ipk",
+        "ipkUrl": "https://github.com/hustlergt/Hearth/releases/download/v2.2.1/tld.my.customlauncher_2.2.1_all.ipk",
         "ipkHash": {
-          "sha256": "d56b26378e787ae2c22e0fce1e72c21a61e791e908e7082c2c3f31b2ae2572a8"
+          "sha256": "be1d3995feb43cda119445c7f94d248346247a5626e32e93ef1bb975d12b3cf1"
         },
-        "ipkSize": 19510586
+        "ipkSize": 22673800
       }
     }
   ]

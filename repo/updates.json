@@ -2,6 +2,18 @@
   "format": 1,
   "versions": [
     {
+      "version": "2.2.1",
+      "date": "2026-11-30",
+      "summary": [
+        "Magic Remote: hold OK on a tile for its menu; Control Center and list rows respond to the pointer.",
+        "The Settings tab bar keeps sliding after a pointer scroll to the end.",
+        "Higher contrast for some hints and text; fewer redraws and less memory use."
+      ],
+      "ipkUrl": "https://github.com/hustlergt/Hearth/releases/download/v2.2.1/tld.my.customlauncher_2.2.1_all.ipk",
+      "sha256": "be1d3995feb43cda119445c7f94d248346247a5626e32e93ef1bb975d12b3cf1",
+      "size": 22673800
+    },
+    {
       "version": "2.1.5",
       "date": "2026-11-29",
       "summary": [
