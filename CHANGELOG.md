@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.0
+
+- **Quick Panel** (new): a small panel that opens over whatever is playing, with screen off, picture mode, sound output, sleep timer and turn off TV. Install it under Settings, System, Remote control, then give a remote button the job of opening it under *Map additional keys*. The same row updates it after an Ember update and removes it. Rooted TVs only; the panel's own texts are in English. Tried on one TV (webOS 11).
+- *Uninstall Ember and undo all system changes* also removes Quick Panel.
+
 ## 2.2.2
 
 - **Tell me about updates** (Settings, System): about once a day Ember looks at its update list and says once when there is a newer version. It never installs by itself.
