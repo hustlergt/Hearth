@@ -23,6 +23,8 @@ let view: View = 'main';
 let at = 0;
 let picture = '';
 let sound = '';
+let pictureRead = false;   // "Choose" only once the TV has answered without a value, so it does not flash on open
+let soundRead = false;
 let modes: string[] = [];
 let outputs: string[] = [];
 let sleep: SleepState | null = readSleep();
@@ -66,8 +68,8 @@ function rows (): Row[] {
 	const left = sleepLeft(sleep, Date.now());
 	return [
 		{label: 'Screen off', pick: () => change(screenOff(), 'The screen did not turn off (root needed).', close)},
-		{label: 'Picture', value: MODES[picture] || picture || 'Choose', pick: () => open('picture', pictureChoices(picture, modes).indexOf(picture))},
-		{label: 'Sound', value: OUTPUTS[sound] || sound || 'Choose', pick: () => open('sound', soundChoices(sound, outputs).indexOf(sound))},
+		{label: 'Picture', value: MODES[picture] || picture || (pictureRead ? 'Choose' : ''), pick: () => open('picture', pictureChoices(picture, modes).indexOf(picture))},
+		{label: 'Sound', value: OUTPUTS[sound] || sound || (soundRead ? 'Choose' : ''), pick: () => open('sound', soundChoices(sound, outputs).indexOf(sound))},
 		{label: 'Sleep timer', value: left ? `${left} min` : 'Off',
 			pick: () => change(setSleep(nextSleepStep(sleep ? sleep.step : 0)).then((r) => { sleep = r.state; return r.ok; }), 'The sleep timer could not be changed (root needed).')},
 		{label: 'Turn off TV', value: confirm ? 'Press OK again' : '',
@@ -126,8 +128,8 @@ document.addEventListener('keydown', (e) => {
 });
 
 function refresh (): void {
-	readPicture().then((s) => { if (s) { picture = s.mode; modes = s.modes; draw(); } });
-	readSound().then((s) => { sound = s.current; outputs = s.offered; draw(); });
+	readPicture().then((s) => { pictureRead = true; if (s) { picture = s.mode; modes = s.modes; } draw(); });
+	readSound().then((s) => { soundRead = true; sound = s.current; outputs = s.offered; draw(); });
 	checkSleep().then((s) => { sleep = s; draw(); });
 }
 
