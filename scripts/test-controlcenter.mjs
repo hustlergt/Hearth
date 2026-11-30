@@ -54,9 +54,10 @@ eq([c.colorOpens('red', 403), c.colorOpens('green', 404), c.colorOpens('yellow',
 eq([c.colorOpens('red', 404), c.colorOpens('up', 38), c.colorOpens('off', 403)], [false, false, false], 'other codes, Up and Off never open it here');
 
 // ---- grid ----
-eq([c.gridMove(0, 'right'), c.gridMove(0, 'down'), c.gridMove(3, 'left'), c.gridMove(3, 'up')], [1, 2, 2, 1], 'grid: moves inside 2 x 2');
-eq([c.gridMove(0, 'left'), c.gridMove(0, 'up'), c.gridMove(1, 'right'), c.gridMove(2, 'down'), c.gridMove(3, 'right')], [0, 0, 1, 2, 3], 'grid: edges stop');
-eq(c.TILES, ['sleep', 'inputs', 'power', 'settings'], 'tile order');
+eq([c.gridMove(0, 'right'), c.gridMove(0, 'down'), c.gridMove(5, 'left'), c.gridMove(6, 'up')], [1, 3, 4, 3], 'grid: moves inside three columns');
+eq([c.gridMove(0, 'left'), c.gridMove(0, 'up'), c.gridMove(2, 'right'), c.gridMove(6, 'down'), c.gridMove(6, 'right')], [0, 0, 2, 6, 6], 'grid: edges stop');
+eq([c.gridMove(4, 'down'), c.gridMove(5, 'down')], [6, 6], 'grid: down into the short last row lands on its tile');
+eq(c.TILES, ['sleep', 'screenoff', 'inputs', 'picture', 'sound', 'settings', 'power'], 'tile order');
 eq([c.listMove(0, 3, 'up'), c.listMove(0, 3, 'down'), c.listMove(2, 3, 'down'), c.listMove(5, 3, 'left'), c.listMove(4, 0, 'down')], [0, 1, 2, 2, 0], 'list: stops at both ends, clamps, empty list');
 
 // ---- sleep steps ----

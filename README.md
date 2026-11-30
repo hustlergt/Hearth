@@ -11,7 +11,7 @@ Ember is an unofficial fork of [Hearth](https://github.com/rudra-avatar/Hearth) 
 ## What Ember adds
 
 - **tvOS look** (the default): wide cards, a lifting focus, a launch zoom and matching menus and Settings. Cards use your own picture, a theme's, the app's artwork or one made from its icon. *Settings → Look → Preset* switches back to Classic.
-- **Control Center** (Up on the top row): sleep timer, inputs, turn off TV and Settings.
+- **Control Center** (Up on the top row, or a colour button): sleep timer, inputs, turn off TV, Settings, and screen off, picture mode and sound output (rooted; these three are not yet tried on a TV).
 - **App switcher** (Back on the home screen): recent apps as large cards.
 - **App drawer** (Down on the bottom row): every app A to Z, hidden ones included.
 - **Rearranging:** hold OK on an app, choose *Reorder home row*, move it with the arrows.

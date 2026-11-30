@@ -1,0 +1,17 @@
+{
+  "id": "tld.my.quickpanel",
+  "version": "0.1.0",
+  "vendor": "Ember",
+  "type": "web",
+  "main": "index.html",
+  "title": "Quick Panel",
+  "appDescription": "Ember's quick settings over whatever is playing.",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "resolution": "1920x1080",
+  "defaultWindowType": "overlay",
+  "transparent": true,
+  "disableBackHistoryAPI": true,
+  "noSplashOnLaunch": true,
+  "spinnerOnLaunch": false
+}

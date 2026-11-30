@@ -19,6 +19,7 @@ const extra = [SH_BIN, GNU_BIN].filter(Boolean).join(':');
 const env = extra ? {...process.env, PATH: `${extra}:${process.env.PATH}`} : process.env;
 if (process.platform === 'darwin' && !GNU_BIN) console.log('note: GNU coreutils not found (brew install coreutils); the tests of the TV shell scripts will fail on macOS');
 const TESTS = [
+  "node scripts/test-quicksettings.mjs",
   "node scripts/test-legacyids.mjs",
   "node scripts/test-noupdate.mjs",
   "node scripts/test-widgetsize.mjs",
