@@ -8,6 +8,8 @@ import type {TileModel} from '../components/Tile';
 import {useKeys, type NavKey} from '../hooks/useKeys';
 import {useOkPress} from '../hooks/useOkPress';
 import {useClock} from '../hooks/useClock';
+import {memo} from '../components/memo';
+import {stringsRev} from '../i18n';
 import type {TimeFormat} from '../lib/clock';
 import {clampPosition, favouriteSizes, favouriteSplit, initialPosition, movePosition, positionOf, rowOffsets, splitRows, type RowsPosition} from '../lib/rows';
 import {tileSizes, rowsScope, rowsClasses, rowsStyle, rowSide} from '../lib/homelook';
@@ -117,6 +119,11 @@ interface Props {
 	/** tvOS look P5: set when Up opens the Control Center (Up from the top row, or from the transit board when it can take the highlight) */
 	onControl?: () => void;
 }
+
+// Moving the highlight redraws Home on every key: the clock and the departure board are redrawn only when their own props change.
+// `lang` and `look` are passed for that alone (their texts and tvOS styles are read from outside the props).
+const HomeClock = memo((props: Parameters<typeof Clock>[0] & {lang: number; look: string}) => <Clock {...props} />);
+const HomeTransit = memo((props: Parameters<typeof TransitWidget>[0] & {lang: number}) => <TransitWidget {...props} />);
 
 /** OLED shift: the offset (px at 1080p) of the clock and the apps, changed once a minute through a small cycle. null = off. */
 const SHIFT_STEPS = [{x: 0, y: 0}, {x: 4, y: 2}, {x: 8, y: 0}, {x: 4, y: -2}, {x: 0, y: -4}, {x: -4, y: -2}, {x: -8, y: 0}, {x: -4, y: 2}];
@@ -231,19 +238,20 @@ export function Home ({items: allItems, favourites, timeFormat, appearance, acti
 	// OK on the board switches location. Pointing at it and pressing OK may arrive as a click and as an OK key both:
 	// presses closer together than this count once.
 	const lastBoardSwitch = useRef(0);
-	const switchBoard = () => {
+	const switchBoard = useCallback(() => {
 		const now = Date.now();
 		if (now - lastBoardSwitch.current < 400) return;
 		lastBoardSwitch.current = now;
 		setBoardToggle((n) => n + 1);
-	};
+	}, []);
 	// the Magic Remote pointer on the board gives it the highlight, as ↑ from the top row does
-	const boardPointerOver = () => { if (switchRef.current && !moveRef.current && !quietRef.current) setBoardFocus(true); };
-	const boardPointerPress = () => {
+	// (stable, like switchBoard: they only read refs, and a new function each redraw would redraw the memoized board)
+	const boardPointerOver = useCallback(() => { if (switchRef.current && !moveRef.current && !quietRef.current) setBoardFocus(true); }, []);
+	const boardPointerPress = useCallback(() => {
 		if (!switchRef.current || moveRef.current || quietRef.current) return;
 		setBoardFocus(true);
 		switchBoard();
-	};
+	}, []);
 	const moveRef = useRef(moveMode);                     // move mode: the key handler is registered once, so it reads refs
 	moveRef.current = moveMode;
 	const moveCb = useRef({onMovePick, onMoveStep, onMoveExit});
@@ -499,8 +507,8 @@ export function Home ({items: allItems, favourites, timeFormat, appearance, acti
 	return (
 		<div class={`screen${(away === undefined ? !active : away) ? ' screen--away' : ''}${shift ? ' screen--shift' : ''}${shiftVars.cls ? ' ' + shiftVars.cls : ''}`} style={shiftVars.css || undefined}>
 			{moveMode && <div class="movehint"><div class="movehint__main">{moveText}</div><div class="movehint__sub">{tt('move.hintBack')}</div></div>}
-			{appearance.clock.show && !moveMode && <Clock now={now} format={timeFormat} config={appearance.clock} weather={weather} />}
-			{TRANSIT_ENABLED && transit && !moveMode && onTransitStation && <TransitWidget config={transit} clock={appearance.clock} theme={theme || 'black'} paused={paused} covered={covered} shift={shift} onStation={onTransitStation} focused={boardFocus && switchable && active} toggle={boardToggle} onPointerOver={switchable && active ? boardPointerOver : undefined} onPointerPress={switchable && active ? boardPointerPress : undefined} />}
+			{appearance.clock.show && !moveMode && <HomeClock now={now} format={timeFormat} config={appearance.clock} weather={weather} lang={stringsRev()} look={appearance.look} />}
+			{TRANSIT_ENABLED && transit && !moveMode && onTransitStation && <HomeTransit lang={stringsRev()} config={transit} clock={appearance.clock} theme={theme || 'black'} paused={paused} covered={covered} shift={shift} onStation={onTransitStation} focused={boardFocus && switchable && active} toggle={boardToggle} onPointerOver={switchable && active ? boardPointerOver : undefined} onPointerPress={switchable && active ? boardPointerPress : undefined} />}
 			<div ref={rowsRef} class={classes} style={rowStyle}>
 				{sizes.map((size, r) => {
 					const start = offsets[r];

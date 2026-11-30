@@ -74,7 +74,7 @@ export function Wallpaper ({config, opacity = 100, onProblem}: Props) {
 		let position = -1;
 		let order: ReturnType<typeof createShuffleOrder> | null = null;
 		let lastError = '';
-		let snapshot: string | null = null;    // screen-sized copy of the picture on screen
+		let snapshot: (() => string | null) | null = null;    // makes the screen-sized copy of the picture on screen
 		let unsaved = false;                   // the copy isn't in the cache yet
 		let cacheKnown = false;                // the cache already holds a picture for this choice
 		let shownAt = Date.now();              // when the picture on screen appeared
@@ -88,7 +88,9 @@ export function Wallpaper ({config, opacity = 100, onProblem}: Props) {
 		const stopTimer = () => { window.clearTimeout(timer); timer = 0; if (cancelWait) { cancelWait(); cancelWait = null; } };
 
 		const saveCache = () => {
-			if (unsaved && snapshot && writeWallpaperCache(cacheId, snapshot)) unsaved = false;
+			if (!unsaved || !snapshot) return;
+			const copy = snapshot();          // encoded only now: when it is saved
+			if (copy && writeWallpaperCache(cacheId, copy)) unsaved = false;
 		};
 
 		const release = (i: number) => {
@@ -237,7 +239,7 @@ export function Wallpaper ({config, opacity = 100, onProblem}: Props) {
 					show(loaded.url);
 					if (pending) { pending = false; retries = 0; log(`wallpaper: each visit, new picture shown ${Date.now() - dueAt} ms after it was due`); }
 					snapshot = loaded.snapshot;
-					unsaved = !!loaded.snapshot;
+					unsaved = true;
 					if (!cacheKnown) { saveCache(); cacheKnown = !unsaved; }    // the first picture is cached at once
 					schedule();
 				},
@@ -267,7 +269,7 @@ export function Wallpaper ({config, opacity = 100, onProblem}: Props) {
 					endEarlyStatic();
 					if (config.mode === 'folder' && config.intervalSec === 0 && atRestart && !disposed) { if (document.hidden) { pending = true; dueAt = Date.now(); } else due('restart, first frames drawn'); }          // hidden: done on the first return          // p31c (user): Each visit after a restart: the saved picture shows first, the new one follows at once
 				}));
-				snapshot = cached;
+				snapshot = null;
 				unsaved = false;
 				cacheKnown = true;
 				// the saved shuffle order picks the next picture after one interval: nothing is loaded at start-up

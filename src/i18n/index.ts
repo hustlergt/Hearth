@@ -8,6 +8,10 @@ export type {Key};
 export type Vars = Record<string, string | number>;
 
 let table: Record<string, string> = en;
+let rev = 0;
+
+/** Goes up each time the texts change: a memoized component takes it as a prop, so a language switch redraws it. */
+export function stringsRev (): number { return rev; }
 
 function fill (text: string, vars?: Vars): string {
 	if (!vars) return text;
@@ -28,4 +32,5 @@ export function td (key: string, vars?: Vars): string {
 /** Switch language: `strings` are merged over English (null = English only). Called before the first screen draws. */
 export function setStrings (strings: Record<string, string> | null): void {
 	table = strings ? {...en, ...strings} : en;
+	rev++;
 }

@@ -284,8 +284,9 @@ export function readFileChunks (path: string, run: Run = exec): Promise<Uint8Arr
 export interface LoadedPicture {
 	/** what to show: a blob: URL (give it back with releasePicture) */
 	url: string;
-	/** a screen-sized JPEG (data URL) for the startup cache; null when it couldn't be made */
-	snapshot: string | null;
+	/** makes a screen-sized JPEG (data URL) for the startup cache; null when it couldn't be made. Encoding holds up the page, and most
+	 *  pictures are replaced before their copy is wanted, so it is only done when the copy is saved */
+	snapshot: () => string | null;
 }
 
 const SCREEN = {width: 1920, height: 1080};
@@ -319,12 +320,10 @@ export function releasePicture (url: string): void {
 	if (url.indexOf('blob:') === 0) URL.revokeObjectURL(url);
 }
 
-/** Draws the picture at screen size for the startup cache, and, when it is huge, shows that
- *  smaller copy instead of the original. */
-function prepare (url: string, img: HTMLImageElement): Promise<LoadedPicture> {
+/** The picture drawn at screen size on a canvas (give it back with freeCanvas), or null when that can't be done. */
+function screenCanvas (img: HTMLImageElement): HTMLCanvasElement | null {
 	const size = coverSize(img.naturalWidth, img.naturalHeight);
 	let canvas: HTMLCanvasElement | null = null;
-	let snapshot: string | null = null;
 	try {
 		canvas = document.createElement('canvas');
 		canvas.width = size.width;
@@ -332,24 +331,49 @@ function prepare (url: string, img: HTMLImageElement): Promise<LoadedPicture> {
 		const context = canvas.getContext('2d');
 		if (!context) throw new Error('no canvas');
 		context.drawImage(img, 0, 0, size.width, size.height);
-		snapshot = canvas.toDataURL('image/jpeg', 0.82);
+		return canvas;
 	} catch {
 		if (canvas) freeCanvas(canvas);
-		canvas = null;
-		snapshot = null;
+		return null;
 	}
-	if (!canvas || !isOversized(img.naturalWidth, img.naturalHeight)) {
-		if (canvas) freeCanvas(canvas);
-		return Promise.resolve({url, snapshot});
+}
+
+function screenJpeg (img: HTMLImageElement): string | null {
+	const canvas = screenCanvas(img);
+	if (!canvas) return null;
+	try {
+		return canvas.toDataURL('image/jpeg', 0.82);
+	} catch {
+		return null;
+	} finally {
+		freeCanvas(canvas);
 	}
-	const shrunk = canvas;
-	return new Promise<LoadedPicture>((resolve) => {
-		shrunk.toBlob((blob) => {
-			freeCanvas(shrunk);
-			if (!blob) { resolve({url, snapshot}); return; }
-			releasePicture(url);
-			resolve({url: URL.createObjectURL(blob), snapshot});
-		}, 'image/jpeg', 0.9);
+}
+
+/** Gets the picture ready to show; a huge one is replaced by a screen-sized copy. */
+function prepare (url: string, img: HTMLImageElement): Promise<LoadedPicture> {
+	const asItIs = (): Promise<LoadedPicture> => {
+		const loaded: LoadedPicture = {url, snapshot: () => screenJpeg(img)};
+		// decoded ahead (Chromium 64+), so the cross-fade does not wait for it
+		const early = img as HTMLImageElement & {decode?: () => Promise<void>};
+		if (typeof early.decode !== 'function') return Promise.resolve(loaded);
+		return new Promise<LoadedPicture>((resolve) => {
+			const done = () => { window.clearTimeout(timer); resolve(loaded); };
+			const timer = window.setTimeout(done, 3000);          // a decode that never answers must not stop the slideshow
+			early.decode!().then(done, done);
+		});
+	};
+	const canvas = isOversized(img.naturalWidth, img.naturalHeight) ? screenCanvas(img) : null;
+	if (!canvas) return asItIs();
+	return new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9)).then((blob) => {
+		freeCanvas(canvas);
+		if (!blob) return asItIs();
+		const smallUrl = URL.createObjectURL(blob);
+		// the copy for the startup cache is made from the small picture: the full-size one is not kept in memory
+		return decode(smallUrl).then(
+			(small) => { releasePicture(url); return {url: smallUrl, snapshot: () => screenJpeg(small)}; },
+			() => { releasePicture(smallUrl); return asItIs(); }
+		);
 	});
 }
 

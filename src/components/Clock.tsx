@@ -1,4 +1,4 @@
-import {useLayoutEffect, useRef} from 'preact/hooks';
+import {useEffect, useLayoutEffect, useRef} from 'preact/hooks';
 import {dateFontPx, fullDate, timeParts, weatherFontPx, type TimeFormat} from '../lib/clock';
 import type {ClockConfig} from '../lib/storage';
 import {colorInfo, inkIsDark, validInk} from '../lib/clockcolor';
@@ -13,7 +13,7 @@ export function Clock ({now, format, config, weather}: {now: Date; format: TimeF
 	const {time, period} = timeParts(now, format);
 	const ref = useRef<HTMLDivElement>(null);
 	// p9 whole-pixel text: the position is a whole pixel (from the parent's size) and the centring is a whole-pixel margin, not translateX(-50%), which can land the text on a half pixel
-	useLayoutEffect(() => {
+	const place = () => {
 		const el = ref.current, par = el && el.parentElement;
 		if (!el || !par) return;
 		const w = el.offsetWidth;
@@ -22,7 +22,19 @@ export function Clock ({now, format, config, weather}: {now: Date; format: TimeF
 		set('top', `${Math.round(par.clientHeight * config.top / 100)}px`);
 		// left align sets nothing inline, so the tvOS look's `.clock--left` margin (global.css) applies
 		set('marginLeft', config.align === 'left' ? '' : `${-(config.align === 'right' ? w : Math.round(w / 2))}px`);
-	});
+	};
+	useLayoutEffect(place);
+	// a web font that arrives later changes the width, and no redraw may follow on the home screen (the clock is memoized there)
+	const placeRef = useRef(place);
+	placeRef.current = place;
+	useEffect(() => {
+		const fonts = (document as any).fonts;          // not on Chromium 38
+		if (!fonts || !fonts.addEventListener) return undefined;
+		const again = () => placeRef.current();
+		fonts.addEventListener('loadingdone', again);
+		if (fonts.ready) fonts.ready.then(again);
+		return () => fonts.removeEventListener('loadingdone', again);
+	}, []);
 	const size = config.size;
 	// the date and weather follow the clock size (with a floor that keeps them readable under a small clock), then their own
 	// size rows scale them; at 100 % they are exactly as before those rows existed, and below 100 % they may go under the floor

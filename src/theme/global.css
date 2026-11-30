@@ -1134,10 +1134,6 @@ html, body {
 /* Its name shows whatever the label mode is; with names off it sits under the tile without changing the row's height */
 .look-tvos .rows .tile--lifted .tile__label { opacity: 1; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
 .look-tvos .rows--no-labels .tile--lifted .tile__label { display: block; position: absolute; left: 0; top: 100%; margin-top: 22px; }
-/* At 1.14 the arrows would reach into the neighbours (gap 48): a little smaller and closer in */
-.look-tvos .rows .tile__arrow { width: 22px; height: 22px; margin-top: -11px; }
-.look-tvos .rows .tile__arrow--left { left: -24px; }
-.look-tvos .rows .tile__arrow--right { right: -24px; }
 /* The hint: a dark pill above the row */
 .look-tvos .movehint__main { display: inline-block; padding: 12px 26px; border-radius: 999px; background: rgba(28, 28, 30, 0.9); font-size: 24px; line-height: 1.35; color: #F5F5F7; }
 .look-tvos .movehint__sub { color: rgba(235, 235, 245, 0.6); }
@@ -1220,23 +1216,26 @@ html, body {
    else. GPU budget: the panel slides with transform, the dim fades with opacity; no blur, no shadow; the focused tile is a flat
    light colour (swapped, not animated) and grows with transform. No flex gap (Chrome 53): inline-blocks with margins. */
 .cc { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 4; }
-.cc__dim { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); opacity: 0; -webkit-transition: opacity var(--tvos-focus-ms) ease-out; transition: opacity var(--tvos-focus-ms) ease-out; }
+.cc__dim { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); opacity: 0; -webkit-transition: opacity 120ms ease-out; transition: opacity 120ms ease-out; }
 .cc__dim--in { opacity: 1; }
 .cc__panel {
-	position: absolute; right: 60px; top: 60px; bottom: 60px; width: 560px;
-	box-sizing: border-box; padding: 52px 44px 0;
+	position: absolute; right: 60px; top: 60px; width: 560px;          /* as tall as its content */
+	box-sizing: border-box; padding: 52px 44px 36px;
 	border-radius: 36px; background: rgba(28, 28, 30, 0.96); color: #F5F5F7;
 	-webkit-transform: translateX(640px); transform: translateX(640px);
-	-webkit-transition: -webkit-transform 260ms ease-out; transition: transform 260ms ease-out;
+	-webkit-transition: -webkit-transform 200ms ease-out; transition: transform 200ms ease-out;          /* it slides out again before it goes */
+	will-change: transform;
 }
-.cc__panel--in { -webkit-transform: translateX(0); transform: translateX(0); }
+/* Smoothness (measured on the TV, webOS 11: the panel slid in at about 30 fps): no clip to the rounded corners while moving (an offscreen
+   mask pass every frame), the layer exists before the slide, and the dim fades first (120 ms), the panel follows. Closing: both at once. */
+.cc__panel--in { -webkit-transform: translateX(0); transform: translateX(0); -webkit-transition-delay: 110ms; transition-delay: 110ms; }
 .cc__time { font-size: 72px; font-weight: 200; line-height: 1; letter-spacing: 1px; white-space: nowrap; }
 .cc__period { font-size: 26px; font-weight: 400; margin-left: 10px; }
 .cc__date, .cc__weather { font-size: 26px; font-weight: 400; color: rgba(235, 235, 245, 0.66); margin-top: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cc__weather { margin-top: 8px; }
 .cc__weather .clock__weather-icon { display: inline-block; vertical-align: -6px; width: 30px; height: 30px; margin-right: 10px; }
 
-.cc__grid { width: 384px; margin: 56px auto 0; font-size: 0; }
+.cc__grid { width: 384px; margin: 56px 0 0; font-size: 0; }          /* starts at the text's left edge */
 .cc__tile {
 	display: inline-block; vertical-align: top; position: relative;
 	width: 180px; height: 180px; margin: 0 24px 24px 0; box-sizing: border-box; padding: 24px 22px;
@@ -1265,7 +1264,8 @@ html, body {
 .cc__rownote { float: right; font-size: 20px; color: rgba(235, 235, 245, 0.6); }
 .cc__row--focused .cc__rownote { color: #48484A; }
 .cc__empty { font-size: 24px; color: rgba(235, 235, 245, 0.66); }
-.cc__foot { position: absolute; left: 44px; right: 44px; bottom: 40px; font-size: 22px; color: rgba(235, 235, 245, 0.6); }
+.cc__foot { margin-top: 12px; font-size: 22px; color: rgba(235, 235, 245, 0.6); }
+.cc__list + .cc__foot { margin-top: 24px; }
 /* ==================== end tvOS: P5 ==================== */
 
 /* ==================== tvOS: P8a card art ==================== */
@@ -1280,9 +1280,12 @@ html, body {
 
 /* ---------- tvOS look: the app drawer (Down on the bottom row) ----------
    The panel colours of the switcher and the banners; the grid's tiles lift like the home row's (1.12, sheen, one shadow).
-   The wide card shape is not used here: the grid is laid out for square tiles (Drawer.tsx drops it). Transform and opacity only. */
+   Transform and opacity only. */
 .look-tvos .screen--drawer { background: rgba(0, 0, 0, 0.66); }
-.look-tvos .drawer { border-radius: 36px 36px 0 0; background: rgba(28, 28, 30, 0.96); box-shadow: none; padding: 36px 48px 0; }
+.look-tvos .drawer { border-radius: 36px 36px 0 0; background: rgba(28, 28, 30, 0.96); box-shadow: none; padding: 36px 50px 0; }
+/* the grid starts at the title's left edge (90 px, the cards' edge on the home rows) instead of being centred */
+.look-tvos .drawer__head { margin-left: 0; }
+.look-tvos .drawer .grid__track { margin: 0; }
 .look-tvos .drawer__title { font-size: 48px; font-weight: 600; line-height: 1.15; color: #F5F5F7; }
 .look-tvos .drawer__hint { margin-top: 8px; font-size: 24px; color: rgba(235, 235, 245, 0.72); }
 .look-tvos .drawer .tile__box { box-shadow: none; }
@@ -1293,6 +1296,15 @@ html, body {
 .look-tvos .drawer .tile--focused .tile__sheen { opacity: 1; }
 .look-tvos .drawer .tile__label { color: rgba(235, 235, 245, 0.72); }
 .look-tvos .drawer .tile--focused .tile__label { color: #F5F5F7; }
+/* With the card shape: 16:10 cards like the home rows, six to a line (Drawer.tsx CARD_METRICS: tile 250 x 156, gap 48, a name line of 46 px
+   with its margin, 56 px of viewport padding). The viewport is wider than the cards by 24 px each side, so a lifted card and its
+   shadow are not cut off by overflow; the last card of a line has no right margin so six fit exactly. Names under every card at
+   72 % white, the focused one white (the rules above). */
+.look-tvos .drawer--cards .grid__viewport { padding: 28px 24px; margin: 0 -24px; }
+.look-tvos .drawer--cards .grid__track { width: 1740px; }
+.look-tvos .drawer--cards .grid__track .tile:nth-child(6n) { margin-right: 0; }
+.look-tvos .drawer--cards .tile__label { width: calc(var(--layout-tile-size) + var(--layout-tile-gap) - 8px); height: 32px; margin-top: 14px; line-height: 32px; font-size: 24px; white-space: nowrap; text-overflow: ellipsis; }
+.look-tvos .drawer--cards .tile__monogram { font-size: 64px; }
 
 /* ==================== tvOS: P9 polish ==================== */
 /* B1/B2: the hold-OK menu, notices, confirmations, the tile editor and the pickers (all use .dialog and .picker__row) in the same
@@ -1341,30 +1353,6 @@ html, body {
 .look-tvos .clock--left { margin-left: -25px; }
 .look-tvos .clock--left .clock__time, .look-tvos .clock--left .clock__date { margin-left: -0.06em; }
 
-/* B5: the app drawer. The grid starts at the title's left edge (90 px, the cards' edge on the home rows) instead of being centred. */
-.look-tvos .drawer { padding-left: 50px; padding-right: 50px; }
-.look-tvos .drawer__head { margin-left: 0; }
-.look-tvos .drawer .grid__track { margin: 0; }
-/* With the card shape: 16:10 cards like the home rows, six to a line (Drawer.tsx CARD_METRICS: tile 250 x 156, gap 48, a name line of 46 px
-   with its margin, 56 px of viewport padding). The viewport is wider than the cards by 24 px each side, so a lifted card and its
-   shadow are not cut off by overflow; the last card of a line has no right margin so six fit exactly. Names under every card at
-   72 % white, the focused one white (the rules above). */
-.look-tvos .drawer--cards .grid__viewport { padding: 28px 24px; margin: 0 -24px; }
-.look-tvos .drawer--cards .grid__track { width: 1740px; }
-.look-tvos .drawer--cards .grid__track .tile:nth-child(6n) { margin-right: 0; }
-.look-tvos .drawer--cards .tile__label { width: calc(var(--layout-tile-size) + var(--layout-tile-gap) - 8px); height: 32px; margin-top: 14px; line-height: 32px; font-size: 24px; white-space: nowrap; text-overflow: ellipsis; }
-.look-tvos .drawer--cards .tile__monogram { font-size: 64px; }
-
-/* B6: Control Center. The grid starts at the text's left edge; the panel is as tall as its content (top 60) with the footer line under the
-   grid; it slides out again before it goes (Back; the colour button toggles it at once). Transform only, 200 ms both ways. */
-.cc__panel {
-	bottom: auto; padding-bottom: 36px;
-	-webkit-transition: -webkit-transform 200ms ease-out; transition: transform 200ms ease-out;
-}
-.cc__grid { margin-left: 0; margin-right: 0; }
-.cc__foot { position: static; margin-top: 12px; }
-.cc__list + .cc__foot { margin-top: 24px; }
-
 /* B8: move mode arrows: a 40 px white chevron in a dark round pill, centred on the card's height; the side it cannot go to at .35. Static. */
 .look-tvos .rows .tile__arrow { box-sizing: border-box; width: 56px; height: 56px; margin-top: -28px; padding: 8px; border-radius: 28px; background: rgba(28, 28, 30, 0.9); }
 .look-tvos .rows .tile__arrow--left { left: -44px; }
@@ -1380,14 +1368,6 @@ html, body {
 .look-tvos .switcher .switcher__card .tile__box .tile__image:not(.tile__image--glyph) {          /* also before the card picture is made */
 	position: absolute; left: 50%; top: 50%; width: 182px; height: 182px; margin: -91px 0 0 -91px; border-radius: 0;
 }
-
-/* Smoothness (measured on the TV, webOS 11): the Control Center slid in at about 30 fps. Its panel clipped its content to rounded
-   corners while moving (overflow hidden + radius = an offscreen mask pass on every frame), and the full-screen dim faded during the
-   slide (the whole screen redrawn each frame). Now: no clip (the content fits; the rounded background stays), the panel's layer
-   exists before the slide, and the dim fades first, the panel follows. Closing is unchanged (slide and fade together, it was smooth). */
-.cc__dim { -webkit-transition-duration: 120ms; transition-duration: 120ms; }
-.cc__panel { will-change: transform; }
-.cc__panel--in { -webkit-transition-delay: 110ms; transition-delay: 110ms; }
 
 /* Smoothness: the app switcher draws only the cards near the centre (Recents.tsx); far slots are empty and never animate, and the
    centre card and its neighbours keep their layers between moves, so a move does not start by building them. */

@@ -4,6 +4,7 @@
 import {iconFromFile} from './customicon';
 import {THEME_STORE} from './themecmd';
 import {log} from './log';
+import {GIVE_UP_FIRST} from './storagegiveup';
 import type {ThemeData} from './themefile';
 
 const KEY = 'ember-theme-icons-v1';
@@ -22,9 +23,8 @@ export function themeIcon (id: string): string | undefined {
 	return cache![id];
 }
 
-// P94a: the theme's pictures come first in the storage. When they do not fit, the TV-icon copies (P91) and then the mono
-// conversions and the made card pictures (P8a) are given up (all are made again later); the pictures stay in memory for this session even if nothing fits.
-const GIVE_UP_FIRST = ['ember-ssap-icondata-v1', 'ember-mono-v3', 'ember-cardart-v3', 'ember-cardart-v2', 'ember-cardart-v1'];
+// P94a: the theme's pictures come first in the storage. When they do not fit, the copies in GIVE_UP_FIRST are given up; the pictures
+// stay in memory for this session even if nothing fits.
 
 /** Keeps the pictures (null = none). False when they could not be kept in the storage (storage full). */
 export function setThemeIcons (map: Record<string, string> | null): boolean {

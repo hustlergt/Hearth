@@ -5,6 +5,7 @@ import {readFileChunks, isSafePath, mimeType} from './wallpaper';
 import {THEME_STORE} from './themecmd';
 import {CARD_W, CARD_H, cropRect, setThemeCards} from './cardart';
 import {log} from './log';
+import {GIVE_UP_FIRST} from './storagegiveup';
 import type {ThemeData} from './themefile';
 
 export const THEME_CARDS_KEY = 'ember-theme-cards-v1';
@@ -45,9 +46,7 @@ export function restoreThemeCards (): void {
 	} catch (e) { /* nothing */ }
 }
 
-// Given up first when the cards do not fit: the TV-icon copies, the mono conversions and the made card pictures (all made again later).
-// The theme's square icons stay.
-const GIVE_UP_FIRST = ['ember-ssap-icondata-v1', 'ember-mono-v3', 'ember-cardart-v3', 'ember-cardart-v2', 'ember-cardart-v1'];
+// When the cards do not fit, the copies in GIVE_UP_FIRST go; the theme's square icons stay.
 
 /** Keeps the pictures (null = none) and shows them. False when they could not be kept in the storage (they still show this session). */
 export function keepThemeCards (map: Record<string, string> | null): boolean {
