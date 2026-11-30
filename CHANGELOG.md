@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.1
+
+- **Magic Remote:** hold OK on a tile for its menu; Control Center, the tile editor rows and the update rows respond to the pointer.
+- If a text field loses focus, the next remote key leaves it.
+- The Settings tab bar keeps sliding after a pointer scroll to the end.
+- Higher contrast for the move hint, text fields on the highlighted row and muted text in the black theme.
+- Fewer redraws and less memory use on the home screen and in the folder slideshow.
+
 ## 2.2.0
 
 ### Hearth 2.2.0 is included
