@@ -371,10 +371,15 @@ function prepare (url: string, img: HTMLImageElement): Promise<LoadedPicture> {
 		const smallUrl = URL.createObjectURL(blob);
 		// the copy for the startup cache is made from the small picture: the full-size one is not kept in memory
 		return decode(smallUrl).then(
-			(small) => { releasePicture(url); return {url: smallUrl, snapshot: () => screenJpeg(small)}; },
+			(small) => { releasePicture(url); return outsideScope(smallUrl, small); },
 			() => { releasePicture(smallUrl); return asItIs(); }
 		);
 	});
+}
+
+/** Made outside prepare: a closure made inside it would keep the full-size picture alive. */
+function outsideScope (url: string, img: HTMLImageElement): LoadedPicture {
+	return {url, snapshot: () => screenJpeg(img)};
 }
 
 /** A screen-sized canvas holds about 8 MB of pixels until it is collected; a 0x0 size lets them go at once. */

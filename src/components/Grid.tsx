@@ -14,6 +14,8 @@ interface Props {
 	selected: number;
 	onSelect: (index: number) => void;
 	onActivate: (index: number) => void;
+	/** the pointer held on a tile */
+	onHold?: (index: number) => void;
 	/** another tile size (the tvOS drawer's 16:10 cards); unset = the square tiles of the Settings grid */
 	metrics?: GridMetrics;
 	/** home rows' card art: the tile colour a card is made on (see Tile); unset = no card art */
@@ -40,7 +42,7 @@ const ROW_STEP = LAYOUT.gridTileSize + LABEL_HEIGHT + GRID_ROW_GAP;
 const VIEWPORT_PADDING = 32;          // .grid__viewport's padding, top and bottom (border-box): the tiles see this much less height
 
 /** Full grid of tiles; scrolls vertically to keep the focused row in view. */
-export function Grid ({items, checkedKeys, viewportHeight, focused, selected, onSelect, onActivate, metrics, card}: Props) {
+export function Grid ({items, checkedKeys, viewportHeight, focused, selected, onSelect, onActivate, onHold, metrics, card}: Props) {
 	const viewRef = useRef<HTMLDivElement>(null);
 	const [viewH, setViewH] = useState(VIEWPORT_HEIGHT);
 	// p22c: the viewport's height is a share of the Settings area, so it is read once here (layout pixels: not changed by the screen-fit scale) and again if the window changes
@@ -84,6 +86,7 @@ export function Grid ({items, checkedKeys, viewportHeight, focused, selected, on
 							card={card}
 							onHover={() => onSelect(i)}
 							onActivate={() => onActivate(i)}
+							onHold={onHold ? () => onHold(i) : undefined}
 						/>
 					);
 				})}

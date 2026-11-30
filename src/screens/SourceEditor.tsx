@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useRef, useState} from 'preact/hooks';
 import {SourceGlyph} from '../components/Glyph';
-import {useKeys, clamp, type NavKey} from '../hooks/useKeys';
+import {useFieldRecovery, useKeys, clamp, type NavKey} from '../hooks/useKeys';
 import {APP_ICON_IDS, appIconLabel, appIconUrl, isAppIcon} from '../config/appicons';
 import {iconLabel, iconPath, MAX_SOURCE_NAME, SOURCE_ICON_IDS, suggestedNames, type SourceEdit} from '../lib/sourceicons';
 import {cardArtFor} from '../lib/cardart';
@@ -84,6 +84,25 @@ export function SourceEditor ({base, kind = 'source', edit, onChange, onBrowse, 
 	const last = acts.length - 1;
 	const act = acts[Math.min(index, last)];
 
+	// OK on the highlighted row, or a pointer press on a row
+	const activate = (a: string) => {
+		if (a === 'info') return;
+		if (a === 'name') setTyping(true);
+		else if (a === 'icon') stepIcon(1);
+		else if (a === 'file') onBrowse();
+		else if (a === 'card') { if (kind === 'app' && cardSlot !== 'own' && cardSlot !== 'pick') stepCard(1); else if (onBrowseCard) onBrowseCard(); }
+		else if (a === 'cardOff') { setPickSlot(false); onChange({cardData: ''}); setIndex((i) => Math.min(i, last - 1)); }
+		else if (a === 'reset') onChange({label: '', icon: '', iconData: ''});
+		else onClose();
+	};
+	// with the name field open, a press elsewhere only leaves it
+	const press = (i: number) => {
+		if (typing) { if (i !== 1) setTyping(false); return; }
+		if (i === 0) return;
+		setIndex(i);
+		activate(acts[i]);
+	};
+
 	const handleKey = useCallback((key: NavKey, event?: KeyboardEvent): boolean => {
 		if (key === 'back') { onClose(); return true; }
 		if (key === 'enter' && event && event.repeat) return true;   // OK held: not a press
@@ -92,20 +111,12 @@ export function SourceEditor ({base, kind = 'source', edit, onChange, onBrowse, 
 		else if (key === 'left' || key === 'right') {
 			const dir = key === 'left' ? -1 : 1;
 			if (act === 'name') stepName(dir); else if (act === 'icon') stepIcon(dir); else if (act === 'card' && kind === 'app') stepCard(dir);
-		} else if (key === 'enter') {
-			if (act === 'info') return true;
-			if (act === 'name') setTyping(true);
-			else if (act === 'icon') stepIcon(1);
-			else if (act === 'file') onBrowse();
-			else if (act === 'card') { if (kind === 'app' && cardSlot !== 'own' && cardSlot !== 'pick') stepCard(1); else if (onBrowseCard) onBrowseCard(); }
-			else if (act === 'cardOff') { setPickSlot(false); onChange({cardData: ''}); setIndex((i) => Math.min(i, last - 1)); }
-			else if (act === 'reset') onChange({label: '', icon: '', iconData: ''});
-			else onClose();
-		}
+		} else if (key === 'enter') activate(act);
 		return true;
 	}, [index, act, last, name, icon, onChange, onClose, onBrowse, onBrowseCard, cardSlot, artOffered, kind, edit.cardData]);
 
 	useKeys(handleKey, !typing);
+	useFieldRecovery(typing, input, () => setTyping(false));
 
 	const onFieldKey = (e: KeyboardEvent) => {
 		if (e.keyCode === 13) { e.preventDefault(); onChange({label: (e.target as HTMLInputElement).value}); setTyping(false); }
@@ -142,12 +153,13 @@ export function SourceEditor ({base, kind = 'source', edit, onChange, onBrowse, 
 							key={row.label}
 							class={`picker__row${i === index && i > 0 ? ' picker__row--focused' : ''}${i === 0 ? ' picker__row--info' : ''}${i === 0 && started ? ' picker__row--done' : ''}`}
 							onMouseEnter={() => { if (!typing && i > 0) setIndex(i); }}
+							onClick={() => press(i)}
 						>
 							{i === 2 && shownImage ? <img class="picker__icon" src={shownImage} alt="" /> : kind === 'source' && (i === 1 || i === 2) ? <SourceGlyph path={iconPath(icon || 'input')} cls="picker__icon" /> : <span class="picker__icon picker__icon--none" />}
 							<div class="picker__text">
 								<div class="picker__label">{row.label}</div>
 								{i === 1 && typing
-									? <input ref={input} class="picker__input" type="text" defaultValue={edit.label || ''} placeholder={name} maxLength={MAX_SOURCE_NAME} onKeyDown={onFieldKey} />
+									? <input ref={input} class="picker__input" type="text" aria-label={row.label} defaultValue={edit.label || ''} placeholder={name} maxLength={MAX_SOURCE_NAME} onKeyDown={onFieldKey} />
 									: row.detail && <div class="picker__detail">{row.detail}{i === index && row.hint ? '   ·   ' + row.hint : ''}</div>}
 							</div>
 							{cardThumb && acts[i] === 'card' && <CardThumb thumb={cardThumb} />}

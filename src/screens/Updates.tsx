@@ -142,7 +142,7 @@ export function Updates ({onClose, debug, paused, notify, closeNotice}: Props) {
 							{visible.map((entry, n) => {
 								const i = start + n;
 								return (
-									<div key={entry.version} class={`picker__row${i === at ? ' picker__row--focused' : ''}`} onMouseEnter={() => setIndex(i)}>
+									<div key={entry.version} class={`picker__row${i === at ? ' picker__row--focused' : ''}`} onMouseEnter={() => setIndex(i)} onClick={() => { if (paused || state !== 'done') return; setIndex(i); askInstall(entry); }}>
 										<div class="picker__text">
 											<div class="picker__label">{entry.version}</div>
 											<div class="picker__detail">{i === 0 ? tt('updates.rowNewest') : tt('updates.rowIncluded', {newest: list[0].version})}</div>

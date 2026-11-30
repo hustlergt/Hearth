@@ -15,6 +15,8 @@ interface Props {
 	emptyText?: string;
 	onSelect: (index: number) => void;
 	onActivate: (index: number) => void;
+	/** the pointer held on a tile */
+	onHold?: (index: number) => void;
 	/** tile width and gap in px (a tile is square, or 16:10 with the card shape: only the width matters along the row), and the
 	 *  width the row has to fit in; the CSS must use the same sizes (--layout-tile-size is the width) */
 	tileSize?: number;
@@ -46,7 +48,7 @@ function shiftNow (el: HTMLElement): number {
 
 /** Horizontal strip of tiles. Centred when it fits; otherwise a carousel that keeps
  *  the selected tile in the middle (clamped at the ends). */
-export function Row ({label, items, focused, selected, emptyText, onSelect, onActivate, tileSize = LAYOUT.tileSize, tileGap = LAYOUT.tileGap, viewportWidth = LAYOUT.screenWidth - 2 * LAYOUT.edgePadding, spread, sideMargin, liftedKey, arrows, card, edgeSpeed = 1}: Props) {
+export function Row ({label, items, focused, selected, emptyText, onSelect, onActivate, onHold, tileSize = LAYOUT.tileSize, tileGap = LAYOUT.tileGap, viewportWidth = LAYOUT.screenWidth - 2 * LAYOUT.edgePadding, spread, sideMargin, liftedKey, arrows, card, edgeSpeed = 1}: Props) {
 	const configuredGap = tileGap;
 	// p22: the width the row really has (layout px, measured; CSS gives it as a percent of the screen); the prop is the first guess and the fallback
 	const [measured, setMeasured] = useState(0);
@@ -240,6 +242,7 @@ export function Row ({label, items, focused, selected, emptyText, onSelect, onAc
 								card={card}
 								onHover={(e) => { if (free.current.dir) return; const v = hoverGate(e); if (v === 'yes') hoverSelect(i, e.clientX); else if (v === 'later') hoverLater(e.currentTarget as Element | null, () => { if (!free.current.dir) hoverSelect(i, pointerClientX()); }); }}
 								onActivate={() => onActivate(i)}
+								onHold={onHold ? () => onHold(i) : undefined}
 							/>
 						))}
 					</div>}

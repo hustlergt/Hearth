@@ -39,7 +39,7 @@ const BLACK: Colors = {
 	wallpaperEnd: '#000000',
 	textPrimary: '#F2F2F2',
 	textSecondary: '#A8A8A8',
-	textMuted: '#6A6A6A',
+	textMuted: '#7C7C7C',
 	widgetInk: '#F2F2F2',
 	tileBg: '#101010',
 	tileBgFocus: '#1D1D1D',

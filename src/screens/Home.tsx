@@ -520,6 +520,7 @@ export function Home ({items: allItems, favourites, timeFormat, appearance, acti
 							selected={at.cols[r]}
 							onSelect={(col) => { pendingKey.current = null; setBoardFocus(false); setPosition({row: r, cols: at.cols.map((c, i) => (i === r ? col : c))}); }}
 							onActivate={(col) => { if (!moveRef.current) onActivate(items[start + col]); }}
+							onHold={(col) => { if (onLongPress && !quietRef.current && !moveRef.current) onLongPress(items[start + col]); }}
 							edgeSpeed={edgeSpeedFactor(appearance.scrollSpeed)}
 							tileSize={tileSize}
 							tileGap={tileGap}

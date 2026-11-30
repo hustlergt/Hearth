@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useRef, useState} from 'preact/hooks';
 import {PickerIcon} from '../components/Glyph';
-import {useKeys, clamp, type NavKey} from '../hooks/useKeys';
+import {useFieldRecovery, useKeys, clamp, type NavKey} from '../hooks/useKeys';
 import {useSearch} from '../hooks/useSearch';
 import {searchStations} from '../lib/transitnet';
 import type {TransitStation} from '../lib/transitconfig';
@@ -95,6 +95,7 @@ export function TransitEntry ({field, which, value, allowShell, onStation, onTex
 	}, [rows.length, index, results, busy, failed, query]);          // eslint-disable-line react-hooks/exhaustive-deps
 
 	useKeys(handleKey, !typing);
+	useFieldRecovery(typing, input, () => leaveField(false));
 
 	// In the text field: Enter (or the keyboard's Done) searches at once / saves the text; ↓ goes to the results; Back leaves the field.
 	const onFieldKey = (e: KeyboardEvent) => {
@@ -132,7 +133,7 @@ export function TransitEntry ({field, which, value, allowShell, onStation, onTex
 								<PickerIcon kind={row.kind === 'input' ? 'search' : row.kind === 'info' ? 'info' : row.kind === 'clear' ? 'default' : 'pin'} />
 								<div class="picker__text">
 									{editing
-										? <input ref={input} class="picker__input" type="text" value={query} placeholder={searching ? tt('transit.stopName') : ''} maxLength={60} onInput={onInput} onKeyDown={onFieldKey} />
+										? <input ref={input} class="picker__input" type="text" aria-label={searching ? tt('transit.stopName') : title} value={query} placeholder={searching ? tt('transit.stopName') : ''} maxLength={60} onInput={onInput} onKeyDown={onFieldKey} />
 										: <div class="picker__label">{row.label}</div>}
 									{!editing && row.detail && <div class="picker__detail">{row.detail}</div>}
 								</div>

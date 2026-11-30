@@ -82,6 +82,7 @@ export function Drawer ({items, loading, active, shape, onActivate, onLongPress,
 					card={card}
 					onSelect={setIndex}
 					onActivate={(i) => { if (items[i]) onActivate(items[i]); }}
+					onHold={(i) => { if (items[i]) onLongPress(items[i]); }}
 				/>
 			</div>
 		</div>

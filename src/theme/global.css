@@ -1,5 +1,5 @@
 /* Global styles. Values come from tokens.ts via CSS custom properties (see applyTokens).
-   Written for Chrome 79: no flex `gap`, no `inset`, no `aspect-ratio`. */
+   Written for Chrome 53: no CSS grid, no flex `gap`, no `inset`, no `aspect-ratio`. */
 
 @font-face {
 	font-family: 'Inter Variable';
@@ -466,11 +466,9 @@ html, body {
 .mono-light.mono-accent .tile .tile__box { background: var(--color-accent-ink); }
 .mono-light.mono-accent .tile__mono { background: var(--color-icon-tile); }
 .mono-light.mono-accent .tile__monogram { color: var(--color-icon-tile); }
-/* 2.0.3 W1: Glyph = the mono shape with no tile, no ring, no bar and no brightness change; the focused icon is only larger (Minimal's 1.22 via look-minimal). Dark: light shape; Light: dark shape. Labels keep one colour. */
+/* 2.0.3 W1: Glyph = the mono shape with no tile, no ring, no bar and no brightness change; the focused icon is only larger (Minimal's 1.22 via look-minimal). Labels keep one colour (focused or not). */
 .mono-glyph.mono .tile .tile__box { background: transparent; }
-.mono-glyph .tile__label, .mono-glyph .tile--focused .tile__label { color: var(--color-text-secondary); }
-.mono-light.mono-glyph .tile__label, .mono-light.mono-glyph .tile--focused .tile__label { color: var(--color-icon-tile); }
-/* Z3 (user 2026-11-05): with no tile the choice names the SHAPE: Dark = dark shapes and labels, Light = light shapes and labels (was the other way round). Specificity beats the tile rules above. */
+/* Z3 (user 2026-11-05): with no tile the choice names the SHAPE: Dark = dark shapes and labels, Light = light shapes and labels (was the other way round). */
 .mono-glyph.mono .tile__mono { background: var(--color-icon-tile); }
 .mono-glyph.mono .tile__monogram { color: var(--color-icon-tile); }
 .mono-glyph.mono .tile__glyph { stroke: var(--color-icon-tile); }
@@ -615,11 +613,10 @@ html, body {
 .settings__tabs {
 	display: flex;
 	flex-direction: row;
-	margin: 36px 0 28px;
 }
-/* p14: the main tab bar is a window of fixed width (Settings.tsx PANEL_W); the pills slide inside it (old pills: padding 10px 24px, margin-right 16px, letter-spacing 0.1em; Debug/Tests-tab bar already used the tight values below) */
+/* p14: the main tab bar is a window of fixed width (Settings.tsx PANEL_W); the pills slide inside it (old pills: padding 10px 24px, margin-right 16px, letter-spacing 0.1em) */
 .settings__tabwin { margin: 30px 0 22px -8px; padding: 6px 8px; box-sizing: border-box; overflow: hidden; }
-.settings__tabwin .settings__tabs { margin: 0; position: relative; -webkit-transition: -webkit-transform var(--motion-focus-ms) ease-out; transition: transform var(--motion-focus-ms) ease-out; }
+.settings__tabwin .settings__tabs { position: relative; -webkit-transition: -webkit-transform var(--motion-focus-ms) ease-out; transition: transform var(--motion-focus-ms) ease-out; }
 .settings__toolbar {
 	display: flex;
 	flex-direction: row;
@@ -628,11 +625,10 @@ html, body {
 	min-height: 64px;
 }
 .settings__toolbar .settings__button { margin-left: 0; margin-right: 22px; flex: none; }
-.settings__about { position: absolute; left: auto; right: 3.125%; bottom: -44px; margin: 0; white-space: nowrap; text-align: right; font-size: 20px; letter-spacing: 0.02em; color: var(--color-text-muted); opacity: 0.8; }
+.settings__about { position: absolute; left: auto; right: 3.125%; bottom: -44px; margin: 0; white-space: nowrap; text-align: right; font-size: 20px; letter-spacing: 0.02em; color: var(--color-text-muted); }
 .settings__log { padding: 8px 0; max-height: 74.7%; overflow: hidden; }       /* p22c: of the Settings area, 700 px at 1080 high; old: 700px */
 .settings__log-title { font-size: var(--font-option-label); color: var(--color-text-primary); margin-bottom: 14px; }
 .settings__log-line { font-family: "Roboto Mono", monospace; font-size: 22px; line-height: 1.45; color: var(--color-text-secondary); white-space: pre; }
-.settings__log--dense { max-height: 74.7%; overflow: hidden; }
 .settings__log--dense .settings__log-title { margin-bottom: 10px; }
 .settings__log--dense .settings__log-line { font-size: 20px; line-height: 1.3; }
 .settings__log-cols { display: flex; flex-direction: row; }
@@ -757,7 +753,7 @@ html, body {
 
 /* ---------- options ---------- */
 
-.options { width: 1116px; margin-left: -8px; overflow: hidden; }   /* width: set from the tab bar (OptionList `width`) */     /* a window: the height is set from the real screen size (OptionList) */
+.options { width: 1116px; margin-left: -8px; overflow: hidden; }   /* a window: width and height are set by OptionList (from the tab bar and the real screen size) */
 .options__track {
 	position: relative;
 	padding: 8px 8px;         /* room for a focused row's border, so the window does not clip it */
@@ -999,8 +995,8 @@ html, body {
 .remote-draw__key--white .remote-draw__text { fill: #222222; }
 .remote-draw__key--focus .remote-draw__shape { fill: #ffffff !important; }
 .remote-draw__key--focus .remote-draw__text { fill: #111111; }
-.remote-draw__ring > *, .remote-draw__mapped > * { fill: none; stroke: #f5c518; stroke-width: 5; }
-.remote-draw__mapped > * { stroke-width: 2.5; stroke: var(--color-text-secondary); }
+.remote-draw__ring > * { fill: none; stroke: #f5c518; stroke-width: 5; }
+.remote-draw__mapped > * { fill: none; stroke: var(--color-text-secondary); stroke-width: 2.5; }
 .remote-draw__name { fill: var(--color-text-muted); text-anchor: middle; font-size: 13px; }
 .picker__credit { width: 79.3%; margin-top: 8px; font-size: 15px; line-height: 1.4; color: var(--color-text-muted); }
 
@@ -1030,7 +1026,10 @@ html, body {
 /* ==================== tvOS: P1 foundation ==================== */
 /* The card shape and "names on the focused tile only" work in any look; everything else here sits under `.look-tvos`
    (class on <html>, Settings → Look → Preset). Values come from TVOS in tokens.ts (--tvos-*). GPU budget: only transform
-   and opacity animate; the focused tile's one shadow and its sheen are separate layers faded in with opacity. */
+   and opacity animate; the focused tile's one shadow and its sheen are separate layers faded in with opacity.
+   Palette of the tvOS panels, the same on every theme: #F5F5F7 light (text, focused bar), #1C1C1E ink on the light bar, #48484A
+   second line on it, rgba(235, 235, 245, .72 / .66 / .6) muted text, rgba(28, 28, 30, .9 to .96) panels. Written as literals:
+   the legacy bundle only resolves custom properties set from script (lib/cssvars.ts), not ones declared in this file. */
 
 /* Card shape (16:10): square art is never cropped to the wide tile; it sits centred at the tile's height (Tinted: 70 %, like the square tile) */
 .rows--shape-card .tile__image:not(.tile__image--glyph) { left: 21.875%; width: 56.25%; }
@@ -1044,18 +1043,19 @@ html, body {
 /* The sheen layer exists in every tile (inside .tile__box, so the tile's shape clips it); only the tvOS look shows it. */
 .tile__sheen { display: none; }
 
-/* No resting border or ring; the focused tile grows to 1.12 in 200 ms */
-.look-tvos .rows .tile__box { box-shadow: none; }
-.look-tvos .rows .tile__frame { -webkit-transition: -webkit-transform var(--tvos-focus-ms) ease-out; transition: transform var(--tvos-focus-ms) ease-out; }
-.look-tvos .rows .tile--focused .tile__frame { -webkit-transform: scale(var(--tvos-focus-scale)); transform: scale(var(--tvos-focus-scale)); }
+/* No resting border or ring; the focused tile grows to 1.12 in 200 ms. The app drawer (and, for the box and sheen, the app switcher)
+   share these rules. */
+.look-tvos .rows .tile__box, .look-tvos .switcher .tile__box, .look-tvos .drawer .tile__box { box-shadow: none; }
+.look-tvos .rows .tile__frame, .look-tvos .drawer .tile__frame { -webkit-transition: -webkit-transform var(--tvos-focus-ms) ease-out; transition: transform var(--tvos-focus-ms) ease-out; }
+.look-tvos .rows .tile--focused .tile__frame, .look-tvos .drawer .tile--focused .tile__frame { -webkit-transform: scale(var(--tvos-focus-scale)); transform: scale(var(--tvos-focus-scale)); }
 /* OK: pressed down to 1.04 for 120 ms (Home.tsx adds .tile--pressed), then back to 1.12 */
 .look-tvos .rows .tile--focused.tile--pressed .tile__frame { -webkit-transform: scale(var(--tvos-press-scale)); transform: scale(var(--tvos-press-scale)); -webkit-transition-duration: var(--tvos-press-ms); transition-duration: var(--tvos-press-ms); }
 /* The one shadow: drawn by .tile__ring (it has the tile's shape; an outer shadow never paints over the tile itself), faded in with the
    ring's opacity. The picked-up tile in move mode keeps its own ring. */
-.look-tvos .rows .tile:not(.tile--lifted) .tile__ring { display: block; box-shadow: var(--tvos-shadow); -webkit-transition: opacity var(--tvos-focus-ms) ease-out; transition: opacity var(--tvos-focus-ms) ease-out; }
+.look-tvos .rows .tile:not(.tile--lifted) .tile__ring, .look-tvos .drawer .tile__ring { display: block; box-shadow: var(--tvos-shadow); -webkit-transition: opacity var(--tvos-focus-ms) ease-out; transition: opacity var(--tvos-focus-ms) ease-out; }
 /* The sheen: one fixed gradient over the focused tile, faded in */
-.look-tvos .rows .tile__sheen { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: var(--tvos-sheen); opacity: 0; -webkit-transition: opacity var(--tvos-focus-ms) ease-out; transition: opacity var(--tvos-focus-ms) ease-out; pointer-events: none; }
-.look-tvos .rows .tile--focused .tile__sheen { opacity: 1; }
+.look-tvos .rows .tile__sheen, .look-tvos .drawer .tile__sheen { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: var(--tvos-sheen); opacity: 0; -webkit-transition: opacity var(--tvos-focus-ms) ease-out; transition: opacity var(--tvos-focus-ms) ease-out; pointer-events: none; }
+.look-tvos .rows .tile--focused .tile__sheen, .look-tvos .switcher .tile--focused .tile__sheen, .look-tvos .drawer .tile--focused .tile__sheen { opacity: 1; }
 /* The focused name: a soft shadow keeps it readable on any wallpaper (not animated) */
 .look-tvos .rows .tile--focused .tile__label { text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
 /* Two rows: the row without the highlight is dimmed only a little (one opacity per row). Design review: the classic 0.55 made the
@@ -1086,14 +1086,22 @@ html, body {
 	-webkit-transition: -webkit-transform 300ms ease-out, opacity 300ms ease-out; transition: transform 300ms ease-out, opacity 300ms ease-out;
 }
 .switcher__card--on { -webkit-transform: scale(1); transform: scale(1); opacity: 1; }
+/* Smoothness: the app switcher draws only the cards near the centre (Recents.tsx); far slots are empty and never animate, and the
+   centre card and its neighbours keep their layers between moves, so a move does not start by building them. */
+.switcher__card--far { -webkit-transition: none; transition: none; }
+.switcher__card--near { will-change: transform, opacity; }
 /* The card is a normal Tile; its own focus grow, label and border are switched off, the sheen and the one shadow are drawn as on the home row */
 .look-tvos .switcher .tile { margin-right: 0; }
 .look-tvos .switcher .tile__frame, .look-tvos .switcher .tile--focused .tile__frame { -webkit-transform: none; transform: none; -webkit-transition: none; transition: none; }
-.look-tvos .switcher .tile__box { box-shadow: none; }
 .look-tvos .switcher .tile__label { display: none; }
 .look-tvos .switcher .tile__ring { display: block; box-shadow: var(--tvos-shadow); }
 .look-tvos .switcher .tile__sheen { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: var(--tvos-sheen); opacity: 0; pointer-events: none; }
-.look-tvos .switcher .tile--focused .tile__sheen { opacity: 1; }
+/* App switcher: a made card is its flat colour with the app's own icon (130 px on the TV) at 182 px, centred and keeping its
+   corners, instead of the 400x250 card picture stretched to 760 px, which blurred the icon (Tile `sharp`). */
+.look-tvos .switcher .switcher__card .tile__box .tile__image--sharp,
+.look-tvos .switcher .switcher__card .tile__box .tile__image:not(.tile__image--glyph) {          /* also before the card picture is made */
+	position: absolute; left: 50%; top: 50%; width: 182px; height: 182px; margin: -91px 0 0 -91px; border-radius: 0;
+}
 .switcher__name { position: absolute; left: 0; right: 0; top: 760px; padding: 0 200px; text-align: center; font-size: 36px; font-weight: 600; line-height: 44px; color: #F5F5F7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
 .switcher__dots { position: absolute; left: 0; right: 0; top: 832px; text-align: center; font-size: 0; line-height: 0; }
 .switcher__dot { display: inline-block; width: 12px; height: 12px; margin: 0 7px; border-radius: 6px; background: rgba(245, 245, 247, 0.4); }
@@ -1136,7 +1144,7 @@ html, body {
 .look-tvos .rows--no-labels .tile--lifted .tile__label { display: block; position: absolute; left: 0; top: 100%; margin-top: 22px; }
 /* The hint: a dark pill above the row */
 .look-tvos .movehint__main { display: inline-block; padding: 12px 26px; border-radius: 999px; background: rgba(28, 28, 30, 0.9); font-size: 24px; line-height: 1.35; color: #F5F5F7; }
-.look-tvos .movehint__sub { color: rgba(235, 235, 245, 0.6); }
+.look-tvos .movehint__sub { color: rgba(235, 235, 245, 0.92); }
 /* ==================== end tvOS: P6 ==================== */
 /* ==================== tvOS: P2 settings ==================== */
 /* Settings under `.look-tvos`: sentence-case tabs, soft rows, the focused row a light bar, On/Off as text. GPU budget: only the focused
@@ -1151,7 +1159,6 @@ html, body {
 
 /* tabs: no outline, no capitals; the open tab is a soft pill, the focused one a light bar */
 .look-tvos .tab { text-transform: none; letter-spacing: 0; box-shadow: none; color: rgba(235, 235, 245, 0.72); -webkit-transition: none; transition: none; }
-.look-tvos .settings__tabs--tight .tab, .look-tvos .settings__tabs--snug .tab { letter-spacing: 0; }
 .look-tvos .tab--active { background: rgba(255, 255, 255, 0.16); color: #fff; box-shadow: none; }
 .look-tvos .tab--focused, .look-tvos .tab--active.tab--focused { background: #F5F5F7; color: #1C1C1E; box-shadow: none; }
 /* the buttons under the tabs (Refresh list, Favourites ...): same, no outline */
@@ -1173,20 +1180,19 @@ html, body {
 .look-tvos .option { padding: 16px 28px; border-radius: 18px; background: rgba(255, 255, 255, 0.08); box-shadow: none; -webkit-transition: -webkit-transform var(--tvos-focus-ms) ease-out; transition: transform var(--tvos-focus-ms) ease-out; }
 .look-tvos .option__label { font-size: 30px; }
 .look-tvos .option__description { font-size: 24px; color: rgba(235, 235, 245, 0.72); }
-.look-tvos .option__value, .look-tvos .option__chevron { color: rgba(235, 235, 245, 0.72); font-size: 30px; }
+.look-tvos .option__value, .look-tvos .option__chevron { color: rgba(235, 235, 245, 0.72); }
+.look-tvos .option__value { font-size: 30px; }          /* the chevron keeps its own 34 px */
 .look-tvos .option--focused, .look-tvos .option--group.option--focused, .look-tvos .option--in-group.option--focused, .look-tvos .option--group.option--open.option--focused {
 	background: #F5F5F7; box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
 	-webkit-transform: scale(1.02); transform: scale(1.02);
 }
 .look-tvos .option--focused .option__label, .look-tvos .option--focused .option__value, .look-tvos .option--focused .option__chevron { color: #1C1C1E; }
 .look-tvos .option--focused .option__description { color: #48484A; }
-.look-tvos .option__chevron { font-size: 34px; }
 
 /* group headers: plain text, a chevron, no box */
 .look-tvos .option--group, .look-tvos .option--group.option--open { background: none; box-shadow: none; padding-top: 14px; padding-bottom: 14px; }
 .look-tvos .option--group .option__label { font-size: 24px; font-weight: 600; letter-spacing: 0; text-transform: none; color: rgba(235, 235, 245, 0.72); }
 .look-tvos .option--group.option--focused .option__label { color: #1C1C1E; }
-.look-tvos .option--in-group { box-shadow: none; }
 
 /* switches: the word, not the graphic */
 .look-tvos .switch { width: auto; height: auto; border-radius: 0; background: none; font-size: 30px; color: rgba(235, 235, 245, 0.6); }
@@ -1278,9 +1284,11 @@ html, body {
 	display: block;
 }
 
+/* ==================== end tvOS: P8a ==================== */
+
 /* ---------- tvOS look: the app drawer (Down on the bottom row) ----------
-   The panel colours of the switcher and the banners; the grid's tiles lift like the home row's (1.12, sheen, one shadow).
-   Transform and opacity only. */
+   The panel colours of the switcher and the banners; the grid's tiles lift like the home row's (1.12, sheen, one shadow: the rules
+   are shared, see tvOS: P1). Transform and opacity only. */
 .look-tvos .screen--drawer { background: rgba(0, 0, 0, 0.66); }
 .look-tvos .drawer { border-radius: 36px 36px 0 0; background: rgba(28, 28, 30, 0.96); box-shadow: none; padding: 36px 50px 0; }
 /* the grid starts at the title's left edge (90 px, the cards' edge on the home rows) instead of being centred */
@@ -1288,12 +1296,6 @@ html, body {
 .look-tvos .drawer .grid__track { margin: 0; }
 .look-tvos .drawer__title { font-size: 48px; font-weight: 600; line-height: 1.15; color: #F5F5F7; }
 .look-tvos .drawer__hint { margin-top: 8px; font-size: 24px; color: rgba(235, 235, 245, 0.72); }
-.look-tvos .drawer .tile__box { box-shadow: none; }
-.look-tvos .drawer .tile__frame { -webkit-transition: -webkit-transform var(--tvos-focus-ms) ease-out; transition: transform var(--tvos-focus-ms) ease-out; }
-.look-tvos .drawer .tile--focused .tile__frame { -webkit-transform: scale(var(--tvos-focus-scale)); transform: scale(var(--tvos-focus-scale)); }
-.look-tvos .drawer .tile__ring { display: block; box-shadow: var(--tvos-shadow); -webkit-transition: opacity var(--tvos-focus-ms) ease-out; transition: opacity var(--tvos-focus-ms) ease-out; }
-.look-tvos .drawer .tile__sheen { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: var(--tvos-sheen); opacity: 0; -webkit-transition: opacity var(--tvos-focus-ms) ease-out; transition: opacity var(--tvos-focus-ms) ease-out; pointer-events: none; }
-.look-tvos .drawer .tile--focused .tile__sheen { opacity: 1; }
 .look-tvos .drawer .tile__label { color: rgba(235, 235, 245, 0.72); }
 .look-tvos .drawer .tile--focused .tile__label { color: #F5F5F7; }
 /* With the card shape: 16:10 cards like the home rows, six to a line (Drawer.tsx CARD_METRICS: tile 250 x 156, gap 48, a name line of 46 px
@@ -1340,6 +1342,9 @@ html, body {
 .look-tvos .picker__row--focused .picker__label, .look-tvos .picker__row--light.picker__row--focused .picker__label { color: #1C1C1E; }
 .look-tvos .picker__row--focused .picker__detail, .look-tvos .picker__row--light.picker__row--focused .picker__detail { color: #48484A; }
 .look-tvos .picker__row--focused .picker__icon { stroke: #1C1C1E; }
+/* the text field on the focused light bar: dark ink (the theme's light text was near white on near white) */
+.look-tvos .picker__row--focused .picker__input { color: #1C1C1E; }
+.look-tvos .picker__row--focused .picker__input::-webkit-input-placeholder { color: #6E6E73; }
 .look-tvos .picker__row--danger.picker__row--focused .picker__label { color: #B3261E; }
 .look-tvos .picker__row--danger.picker__row--focused .picker__detail { color: #8E2A24; }
 .look-tvos .picker__row--disabled { opacity: 0.4; }
@@ -1362,17 +1367,7 @@ html, body {
 .look-tvos .rows .tile__chev { display: block; fill: none; stroke: #FFFFFF; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 /* ==================== end tvOS: P9 ==================== */
 
-/* App switcher: a made card is its flat colour with the app's own icon (130 px on the TV) at 182 px, centred and keeping its
-   corners, instead of the 400x250 card picture stretched to 760 px, which blurred the icon (Tile `sharp`). */
-.look-tvos .switcher .switcher__card .tile__box .tile__image--sharp,
-.look-tvos .switcher .switcher__card .tile__box .tile__image:not(.tile__image--glyph) {          /* also before the card picture is made */
-	position: absolute; left: 50%; top: 50%; width: 182px; height: 182px; margin: -91px 0 0 -91px; border-radius: 0;
-}
-
-/* Smoothness: the app switcher draws only the cards near the centre (Recents.tsx); far slots are empty and never animate, and the
-   centre card and its neighbours keep their layers between moves, so a move does not start by building them. */
-.switcher__card--far { -webkit-transition: none; transition: none; }
-.switcher__card--near { will-change: transform, opacity; }
+/* ---------- home rows: edge fades (any look) ---------- */
 
 /* More apps beyond a row's edge: a soft dark fade at that edge of the home rows (Row.tsx sets --on). Static gradient on its own small
    layer, shown and hidden with opacity only; nothing when the row fits; never over the move-mode arrows (they sit on the lifted tile). */
@@ -1386,6 +1381,8 @@ html, body {
 .rows .row__more--right { right: -24px; background: -webkit-linear-gradient(right, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0)); background: linear-gradient(to left, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0)); }
 .rows .row__more--on { opacity: 1; }
 .rows--quiet .row__more { opacity: 0; }
+
+/* ---------- tvOS look: home screen over bright wallpapers ---------- */
 
 /* Home screen polish (seen on the TV over a bright wallpaper):
    - The "more apps" edge fades were 120 px black gradient boxes: over a light picture they read as dirty slabs. The tvOS look drops

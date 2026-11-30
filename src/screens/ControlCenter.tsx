@@ -120,6 +120,12 @@ export function ControlCenter ({format, weather, inputs, sourceEdits, lastOpened
 		} else onSettings();
 	};
 
+	// Magic Remote. Moves, not enters: a pointer left lying on the panel must not take the highlight from the arrow keys. A list
+	// longer than the panel scrolls with the highlight, so there the pointer only presses (hovering would slide the rows under it).
+	const hoverTile = (i: number) => { if (closing.current || i === index) return; disarm(); setIndex(i); };
+	const pressTile = (i: number) => { if (closing.current) return; setIndex(i); act(TILES[i]); };
+	const hoverRow = (i: number) => { if (inputs.length <= LIST_ROWS && i !== row) setRow(i); };
+
 	const handleKey = useCallback((key: NavKey): boolean => {
 		if (closing.current || key === 'enter') return true;              // sliding out, or OK: useOkPress below (acts on release)
 		if (view === 'inputs') {
@@ -166,7 +172,8 @@ export function ControlCenter ({format, weather, inputs, sourceEdits, lastOpened
 				{view === 'grid' ? (
 					<div class="cc__grid">
 						{TILES.map((id, i) => (
-							<div key={id} class={`cc__tile${i === index ? ' cc__tile--focused' : ''}${id === 'power' && confirm ? ' cc__tile--confirm' : ''}`}>
+							<div key={id} class={`cc__tile${i === index ? ' cc__tile--focused' : ''}${id === 'power' && confirm ? ' cc__tile--confirm' : ''}`}
+								onMouseMove={() => hoverTile(i)} onClick={() => pressTile(i)}>
 								<svg class="cc__icon" viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[id]}</svg>
 								<div class="cc__text">
 									<div class="cc__label">{tt(`cc.${id}` as 'cc.sleep')}</div>
@@ -179,7 +186,8 @@ export function ControlCenter ({format, weather, inputs, sourceEdits, lastOpened
 					<div class="cc__list">
 						{inputs.length === 0 && <div class="cc__empty">{tt('cc.noInputs')}</div>}
 						{inputs.slice(first, first + LIST_ROWS).map((input, n) => { const i = first + n; return (
-							<div key={input.appId} class={`cc__row${i === row ? ' cc__row--focused' : ''}${input.appId === lastOpened ? ' cc__row--current' : ''}`}>
+							<div key={input.appId} class={`cc__row${i === row ? ' cc__row--focused' : ''}${input.appId === lastOpened ? ' cc__row--current' : ''}`}
+								onMouseMove={() => hoverRow(i)} onClick={() => { if (!closing.current) onInput(input); }}>
 								<span class="cc__rowname">{inputTile(input, sourceEdits).label}</span>
 								{!input.connected && <span class="cc__rownote">{tt('cc.notConnected')}</span>}
 							</div>

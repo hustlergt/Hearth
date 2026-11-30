@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from 'preact/hooks';
 import {PickerIcon} from '../components/Glyph';
-import {useKeys, clamp, type NavKey} from '../hooks/useKeys';
+import {useFieldRecovery, useKeys, clamp, type NavKey} from '../hooks/useKeys';
 import {failureText} from '../lib/failure';
 import {cleanHost, cleanShare, forgetNetFolder, netReasonText, saveNetFolder, type NetFolder} from '../lib/netfolder';
 import {t as tt} from '../i18n';
@@ -77,6 +77,7 @@ export function NetFolderForm ({saved, onDone, onClose}: Props) {
 		return true;
 	};
 	useKeys(handleKey, !typing);
+	useFieldRecovery(!!typing, input, () => setTyping(null));
 
 	// the text field: Enter keeps the text, Back leaves it unchanged
 	const onFieldKey = (e: KeyboardEvent) => {
@@ -107,7 +108,7 @@ export function NetFolderForm ({saved, onDone, onClose}: Props) {
 							<div class="picker__text">
 								<div class="picker__label">{row.label}</div>
 								{typing && row.field === typing
-									? <input ref={input} class="picker__input" type={typing === 'pass' ? 'password' : 'text'} defaultValue={typing === 'pass' ? '' : fields[typing]}
+									? <input ref={input} class="picker__input" type={typing === 'pass' ? 'password' : 'text'} aria-label={row.label} defaultValue={typing === 'pass' ? '' : fields[typing]}
 										placeholder={typing === 'host' ? tt('netfolder.exampleHost') : typing === 'share' ? tt('netfolder.exampleShare') : ''} maxLength={200} onKeyDown={onFieldKey} />
 									: row.detail && <div class="picker__detail">{row.detail}</div>}
 							</div>

@@ -28,13 +28,13 @@ export function Toast ({message, tvos}: {message: ToastMessage | null; tvos?: bo
 
 	if (!tvos) {
 		if (!message) return null;
-		return <div class={`toast${message.kind === 'error' ? ' toast--error' : ''}`}>{message.text}</div>;
+		return <div class={`toast${message.kind === 'error' ? ' toast--error' : ''}`} role={message.kind === 'error' ? 'alert' : 'status'}>{message.text}</div>;
 	}
 	const m = message || shown;
 	if (!m) return null;
 	const error = m.kind === 'error';
 	return (
-		<div class={`toast toast--tv${error ? ' toast--error' : ''}${on && message ? ' toast--in' : ''}`}>
+		<div class={`toast toast--tv${error ? ' toast--error' : ''}${on && message ? ' toast--in' : ''}`} role={error ? 'alert' : 'status'}>
 			{error && <svg class="toast__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L23 21 L1 21 Z" /><path class="toast__mark" d="M11 9 H13 V15 H11 Z M11 17 H13 V19 H11 Z" /></svg>}
 			<div class="toast__body">{m.title && <div class="toast__title">{m.title}</div>}<div class="toast__text">{m.text}</div></div>
 		</div>

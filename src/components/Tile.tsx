@@ -1,4 +1,5 @@
 import {Component} from 'preact';
+import {TIMING} from '../config/constants';
 import {CheckMark, Glyph, SourceGlyph, type GlyphName} from './Glyph';
 import {iconPath} from '../lib/sourceicons';
 import {monoFor, monoIconsOn, monoVersion} from '../lib/monoicon';
@@ -47,6 +48,8 @@ interface Props {
 	sharp?: boolean;
 	onHover?: (e: MouseEvent) => void;
 	onActivate?: () => void;
+	/** the pointer (Magic Remote OK) held on the tile: the same as holding OK on the highlighted one */
+	onHold?: () => void;
 }
 
 function sameArrows (a?: {left: boolean; right: boolean}, b?: {left: boolean; right: boolean}): boolean {
@@ -69,7 +72,29 @@ export class Tile extends Component<Props> {
 	}
 
 	private hover = (e: MouseEvent) => { if (this.props.onHover) this.props.onHover(e); };
-	private activate = () => { if (this.props.onActivate) this.props.onActivate(); };
+	// A pointer press never reaches the key handlers, so the hold is timed here. It ends with the release wherever that is (not on
+	// leaving the tile: the pointer trembles and the row glides); the click of that release does nothing more.
+	private holdTimer = 0;
+	private held = false;
+	private endHold = () => { window.clearTimeout(this.holdTimer); window.removeEventListener('mouseup', this.endHold, true); };
+	private press = (e: MouseEvent) => {
+		this.endHold();
+		this.held = false;
+		if (e.button || !this.props.onHold) return;
+		window.addEventListener('mouseup', this.endHold, true);
+		this.holdTimer = window.setTimeout(() => {
+			this.endHold();
+			if (!this.props.onHold) return;
+			this.held = true;
+			this.props.onHold();
+		}, TIMING.longPressMs);
+	};
+	private activate = () => {
+		if (this.held) { this.held = false; return; }
+		if (this.props.onActivate) this.props.onActivate();
+	};
+
+	componentWillUnmount () { this.endHold(); }
 
 	render () {
 		const {model, focused, lifted, near, checked, dimmed, arrows, card, sharp} = this.props;
@@ -81,7 +106,7 @@ export class Tile extends Component<Props> {
 		const mono = !art && monoIconsOn() && model.imageUrl ? monoFor(model.imageUrl, this.again) : null;
 		const classes = ['tile', art && 'tile--card', focused && 'tile--focused', lifted && 'tile--lifted', near && 'tile--near', arrows && 'tile--moving', (dimmed || model.disconnected) && 'tile--dimmed', model.note && 'tile--noted'].filter(Boolean).join(' ');
 		return (
-			<div class={classes} onMouseEnter={this.hover} onClick={this.activate}>
+			<div class={classes} onMouseEnter={this.hover} onMouseDown={this.press} onClick={this.activate}>
 				<div class="tile__frame">
 				<div class="tile__box" style={flat ? {background: flat} : model.color && !model.imageUrl && !art ? {background: model.color} : undefined}>
 					{flat ? <img class="tile__image tile__image--sharp" src={model.imageUrl} alt="" /> : art ? <img class="tile__card" src={art} alt="" /> : model.imageUrl

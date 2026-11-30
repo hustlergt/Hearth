@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useRef, useState} from 'preact/hooks';
 import {PickerIcon} from '../components/Glyph';
-import {useKeys, clamp, type NavKey} from '../hooks/useKeys';
+import {useFieldRecovery, useKeys, clamp, type NavKey} from '../hooks/useKeys';
 import {useSearch} from '../hooks/useSearch';
 import {countries, type Country} from '../lib/cities';
 import {searchCities} from '../lib/weathernet';
@@ -88,6 +88,7 @@ export function CityPicker ({allowShell, onChoose, onClose}: Props) {
 	}, [rows.length, index, results, busy, failed, country]);
 
 	useKeys(handleKey, !typing);
+	useFieldRecovery(typing, input, () => setTyping(false));
 
 	// The text field: Enter searches, Back leaves it.
 	const onFieldKey = (e: KeyboardEvent) => {
@@ -118,7 +119,7 @@ export function CityPicker ({allowShell, onChoose, onClose}: Props) {
 								<PickerIcon kind={row.kind === 'search' ? 'search' : row.kind === 'info' ? 'info' : row.kind === 'back' || row.kind === 'country' ? 'folder' : 'pin'} />
 								<div class="picker__text">
 									{editing
-										? <input ref={input} class="picker__input" type="text" placeholder={tt('citypicker.cityName')} maxLength={60} onKeyDown={onFieldKey} />
+										? <input ref={input} class="picker__input" type="text" aria-label={row.label} placeholder={tt('citypicker.cityName')} maxLength={60} onKeyDown={onFieldKey} />
 										: <div class="picker__label">{row.label}</div>}
 									{!editing && row.detail && <div class="picker__detail">{row.detail}</div>}
 								</div>

@@ -260,6 +260,7 @@ export function Settings ({tabs, active, onToggle, onRecent, onOption, onRefresh
 	useKeys(handleKey, active);
 
 	const hint = onPages ? tt('settings.photographThePageChangePage') : onOptions ? (current && current.id === 'tests' ? tt('settings.testsLeaveHint') : HINT.options) : pickKind === 'remove' ? HINT.removing : picking ? HINT.picking : hasEdit ? HINT.edit : HINT.select;
+	const pointTab = (i: number) => { if (picking) return; if (i !== tabIndex) pointerSelRef.current = i; setZone('tabs'); selectTab(i); };
 	const labels = tabs.map((t) => t.label);
 	const focusedId = useRef('');
 	// p14: the tab bar is a window of fixed width; the pills slide so the focused one is always whole in view, pills that do not fit are hidden
@@ -273,12 +274,15 @@ export function Settings ({tabs, active, onToggle, onRecent, onOption, onRefresh
 	const rafRef = useRef(0);
 	const lastRef = useRef(0);
 	const pointerSelRef = useRef(-1);          // p33f (F2): the tab a pointer pick moved to (-1 = none), so a stale pick cannot swallow a later key-driven slide
-	const stopTabScroll = () => {
-		edgeRef.current.dir = 0;
-		if (rafRef.current) { cancelAnimationFrame(rafRef.current); rafRef.current = 0; }
+	const restoreTabSlide = () => {
 		const track = tabsRef.current;
 		if (track) { track.style.transition = ''; track.style.webkitTransition = ''; }
 		setTabShift(tabShiftRef.current);
+	};
+	const stopTabScroll = () => {
+		edgeRef.current.dir = 0;
+		if (rafRef.current) { cancelAnimationFrame(rafRef.current); rafRef.current = 0; }
+		restoreTabSlide();
 	};
 	const tabScrollFrame = (now: number) => {
 		rafRef.current = 0;
@@ -302,13 +306,22 @@ export function Settings ({tabs, active, onToggle, onRecent, onOption, onRefresh
 			track.style.transform = v; track.style.webkitTransform = v;
 		}
 		if ((e.dir > 0 && next < max) || (e.dir < 0 && next > 0)) rafRef.current = requestAnimationFrame(tabScrollFrame);
+		else restoreTabSlide();          // at the end: e.dir stays set, so a pill sliding under the pointer is not picked
 	};
 	const onTabsMove = (ev: MouseEvent) => {
 		if (picking) return;
 		const win = winRef.current;
 		if (!win) return;
 		const r = win.getBoundingClientRect();
-		const dir = edgeDirection(ev.clientX, r);
+		let dir = edgeDirection(ev.clientX, r);
+		// only where the bar has pills left to bring in: otherwise the zone would swallow the hover of the first and last pills
+		const kids = tabsRef.current ? tabsRef.current.children : null;
+		if (dir && kids && kids.length) {
+			const first = kids[0] as HTMLElement;
+			const last = kids[kids.length - 1] as HTMLElement;
+			const max = Math.max(0, last.offsetLeft - first.offsetLeft + last.offsetWidth - (win.clientWidth - 16));
+			if (dir < 0 ? tabShiftRef.current <= 0 : tabShiftRef.current >= max) dir = 0;
+		}
 		const e = edgeRef.current;
 		e.dir = dir; e.depth = edgeDepth(ev.clientX, r);
 		if (!dir) { if (rafRef.current) stopTabScroll(); return; }
@@ -393,7 +406,8 @@ export function Settings ({tabs, active, onToggle, onRecent, onOption, onRefresh
 							<div
 								key={label}
 								class={['tab', i === tabIndex && 'tab--active', picking && i !== tabIndex && 'tab--locked', zone === 'tabs' && i === tabIndex && 'tab--focused'].filter(Boolean).join(' ')}
-								onMouseEnter={() => { if (!picking && !edgeRef.current.dir) { if (i !== tabIndex) pointerSelRef.current = i; setZone('tabs'); selectTab(i); } }}
+								onMouseEnter={() => { if (!edgeRef.current.dir) pointTab(i); }}
+								onClick={() => pointTab(i)}
 							>
 								{label}
 							</div>
@@ -407,6 +421,7 @@ export function Settings ({tabs, active, onToggle, onRecent, onOption, onRefresh
 								key={t.id}
 								class={['tab', t === tab && 'tab--active', picking && t !== tab && 'tab--locked', zone === 'subs' && t === tab && 'tab--focused'].filter(Boolean).join(' ')}
 								onMouseEnter={() => { if (!picking) { setZone('subs'); selectSub(i); } }}
+								onClick={() => { if (!picking) { setZone('subs'); selectSub(i); } }}
 							>
 								{t.label}
 							</div>
@@ -462,6 +477,7 @@ export function Settings ({tabs, active, onToggle, onRecent, onOption, onRefresh
 						selected={gridIndex}
 						onSelect={(i) => { setZone('content'); setGridIndex(i); }}
 						onActivate={(i) => { setZone('content'); activateGridItem(i); }}
+						onHold={hasEdit && !picking ? (i) => { if (onEdit && items[i]) { setZone('content'); setGridIndex(i); onEdit(items[i].key); } } : undefined}
 					/>
 				)}
 				{onPages && pages[pageIndex] && (
