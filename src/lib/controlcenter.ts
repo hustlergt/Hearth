@@ -22,20 +22,18 @@ export function colorOpens (trigger: ControlTrigger, keyCode: number): boolean {
 
 export type GridKey = 'left' | 'right' | 'up' | 'down';
 
-/** The tiles in reading order, three to a row: 0 1 2 / 3 4 5 / 6. */
-export const TILES = ['sleep', 'screenoff', 'inputs', 'picture', 'sound', 'settings', 'power'] as const;
-const COLUMNS = 3;
+/** The tiles in reading order: 0 1 / 2 3. */
+export const TILES = ['sleep', 'inputs', 'power', 'settings'] as const;
 export type TileId = typeof TILES[number];
 
-/** The next tile in the grid; the edges stop (no wrapping). Down into a shorter last row lands on its last tile. */
+/** The next tile in the 2 x 2 grid; the edges stop (no wrapping). */
 export function gridMove (index: number, key: GridKey): number {
-	const col = index % COLUMNS;
-	const row = Math.floor(index / COLUMNS);
-	const last = TILES.length - 1;
-	if (key === 'left') return col > 0 ? index - 1 : index;
-	if (key === 'right') return col < COLUMNS - 1 && index < last ? index + 1 : index;
-	if (key === 'up') return row > 0 ? index - COLUMNS : index;
-	return row < Math.floor(last / COLUMNS) ? Math.min(index + COLUMNS, last) : index;
+	const col = index % 2;
+	const row = index < 2 ? 0 : 1;
+	if (key === 'left') return col === 1 ? index - 1 : index;
+	if (key === 'right') return col === 0 ? index + 1 : index;
+	if (key === 'up') return row === 1 ? index - 2 : index;
+	return row === 0 ? index + 2 : index;
 }
 
 /** A list (the inputs): the next row, stopping at both ends. */
