@@ -96,12 +96,6 @@ A new choice in *Settings → Screen saver*: streamed aerial videos from Apple, 
 
 Measured on the TV with Chrome's DevTools: the wallpaper, icon cache, settings saves and transit board use less memory and CPU; the Control Center slides at full frame rate; the app drawer builds its cards in two steps; the switcher only draws the cards near the centre; and the transit board's scrolling names run on the compositor, so the home rows stay smooth.
 
-### Ember's own name, icon and updates
-
-- A new icon and splash: a glowing coal with the word Ember.
-- *Settings → System → Check for updates* looks at **Ember's own releases** in this repository, never the original's, so an update can never replace Ember with Hearth.
-- Settings, themes and card pictures from Hearth carry over: stored names are moved to Ember's once, and the helper scripts on the TV update themselves.
-
 ---
 
 ## Install
