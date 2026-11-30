@@ -29,6 +29,7 @@ import {REMOVE_GUARD_COMMAND as BOOT_GUARD_OFF} from './bootguardsh';
 import {CLEANUP_COMMAND as NOUPDATE_CLEANUP} from './noupdatecmd';
 import {netForgetCommand, NETFOLDER_MOUNT} from './netfoldercmd';
 import {uninstallCommand, UNINSTALL_LOG} from './uninstall';
+import {REMOVE_PANEL} from './panelcmd';
 
 /** The one log the user shares. Outside the app folder and /tmp, so it stays after the uninstall and a restart. */
 export const UNDO_LOG = '/media/developer/ember-undo-log.txt';
@@ -93,6 +94,7 @@ export function undoScript (pre: string[]): string {
 		...PRE(pre),
 		stepLine('network folder: forget and unmount', `${netForgetCommand()}; while grep -q ' ${NETFOLDER_MOUNT} ' /proc/mounts; do umount '${NETFOLDER_MOUNT}' || umount -l '${NETFOLDER_MOUNT}' || break; done`),
 		stepLine('screen saver', SAVER_OFF),
+		stepLine('Quick Panel', REMOVE_PANEL),
 		stepLine('LG Home takeover', TAKEOVER_OFF),
 		stepLine('helper watcher (Replace LG Home)', HOOK_OFF),
 		stepLine('Home app guard', HOME_APP_GUARD_OFF),

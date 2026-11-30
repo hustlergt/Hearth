@@ -50,6 +50,8 @@ export interface SystemInfo {
 	samHome?: {enabled: boolean; mounted: boolean; web: boolean; linked: boolean; watching: boolean; restartUsed: boolean} | null;
 	/** the launcher is in the TV's input list (null while unknown) */
 	tvInput?: boolean | null;
+	/** Quick Panel on the TV: not installed, another version, or the one Ember carries (null while unknown) */
+	panel?: 'absent' | 'old' | 'current' | null;
 	/** "When the TV turns on, open...": what is on the TV (null while unknown or not readable) */
 	powerOn?: PowerOnStatus | null;
 	/** names of the chosen and the loaded power-on apps for the row (the app list knows them, not the TV) */
@@ -72,7 +74,7 @@ export interface SystemInfo {
 /** The options that run shell commands, so they can't work without root. */
 /** System rows that stay while root has failed (P83). */
 export const NO_ROOT_ROWS = ['updates', 'updateNotify', 'language', 'languageRemove', 'tvApps', 'noRootGuide', 'showDebug'];
-export const ROOT_OPTIONS = ['remap', 'replaceHome', 'samHome', 'homeApp', 'homeKey', 'preload', 'keepReady', 'keepRelaunch', 'tvInput', 'powerOnApp', 'lgLogo', 'quietPowerOff', 'screensaver', 'screensaverPictures', 'screensaverAerialQuality', 'screensaverAerialApple', 'screensaverAerialAmazon', 'screensaverAerialJetson', 'screensaverAerialRobin', 'screensaverAerialText', 'screensaverInterval', 'screensaverShuffle', 'screensaverCare', 'screensaverFit', 'screensaverDim', 'screensaverPowerOff', 'screensaverShow', 'undoAll'];
+export const ROOT_OPTIONS = ['remap', 'replaceHome', 'samHome', 'homeApp', 'homeKey', 'preload', 'keepReady', 'keepRelaunch', 'tvInput', 'quickPanel', 'powerOnApp', 'lgLogo', 'quietPowerOff', 'screensaver', 'screensaverPictures', 'screensaverAerialQuality', 'screensaverAerialApple', 'screensaverAerialAmazon', 'screensaverAerialJetson', 'screensaverAerialRobin', 'screensaverAerialText', 'screensaverInterval', 'screensaverShuffle', 'screensaverCare', 'screensaverFit', 'screensaverDim', 'screensaverPowerOff', 'screensaverShow', 'undoAll'];
 
 
 /** Why a row is greyed out, or null when it is usable. */
@@ -588,6 +590,11 @@ const BASE_PREFS: PrefDef[] = [
 			return n ? (n === 1 ? td('pref.oneButton') : td('pref.nButtons', {n})) : td('common.off');
 		}
 	},
+	{
+		// one row: OK installs, updates, or (after asking) removes the overlay panel Ember carries
+		id: 'quickPanel', tab: 'system', kind: 'action',
+		text: (_c, info) => (!info || !info.panel ? td('common.unknown') : info.panel === 'absent' ? td('act.install') : info.panel === 'old' ? td('act.update') : td('common.on'))
+	},
 	// tvOS look P5: what opens the Control Center on the home screen (the tvOS preset sets Up; off in Classic until chosen)
 	choice('controlCenter', 'system',
 		CONTROL_TRIGGERS, (c) => c.controlCenter, (c, v) => ({...c, controlCenter: v}), (v) => td(`controlTrigger.${v}`)),
@@ -677,7 +684,7 @@ const LAYOUT: [PrefTab, string, string[]][] = [
 	['wallpaper', '', ['wallpaper', 'wallpaperFit', 'interval', 'shuffle', 'wallpaperOpacity', 'fadeStrength']],   // P66b: few rows, no groups (was Background and Picture)
 	['saver', '', ['screensaver', 'screensaverPictures', 'screensaverAerialQuality', 'screensaverAerialApple', 'screensaverAerialAmazon', 'screensaverAerialJetson', 'screensaverAerialRobin', 'screensaverAerialText', 'screensaverInterval', 'screensaverShuffle', 'screensaverFit', 'screensaverCare', 'screensaverDim', 'screensaverPowerOff', 'screensaverShow']],
 	['system', '', ['updates', 'updateNotify', 'language', 'languageRemove']],
-	['system', 'Remote control', ['homeKey', 'remap', 'controlCenter']],
+	['system', 'Remote control', ['homeKey', 'remap', 'controlCenter', 'quickPanel']],
 	['system', 'TV start', ['tvApps', 'noRootGuide', 'tvInput', 'replaceHome', 'samHome', 'powerOnApp', 'lgLogo', 'homeApp']],
 	['system', 'Memory', ['preload', 'keepReady', 'keepRelaunch']],
 	['system', '', ['showDebug', 'undoAll']]

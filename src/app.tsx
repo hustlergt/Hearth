@@ -38,6 +38,7 @@ import {forgetTv, pairWithTv} from './lib/ssap';
 import {NOROOT_MOCK} from './config/features';
 import {cacheApps, cachedApps, listApps, probeRoot, type AppEntry} from './lib/apps';
 import {failureText, lastFailure, lastFailureDetail, rootState, whySuffix} from './lib/failure';
+import {installPanel, readPanel, removePanel} from './lib/panel';
 import {keepKnownIcons, sameApps} from './lib/appcache';
 import type {TimeFormat} from './lib/clock';
 import {listInputs, MOCK_INPUTS, readCecDevices, withDeviceNames, type CecDevice, type InputSource} from './lib/inputs';
@@ -219,6 +220,8 @@ export function App () {
 	const toastTimer = useRef(0);
 	const closedAt = useRef(0);
 	const [systemInfo, setSystemInfo] = useState<SystemInfo>({homeHook: null});
+	const [panel, setPanel] = useState<SystemInfo['panel']>(null);
+	const panelBusy = useRef(false);
 	const [powerOnBusy, setPowerOnBusy] = useState(false);       // "When the TV turns on" is being changed (P55b)
 	const tvFormat = useTimeFormat();
 
@@ -1056,6 +1059,9 @@ export function App () {
 		});
 	};
 	const debugPagesNow = useMemo(buildDebug, [debugTick, versions]);       // eslint-disable-line react-hooks/exhaustive-deps
+	useEffect(() => {
+		if (settingsTab === TAB.system && rootState() === 'yes' && !panelBusy.current) readPanel().then(setPanel);
+	}, [settingsTab, wakes]);
 	const onCollapse = useCallback((id?: string) => setOpenGroups((g) => {
 		if (id) return g[id] ? {...g, [id]: ''} : g;
 		return Object.keys(g).some((k) => !!g[k]) ? {} : g;
@@ -1145,10 +1151,10 @@ export function App () {
 		...(TRANSIT_ENABLED ? [lazyTab({id: TAB.transit, label: tt('app.transit'), items: [], shown: [], preview: true}, {options: () => groupsOf('transit')})] : []),
 		lazyTab({id: TAB.wallpaper, label: tt('app.wallpaper'), items: [], shown: []}, {options: () => groupsOf('wallpaper')}),
 		...(noRoot ? [] : [lazyTab({id: TAB.saver, label: tt('app.screenSaver'), items: [], shown: []}, {options: () => groupsOf('saver', systemInfo)})]),
-		lazyTab({id: TAB.system, label: tt('app.system'), items: [], shown: []}, {options: () => groupsOf('system', {...systemInfo, tvInput, powerOnNames})}),
+		lazyTab({id: TAB.system, label: tt('app.system'), items: [], shown: []}, {options: () => groupsOf('system', {...systemInfo, tvInput, powerOnNames, panel})}),
 		...(config.showDebug ? [{id: TAB.debug, label: tt('app.debug'), items: [], shown: [], pages: debugPagesNow}] : []),
 		...(PROBE_ENABLED && config.showDebug ? [{id: TAB.tests, label: tt('app.tests'), items: [], shown: [], options: probeOptions(probe)}] : [])
-	], [apps, inputs, shownApps, shownInputs, config, systemInfo, tvInput, probe, debugPagesNow, openGroups, noRoot, powerOnNames, themeRev, langTick]);    // eslint-disable-line react-hooks/exhaustive-deps
+	], [apps, inputs, shownApps, shownInputs, config, systemInfo, tvInput, panel, probe, debugPagesNow, openGroups, noRoot, powerOnNames, themeRev, langTick]);    // eslint-disable-line react-hooks/exhaustive-deps
 
 	const editedSource = editKey ? inputs.filter((i) => i.appId === editKey)[0] : undefined;
 	const editedApp = editKey && !editedSource ? apps.filter((a) => a.id === editKey)[0] : undefined;
@@ -1242,7 +1248,7 @@ export function App () {
 		if (optionId.indexOf(GROUP_PREFIX) === 0) {          // a group header: open it (closing the others) or close it
 			const tabId = optionId.slice(GROUP_PREFIX.length).split(':')[0] as PrefTab;
 			const name = optionId.slice(GROUP_PREFIX.length + tabId.length + 1);
-			const header = optionsFor(tabId, config, tabId === 'system' ? {...systemInfo, tvInput, powerOnNames} : tabId === 'saver' || tabId === 'look' || tabId === 'essentials' ? systemInfo : undefined, openGroups[tabId] || '').filter((o) => o.id === optionId)[0];
+			const header = optionsFor(tabId, config, tabId === 'system' ? {...systemInfo, tvInput, powerOnNames, panel} : tabId === 'saver' || tabId === 'look' || tabId === 'essentials' ? systemInfo : undefined, openGroups[tabId] || '').filter((o) => o.id === optionId)[0];
 			setOpenGroups((g) => ({...g, [tabId]: header && header.open ? '' : name}));
 			return;
 		}
@@ -1496,6 +1502,28 @@ export function App () {
 				}
 				else changeInput();
 			}
+			else if (optionId === 'quickPanel') {
+				if (panelBusy.current) return;
+				const change = (remove: boolean) => {
+					panelBusy.current = true;
+					showToast(tt(remove ? 'panel.removing' : 'panel.installing'));
+					(remove ? removePanel() : installPanel()).then((r) => {
+						panelBusy.current = false;
+						setPanel(r.state);
+						showToast(tt(!r.ok ? 'panel.failed' : remove ? 'panel.removed' : 'panel.installed'), r.ok ? 'info' : 'error');
+					});
+				};
+				if (panel !== 'current') change(false);
+				else setNotice({
+					title: tt('panel.removeTitle'),
+					text: tt('panel.removeText'),
+					buttons: [
+						{label: tt('act.remove'), tone: 'danger', run: () => { setNotice(null); change(true); }},
+						{label: tt('appmenu.cancel'), tone: 'light', run: () => setNotice(null)}
+					],
+					onBack: () => setNotice(null)
+				});
+			}
 			else if (optionId === 'lgLogo') {
 				const wantOn = systemInfo.logo !== 'on';
 				showToast(tt('app.changing'));
@@ -1508,7 +1536,7 @@ export function App () {
 		}
 		const next = applyPref(config, optionId, press);
 		if (next !== config) (press === 'ok' ? updateConfig : stepConfig)(next);
-	}, [config, showToast, systemInfo, tvInput, openGroups]);
+	}, [config, showToast, systemInfo, tvInput, panel, openGroups]);
 
 	const onRefresh = useCallback(() => {
 		manualLoad.current = true;
