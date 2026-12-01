@@ -2,6 +2,16 @@
   "format": 1,
   "versions": [
     {
+      "version": "2.3.1",
+      "date": "2026-12-01",
+      "summary": [
+        "Fixes: Control Center over the app drawer, Reset to Classic, blurred app switcher cards and unreported theme cards."
+      ],
+      "ipkUrl": "https://github.com/hustlergt/Hearth/releases/download/v2.3.1/tld.my.customlauncher_2.3.1_all.ipk",
+      "sha256": "b75fea8832b9325fe27f1487a56feb6f9438f08ad9fdddcd9594743bb01b56f9",
+      "size": 22789202
+    },
+    {
       "version": "2.3.0",
       "date": "2026-11-30",
       "summary": [
