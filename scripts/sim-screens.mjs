@@ -200,7 +200,7 @@ S.mostused = async (page, log) => {
 };
 
 S.quiet = async (page, log) => {
-  const st = () => page.evaluate(() => ({quiet: document.body.classList.contains('hearth-quiet'), dim: document.body.classList.contains('hearth-dim'), rowsQuiet: !!document.querySelector('.rows--quiet')}));
+  const st = () => page.evaluate(() => ({quiet: document.body.classList.contains('ember-quiet'), dim: document.body.classList.contains('ember-dim'), rowsQuiet: !!document.querySelector('.rows--quiet')}));
   const a = await st(); log(`at start: ${JSON.stringify(a)}`);
   await sleep(11500); const b = await st(); log(`after 11.5 s without a key (quiet 10 s): ${JSON.stringify(b)}`); await snap(page, 'quiet_hidden');
   await sleep(10000); const c = await st(); log(`after 21.5 s (dim set 10 s after hiding): ${JSON.stringify(c)}`); await snap(page, 'quiet_dim');

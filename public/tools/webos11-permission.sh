@@ -17,7 +17,7 @@
 #   ssh root@TV_IP 'chmod 755 /var/lib/webosbrew/init.d/40-hearth-permission; sh /var/lib/webosbrew/init.d/40-hearth-permission'
 # Undo: delete /var/lib/webosbrew/init.d/40-hearth-permission and reinstall Ember.
 #
-# Original by ganondorft (Ember pull request #6). Changes: installs itself when run by hand; the group is only
+# Original by ganondorft (Hearth pull request #6). Changes: installs itself when run by hand; the group is only
 # added after an existing entry, so an empty list can never turn into broken JSON.
 
 GROUP=org.webosbrew.hbchannel.service.group

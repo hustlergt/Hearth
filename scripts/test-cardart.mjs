@@ -33,12 +33,25 @@ eq(m.cardBackground(make((x, y) => (inLogo(x, y) ? black : clear)), W, W, '#1010
 eq(m.cardBackground(make(() => clear), W, W, '#101010'), {colour: '#101010', fallback: true}, 'background: empty icon -> tile colour');
 
 // layout maths
-eq(m.iconRect(160, 160), {x: 120, y: 45, w: 160, h: 160}, 'icon: square icon at 64 % of the height, centred');
-eq(m.iconRect(300, 100), {x: 28, y: 68, w: 344, h: 115}, 'icon: a wide icon is limited to 86 % of the width');
-eq(m.iconRect(100, 200), {x: 160, y: 45, w: 80, h: 160}, 'icon: a tall icon keeps its proportions');
 eq(m.cropRect(1920, 1080), {x: 96, y: 0, w: 1728, h: 1080}, 'crop: a 16:9 picture loses its sides');
 eq(m.cropRect(1000, 1000), {x: 0, y: 187, w: 1000, h: 625}, 'crop: a square picture loses top and bottom');
 eq(m.cropRect(400, 250), {x: 0, y: 0, w: 400, h: 250}, 'crop: 16:10 stays whole');
+
+// "made" follows the picture that was handed out, not the tile's settings
+{
+	const c = await import(out + '?made');          // its own module state: the store is read once
+	const icon = 'data:image/png;base64,ICON', madeArt = 'data:image/jpeg;base64,MADE';
+	const k = c.cardKey(icon + '\n');
+	const kept = JSON.stringify({order: [k], items: {[k]: '|' + madeArt}});
+	globalThis.window = {localStorage: {getItem: (x) => (x === c.CARD_STORE_KEY ? kept : null), removeItem () {}, setItem () {}}};
+	c.setCardModes({app1: 'appIcon'});          // chosen artwork that cannot be used (no app info): falls back to the made card
+	const art = c.cardArtFor('app1', icon, '#000000');
+	eq(art, madeArt, 'made: the fallback gives the made picture');
+	check('made: and it counts as made', c.isMadeCard('app1', art));
+	c.setOwnCards({app1: 'data:image/jpeg;base64,OWN'});
+	check('made: an own picture does not', !c.isMadeCard('app1', c.cardArtFor('app1', icon, '#000000')));
+	delete globalThis.window;
+}
 
 // the queue pauses while hidden (no polling) and resumes on visibilitychange
 {

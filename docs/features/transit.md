@@ -1,6 +1,6 @@
 # Transit: the Basel departure board
 
-> **Ember only.** This board is part of Ember (*Ember 2.1.5*), an unofficial fork of Hearth. It is not part of the original Hearth releases.
+> **Ember only.** This board is part of Ember, an unofficial fork of Hearth. It is not part of the original Hearth releases.
 
 The departure board shows the next trams and buses (BVB and BLT) from one or two stops in Basel, with live delays. Find it in **Settings, Transit**. A small live picture of the board sits beside the list, and under it a miniature of the whole screen, so you see where the board sits next to the clock.
 

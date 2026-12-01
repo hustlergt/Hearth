@@ -1757,7 +1757,7 @@ export function App () {
 	}, []);                                                                 // eslint-disable-line react-hooks/exhaustive-deps
 
 	// P5: a colour button chosen in Settings → System → Open Control Center with opens the panel on the home screen, and closes it again
-	const colourOn = config.controlCenter !== 'off' && config.controlCenter !== 'up' && screen === 'home' && !menu && !recents && !notice;
+	const colourOn = config.controlCenter !== 'off' && config.controlCenter !== 'up' && screen === 'home' && !menu && !recents && !drawer && !notice;
 	useEffect(() => {
 		if (!colourOn) return undefined;
 		const onKey = (e: KeyboardEvent) => { if (!colorOpens(config.controlCenter, e.keyCode)) return; e.preventDefault(); setControl((open) => !open); };

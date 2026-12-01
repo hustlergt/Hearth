@@ -87,7 +87,10 @@ eq(p.applyPref({...c0, clock: {...c0.clock, left: 0}}, 'clockLeft', 'left').cloc
 eq(p.applyPref(c0, 'clockWeight', 'ok').clock.weight, 500, 'thickness: Regular -> Medium (default is Regular)');
 eq(p.applyPref(c0, 'wallpaper', 'ok') === c0, true, 'OK on the wallpaper row changes no value (the app opens the picker)');
 eq(p.applyPref(c0, 'nonsense', 'ok') === c0, true, 'unknown option does nothing');
+store[KEY] = JSON.stringify({defaultsV: 1, clock: {size: 100}});
 eq(s.loadConfig().clock.left, 50, 'missing clock position defaults to 50% from the left (P113)');
+store[KEY] = '{not json';
+eq(s.loadConfig().look, 'tvos', 'unreadable settings start in the same look as a new install');
 const messy = {...c0, theme: 'grey', iconScale: 70, sideMargin: 0, bottomMargin: 200, clockFormat: '24h', clock: {...c0.clock, size: 220, color: 'amber'}, appIds: ['a'], wallpaper: {...c0.wallpaper, mode: 'image', path: '/p.jpg'}};
 const r = p.applyPref(p.resetLook(messy), 'look', 'left');          // reset lands in the tvOS look; Classic below it holds the classic defaults
 eq([r.theme, r.iconScale, r.sideMargin, r.bottomMargin, r.clockFormat, r.clock.size, r.clock.color], ['black', 90, 20, 10, 'tv', 140, 'theme'], 'reset restores the look and clock (P77: widget colour Follow theme)');

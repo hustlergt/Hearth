@@ -9,10 +9,6 @@ import {startDelay, TIER2_MS} from './startup';
 
 export const CARD_W = 400;
 export const CARD_H = 250;
-/** the icon's height on the made card, share of the card height */
-export const ICON_SHARE = 0.64;
-/** and its widest, share of the card width (a wide logo) */
-const ICON_MAX_W = 0.86;
 const JPEG_QUALITY = 0.85;
 /** the icon is read at this size to find its colours (small: only the colours matter) */
 const SAMPLE = 64;
@@ -118,11 +114,8 @@ export function cardBackground (px: ArrayLike<number>, w: number, h: number, til
 		const near = d && Math.sqrt((d.r - b.r) * (d.r - b.r) + (d.g - b.g) * (d.g - b.g) + (d.b - b.b) * (d.b - b.b)) < BRAND_CLOSE;
 		if (!near) return {colour: rgbHex(b), fallback: false};
 	}
-	let c = edgeColour(px, w, h);
-	if (!c) {
-		const d = dominantColour(px, w, h);
-		c = d ? {r: d.r * SHADE, g: d.g * SHADE, b: d.b * SHADE} : null;
-	}
+	const main = dominantColour(px, w, h);
+	const c = main ? {r: main.r * SHADE, g: main.g * SHADE, b: main.b * SHADE} : null;
 	if (!c || luma(c) < DARK_LUMA) return {colour: rgbHex(hexRgb(tile)), fallback: true};
 	return {colour: rgbHex(c), fallback: false};
 }
@@ -151,17 +144,6 @@ export function logoRect (cw: number, ch: number, W: number = CARD_W, H: number 
 	if (cw <= 0 || ch <= 0) return {x: 0, y: 0, w: 0, h: 0};
 	const s = Math.min((W * LOGO_MAX_W) / cw, (H * LOGO_MAX_H) / ch);
 	const w = Math.round(cw * s), h = Math.round(ch * s);
-	return {x: Math.round((W - w) / 2), y: Math.round((H - h) / 2), w, h};
-}
-
-/** Where an iw x ih icon is drawn on the W x H card: centred, `share` of the card height, keeping its proportions (a wide icon
- *  is limited to ICON_MAX_W of the width). */
-export function iconRect (iw: number, ih: number, W: number = CARD_W, H: number = CARD_H, share: number = ICON_SHARE): Rect {
-	const ratio = iw > 0 && ih > 0 ? iw / ih : 1;
-	let h = H * share;
-	let w = h * ratio;
-	if (w > W * ICON_MAX_W) { w = W * ICON_MAX_W; h = w / ratio; }
-	w = Math.round(w); h = Math.round(h);
 	return {x: Math.round((W - w) / 2), y: Math.round((H - h) / 2), w, h};
 }
 
@@ -704,6 +686,9 @@ export function checkAppArt (id: string, done: (ok: boolean) => void): void {
 	enqueue(job, () => done(verdict()), true);
 }
 
+/** The made picture last handed out for each tile (see isMadeCard). */
+const madeFor: {[key: string]: string} = {};
+
 /** The card picture for a tile: own, then theme, then the app's artwork when chosen, then made from `iconUrl` on the tile colour
  *  `tile` ("#rrggbb", the colour a dark or transparent icon's card gets). Undefined while it is being made (`ready` is called
  *  when it is there), or when there is none: the tile then draws as it does without card art. */
@@ -720,17 +705,20 @@ export function cardArtFor (key: string, iconUrl?: string, tile: string = '#0000
 	const entry = entryFor(k);
 	if (entry !== undefined) {
 		const art = entryArt(entry, tile);
-		if (art !== undefined) return pickArt(undefined, undefined, undefined, art);
+		if (art !== undefined) {
+			if (art) madeFor[key] = art;
+			return art || undefined;
+		}
 	}
 	enqueue({key: k, tile, url: iconUrl, brand}, ready, false);
 	return undefined;
 }
 
-/** Is the tile's card picture a made one (the icon on a flat colour), rather than an own, theme or app picture? Read after
- *  cardArtFor. The app switcher draws made cards differently: their 400x250 picture would be stretched to 760 px, blurring the
- *  icon, while the flat colour and the icon at near its own size stay sharp. */
-export function isMadeCard (key: string): boolean {
-	return !pickArt(own[key], themed[key]) && !modes[key];
+/** Is `art`, as cardArtFor returned it for this tile, a made picture (the icon on a flat colour) rather than an own, theme or
+ *  app one? A chosen app artwork that cannot be used falls back to a made one. The app switcher draws made cards
+ *  differently: their 400x250 picture would be stretched to 760 px, blurring the icon, while the flat colour and the icon at near its own size stay sharp. */
+export function isMadeCard (key: string, art: string): boolean {
+	return madeFor[key] === art;
 }
 
 /** The flat colour of a made card (read from a corner of its picture, where only the background is), "#rrggbb"; undefined until

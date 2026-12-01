@@ -92,14 +92,12 @@ enum Item {
 	case radialRect(CGRect, Radial)          // a glow over the whole rect
 	case fillRadial(CGPath, Radial)          // a path filled with a radial gradient
 	case fill(CGPath, RGBA)
-	case stroke(CGPath, RGBA, CGFloat)
 	case crack(CGPath, CGPath, RGBA, CGFloat)    // open lines stroked with round ends, clipped to a shape
 }
 struct Scene { var w: Int; var h: Int; var items: [Item] }
 
 // palette
 let ink = RGBA(0xF3EEE8)               // warm white for the word
-let coalStops: [Stop] = [(0.00, RGBA(0xFFE3A3)), (0.22, RGBA(0xFFAE52)), (0.50, RGBA(0xF0601F)), (0.78, RGBA(0xA82512)), (1.00, RGBA(0x3E0D07))]
 
 func coal(_ c: CGPoint, rx: CGFloat, small: Bool) -> [Item] {
 	let body = coalPath(c: c, rx: rx)
@@ -175,9 +173,6 @@ func png(_ scene: Scene, _ path: String) {
 		case let .fill(p, c): ctx.addPath(p); ctx.setFillColor(c.cg); ctx.fillPath()
 		case let .crack(p, clip, c, wd):
 			ctx.saveGState(); ctx.addPath(clip); ctx.clip(); ctx.addPath(p); ctx.setStrokeColor(c.cg); ctx.setLineWidth(wd); ctx.setLineCap(.round); ctx.setLineJoin(.round); ctx.strokePath(); ctx.restoreGState()
-		case let .stroke(p, c, wd):
-			// inside half of the stroke only (clip to the shape), so the outline never grows the coal
-			ctx.saveGState(); ctx.addPath(p); ctx.clip(); ctx.addPath(p); ctx.setStrokeColor(c.cg); ctx.setLineWidth(wd * 2); ctx.strokePath(); ctx.restoreGState()
 		}
 	}
 	let img = ctx.makeImage()!
@@ -223,10 +218,6 @@ func svg(_ scene: Scene, _ path: String, title: String) {
 			n += 1
 			defs += "<clipPath id=\"c\(n)\"><path d=\"\(svgPath(clip))\"/></clipPath>"
 			body += String(format: "<path d=\"%@\" fill=\"none\" stroke=\"%@\" stroke-opacity=\"%.3f\" stroke-width=\"%.2f\" stroke-linecap=\"round\" stroke-linejoin=\"round\" clip-path=\"url(#c%d)\"/>", svgPath(p), c.svg, c.a, wd, n)
-		case let .stroke(p, c, wd):
-			n += 1
-			defs += "<clipPath id=\"c\(n)\"><path d=\"\(svgPath(p))\"/></clipPath>"
-			body += String(format: "<path d=\"%@\" fill=\"none\" stroke=\"%@\" stroke-opacity=\"%.3f\" stroke-width=\"%.2f\" clip-path=\"url(#c%d)\"/>", svgPath(p), c.svg, c.a, wd * 2, n)
 		}
 	}
 	let out = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"\(scene.w)\" height=\"\(scene.h)\" viewBox=\"0 0 \(scene.w) \(scene.h)\"><title>\(title)</title><defs>\(defs)</defs>\(body)</svg>\n"

@@ -27,7 +27,7 @@
 
 - **Renamed to Ember.** The app, its texts, the documentation, the file and class names and the files it writes to a TV's `/tmp` now say Ember instead of Hearth. Ember remains a fork of Hearth 2.1.5 by rudra-avatar; every credit stays. The app id (`tld.my.customlauncher`), the folders `/media/developer/launcher-*` and the start-up link names are unchanged, so an installed copy is updated in place.
   - **Nothing is lost.** The settings, themes, card pictures, saved themes and language file Ember kept under `hearth-` names in the browser storage move to `ember-` names at the first start, once. Theme zips, language files and settings backups made before keep loading.
-  - **Helper scripts on the TV** (screen saver, LG Home takeover, key engine, preload, remote buttons) are written again with the new texts the first time Ember opens. The Keep ready, power-on and boot guard scripts have no version check: they get the new texts when you switch the setting off and on.
+  - **Helper scripts on the TV** (screen saver, LG Home takeover, key engine, preload, remote buttons) are written again with the new texts the first time Ember opens. The Keep ready, power-on, boot guard and Home app scripts are written again at start too, when the installed copy is older.
   - The update check and its texts now say that it lists releases of the original Hearth and that installing one replaces Ember.
 
 ### Changes

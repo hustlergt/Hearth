@@ -121,8 +121,8 @@ interface Props {
 }
 
 // Moving the highlight redraws Home on every key: the clock and the departure board are redrawn only when their own props change.
-// `lang` and `look` are passed for that alone (their texts and tvOS styles are read from outside the props).
-const HomeClock = memo((props: Parameters<typeof Clock>[0] & {lang: number; look: string}) => <Clock {...props} />);
+// `lang` is passed for that alone (the texts are read from outside the props).
+const HomeClock = memo((props: Parameters<typeof Clock>[0] & {lang: number}) => <Clock {...props} />);
 const HomeTransit = memo((props: Parameters<typeof TransitWidget>[0] & {lang: number}) => <TransitWidget {...props} />);
 
 /** OLED shift: the offset (px at 1080p) of the clock and the apps, changed once a minute through a small cycle. null = off. */
@@ -507,7 +507,7 @@ export function Home ({items: allItems, favourites, timeFormat, appearance, acti
 	return (
 		<div class={`screen${(away === undefined ? !active : away) ? ' screen--away' : ''}${shift ? ' screen--shift' : ''}${shiftVars.cls ? ' ' + shiftVars.cls : ''}`} style={shiftVars.css || undefined}>
 			{moveMode && <div class="movehint"><div class="movehint__main">{moveText}</div><div class="movehint__sub">{tt('move.hintBack')}</div></div>}
-			{appearance.clock.show && !moveMode && <HomeClock now={now} format={timeFormat} config={appearance.clock} weather={weather} lang={stringsRev()} look={appearance.look} />}
+			{appearance.clock.show && !moveMode && <HomeClock now={now} format={timeFormat} config={appearance.clock} weather={weather} lang={stringsRev()} />}
 			{TRANSIT_ENABLED && transit && !moveMode && onTransitStation && <HomeTransit lang={stringsRev()} config={transit} clock={appearance.clock} theme={theme || 'black'} paused={paused} covered={covered} shift={shift} onStation={onTransitStation} focused={boardFocus && switchable && active} toggle={boardToggle} onPointerOver={switchable && active ? boardPointerOver : undefined} onPointerPress={switchable && active ? boardPointerPress : undefined} />}
 			<div ref={rowsRef} class={classes} style={rowStyle}>
 				{sizes.map((size, r) => {

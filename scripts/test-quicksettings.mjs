@@ -1,4 +1,4 @@
-// Tests for the Control Center quick settings' pure parts (src/lib/quicksettings.ts).   Run: npm test
+// Tests for the pure parts of Quick Panel's settings (src/lib/quicksettings.ts).   Run: npm test
 import {build} from 'esbuild';
 const out = new URL('../node_modules/.cache-quicksettings-test.mjs', import.meta.url).pathname;
 await build({entryPoints: [new URL('../src/lib/quicksettings.ts', import.meta.url).pathname], bundle: true, format: 'esm', outfile: out, platform: 'node', logLevel: 'error'});

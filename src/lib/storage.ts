@@ -12,7 +12,8 @@ import {SCROLL_SPEED_IDS, type ScrollSpeed} from './scrollspeed';
 import {FREE_ORDER, writeWithRoom} from './storeguard';
 import {mergeCards, OWN_CARDS_KEY, parseCards, sameCards, splitCards, type OwnCardStore} from './owncards';
 import {log} from './log';
-import {applyLookPreset} from './lookpreset';
+import {applyLookPreset, PRESET_CLOCK_KEYS, PRESET_KEYS} from './lookpreset';
+import {AERIAL_QUALITY_VALUES, AERIAL_SOURCES, type AerialQuality} from './saverconfig';
 
 /** thickness choices for the app names */
 export const LABEL_WEIGHTS: readonly number[] = [300, 400, 500, 600, 700];
@@ -25,7 +26,6 @@ import {DEFAULT_CITY} from './cities';
 import {validCoords, type City, type TempUnit} from './weather';
 import {DEFAULT_LANGUAGE, languageId} from './languages';
 import {cleanTransit, DEFAULT_TRANSIT, type TransitConfig} from './transitconfig';
-import {PRESET_CLOCK_KEYS, PRESET_KEYS} from './lookpreset';
 import {CONTROL_TRIGGERS, type ControlTrigger} from './controlcenter';
 
 export type WallpaperMode = 'gradient' | 'image' | 'folder';
@@ -401,7 +401,7 @@ export const DEFAULT_CONFIG: UserConfig = {
 	screensaverDimLevel: 40,
 	screensaverFit: 'fit',
 	screensaverRecursive: false,
-	screensaverAerialSources: ['apple', 'amazon', 'jetson', 'robin'],
+	screensaverAerialSources: [...AERIAL_SOURCES],
 	screensaverAerialQuality: 'uhd',
 	screensaverAerialText: true,
 	powerOnApp: '',
@@ -647,7 +647,7 @@ export function loadConfig (): UserConfig {
 			screensaverFit: parsed.screensaverFit === 'fill' ? 'fill' : 'fit',
 			screensaverRecursive: parsed.screensaverRecursive === true,
 			screensaverAerialSources: aerialSourcesOf(parsed.screensaverAerialSources),
-			screensaverAerialQuality: parsed.screensaverAerialQuality === 'hd' || parsed.screensaverAerialQuality === 'hdr' ? parsed.screensaverAerialQuality : 'uhd',
+			screensaverAerialQuality: AERIAL_QUALITY_VALUES.indexOf(parsed.screensaverAerialQuality as AerialQuality) !== -1 ? parsed.screensaverAerialQuality as AerialQuality : 'uhd',
 			screensaverAerialText: parsed.screensaverAerialText !== false,
 			theme: THEME_IDS.indexOf(parsed.theme as ThemeName) !== -1 ? (parsed.theme as ThemeName) : 'black',
 			background: BACKGROUND_IDS.indexOf(parsed.background as string) !== -1 ? (parsed.background as string) : 'theme',
@@ -754,7 +754,7 @@ export function loadConfig (): UserConfig {
 		let kept = false;
 		try { if (raw && !localStorage.getItem(RESCUE_KEY)) { localStorage.setItem(RESCUE_KEY, raw); kept = true; } } catch { /* no room: no rescue copy */ }
 		log(`settings: stored value unreadable (${e instanceof Error ? e.message.slice(0, 40) : 'error'}); defaults used${kept ? '; raw copy kept' : ''}`);
-		return {...DEFAULT_CONFIG};
+		return applyLookPreset({...DEFAULT_CONFIG}, 'tvos');          // the same look a new install starts in
 	}
 }
 

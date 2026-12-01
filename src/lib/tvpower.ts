@@ -1,5 +1,5 @@
 // Control Center (tvOS look P5): switching the TV off and the sleep timer. Every call resolves to an outcome and never throws,
-// so a refusal becomes a toast. Not tried on a TV yet: see the notes in controlcenter.ts.
+// so a refusal becomes a toast.
 
 import {exec} from './apps';
 import {isWebOS, lunaCall} from './luna';

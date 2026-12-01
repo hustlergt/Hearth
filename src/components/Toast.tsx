@@ -3,8 +3,6 @@ import {useEffect, useState} from 'preact/hooks';
 export interface ToastMessage {
 	text: string;
 	kind?: 'info' | 'error';
-	/** optional bold first line (tvOS look only; the classic pill shows `text` alone) */
-	title?: string;
 }
 
 /** How long the tvOS banner takes to fade out before it is removed (matches the CSS transition). */
@@ -36,7 +34,7 @@ export function Toast ({message, tvos}: {message: ToastMessage | null; tvos?: bo
 	return (
 		<div class={`toast toast--tv${error ? ' toast--error' : ''}${on && message ? ' toast--in' : ''}`} role={error ? 'alert' : 'status'}>
 			{error && <svg class="toast__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L23 21 L1 21 Z" /><path class="toast__mark" d="M11 9 H13 V15 H11 Z M11 17 H13 V19 H11 Z" /></svg>}
-			<div class="toast__body">{m.title && <div class="toast__title">{m.title}</div>}<div class="toast__text">{m.text}</div></div>
+			<div class="toast__body"><div class="toast__text">{m.text}</div></div>
 		</div>
 	);
 }

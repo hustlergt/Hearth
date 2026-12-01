@@ -1,7 +1,7 @@
 // Tests for the pure parts of src/lib/themecards.ts (P8c: theme card pictures).   Run: npm test
 import {build} from 'esbuild';
 const out = new URL('../node_modules/.cache-themecards-test.mjs', import.meta.url).pathname;
-await build({entryPoints: [new URL('../src/lib/themecards.ts', import.meta.url).pathname], define: {'import.meta.glob': '__glob'}, banner: {js: 'const __glob = () => ({});'}, bundle: true, format: 'esm', outfile: out, platform: 'node', logLevel: 'error'});
+await build({stdin: {contents: "export * from './themecards'; export {cardArtFor, setThemeCards} from './cardart';", resolveDir: new URL('../src/lib/', import.meta.url).pathname, loader: 'ts'}, define: {'import.meta.glob': '__glob'}, banner: {js: 'const __glob = () => ({});'}, bundle: true, format: 'esm', outfile: out, platform: 'node', logLevel: 'error'});
 // a small localStorage so keep/restore/clear can run
 const mem = {}; let quota = Infinity;
 globalThis.localStorage = {
@@ -48,10 +48,27 @@ eq(m.keepThemeCards(null), true, 'keep null: fine');
 
 // restore needs an active theme
 m.keepThemeCards({a: good});
+m.setThemeCards(null);          // memory only: the kept copy stays
 m.restoreThemeCards();
-eq(Object.keys(mem).indexOf('ember-theme-active-v1'), -1, 'restore: no active theme, nothing read');
+eq(m.cardArtFor('a'), undefined, 'restore: no active theme, nothing shown');
 mem['ember-theme-active-v1'] = '{}';
 m.restoreThemeCards();
-eq(mem[m.THEME_CARDS_KEY] !== undefined, true, 'restore: with a theme the kept copy is read');
+eq(m.cardArtFor('a'), good, 'restore: with a theme the kept picture is shown again');
+// building: pictures that are read but do not fit into the storage all count as not kept
+{
+	const out2 = new URL('../node_modules/.cache-themecards-build-test.mjs', import.meta.url).pathname;
+	const stub = {name: 'stub-files', setup (b) {
+		b.onResolve({filter: /^\.\/wallpaper$/}, () => ({path: 'files', namespace: 'stub'}));
+		b.onLoad({filter: /.*/, namespace: 'stub'}, () => ({contents: 'export const readFileChunks = () => Promise.resolve([]); export const isSafePath = () => true; export const mimeType = () => "image/jpeg";'}));
+	}};
+	await build({entryPoints: [new URL('../src/lib/themecards.ts', import.meta.url).pathname], bundle: true, format: 'esm', outfile: out2, platform: 'node', logLevel: 'error', plugins: [stub]});
+	globalThis.Image = class { set src (v) { this.naturalWidth = 400; this.naturalHeight = 250; setTimeout(() => this.onload(), 0); } };
+	globalThis.document = {createElement: () => ({getContext: () => ({drawImage () {}}), toDataURL: () => good})};
+	const b = await import(out2 + '?' + Date.now());
+	eq(await b.buildThemeCards(theme, []), 0, 'build: read and stored, nothing failed');
+	quota = 10;
+	eq(await b.buildThemeCards(theme, []), 3, 'build: a full storage counts every card as not kept');
+	quota = Infinity;
+}
 
 if (bad) { console.log(bad + ' failed'); process.exit(1); }

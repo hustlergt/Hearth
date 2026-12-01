@@ -105,7 +105,7 @@ export function buildThemeCards (theme: ThemeData, wanted: string[]): Promise<nu
 	let failed = 0;
 	const step = (from: number): Promise<number> => {
 		if (from >= list.length) {
-			if (!keepThemeCards(map)) { log('theme: the card pictures did not fit into the storage'); return Promise.resolve(failed); }
+			if (!keepThemeCards(map)) { log('theme: the card pictures did not fit into the storage'); return Promise.resolve(list.length); }
 			return Promise.resolve(failed);
 		}
 		return Promise.all(list.slice(from, from + 2).map((c) => cardFromFile(c.file).then((d) => { map[c.app] = d; }, (e: Error) => { failed++; log(`theme: card ${c.file} not read: ${e && e.message ? e.message : 'failed'}`); }))).then(() => step(from + 2));

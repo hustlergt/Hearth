@@ -1,6 +1,6 @@
-// Control Center quick settings: picture off, picture mode and sound output. The pure parts (choices, shell text, reply
+// Quick Panel's settings: picture off, picture mode and sound output. The pure parts (choices, shell text, reply
 // reading). The approach to picture mode (write back the TV's `dimension`) and to the sound output's other names follows
-// Glasshouse (github.com/rorygallagher2024/glasshouse, MIT). Not tried on a TV yet.
+// Glasshouse (github.com/rorygallagher2024/glasshouse, MIT). Quick Panel was tried on one TV (webOS 11).
 
 const SETTINGS = 'luna://com.webos.settingsservice';
 const SCREEN_OFF = 'luna://com.webos.service.tvpower/power/turnOffScreen';

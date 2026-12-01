@@ -22,7 +22,7 @@ import {TILE_SHAPE_IDS, tileShapeText} from './tileshape';
 import {CLOCK_COLOR_IDS, LABEL_COLOR_IDS, iconColorValues, iconColorEffective, iconColorText, colorInfo, labelColorText, withoutInk, type ClockColor} from './clockcolor';
 import {baseName} from './wallpaper';
 import {QUIET_POWEROFF_VALUES} from './quietoff';
-import {SAVER_FIT_VALUES, fitText, SAVER_INTERVAL_VALUES, SAVER_POWEROFF_VALUES, powerOffText, SAVER_PHOTOS, SAVER_VIDEO, SAVER_AERIAL, saverIsSlideshow, AERIAL_QUALITY_VALUES, aerialQualityText, withAerialSource, type AerialSource} from './saverconfig';
+import {SAVER_FIT_VALUES, fitText, SAVER_INTERVAL_VALUES, SAVER_POWEROFF_VALUES, powerOffText, SAVER_PHOTOS, SAVER_VIDEO, SAVER_AERIAL, saverIsSlideshow, AERIAL_QUALITY_VALUES, aerialQualityText, withAerialSource, AERIAL_SOURCES} from './saverconfig';
 import {TRANSIT_ENABLED, WEATHER_ENABLED} from '../config/features';
 import {TRANSIT_COLOR_IDS, TRANSIT_CYCLE_VALUES, TRANSIT_FONT_IDS, TRANSIT_LEFT_VALUES, TRANSIT_OPACITY_VALUES, TRANSIT_ROW_VALUES, TRANSIT_SIZE_VALUES, TRANSIT_TOP_VALUES, type TransitConfig, type TransitLocation} from './transitconfig';
 import type {TempUnit} from './weather';
@@ -247,7 +247,8 @@ export function resetLook (c: UserConfig): UserConfig {
 		favBottomMargin: RANGES.favBottomMargin.def,
 		clockFormat: 'tv',
 		clock: {...DEFAULT_CLOCK},
-		weather: {...DEFAULT_WEATHER}
+		weather: {...DEFAULT_WEATHER},
+		controlCenter: DEFAULT_CONFIG.controlCenter
 	}, 'tvos');
 }
 
@@ -613,7 +614,7 @@ const BASE_PREFS: PrefDef[] = [
 	},
 	{...choice('screensaverAerialQuality', 'system',
 		AERIAL_QUALITY_VALUES, (c) => c.screensaverAerialQuality, (c, v) => ({...c, screensaverAerialQuality: v}), aerialQualityText), visible: isAerial},
-	...(['apple', 'amazon', 'jetson', 'robin'] as AerialSource[]).map((id): PrefDef => toggle('screensaverAerial' + id.charAt(0).toUpperCase() + id.slice(1), 'system',
+	...AERIAL_SOURCES.map((id): PrefDef => toggle('screensaverAerial' + id.charAt(0).toUpperCase() + id.slice(1), 'system',
 		(c) => c.screensaverAerialSources.indexOf(id) !== -1, (c, v) => ({...c, screensaverAerialSources: withAerialSource(c.screensaverAerialSources, id, v)}), isAerial)),
 	toggle('screensaverAerialText', 'system',
 		(c) => c.screensaverAerialText, (c, v) => ({...c, screensaverAerialText: v}), isAerial),

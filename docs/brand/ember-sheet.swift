@@ -1,5 +1,5 @@
 // Preview sheet: the icon at every size, on dark and light rows, next to plain stand-in tiles, and the splash.
-// usage: swift sheet.swift <inter.woff2> <repo> <out.png>
+// usage: swift ember-sheet.swift <inter.woff2> <repo> <out.png>
 import Foundation
 import CoreGraphics
 import CoreText

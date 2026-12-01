@@ -102,7 +102,7 @@ export class Tile extends Component<Props> {
 		this.cardSeen = cardVersion();
 		// P8a: a 16:10 picture that fills the card; none yet (being made, or no icon) = the tile as before
 		const art = card !== undefined && !model.pending ? cardArtFor(model.key, model.imageUrl, card, this.again) : undefined;
-		const flat = art && sharp && model.imageUrl && isMadeCard(model.key) ? madeCardColour(art, this.again) : undefined;
+		const flat = art && sharp && model.imageUrl && isMadeCard(model.key, art) ? madeCardColour(art, this.again) : undefined;
 		const mono = !art && monoIconsOn() && model.imageUrl ? monoFor(model.imageUrl, this.again) : null;
 		const classes = ['tile', art && 'tile--card', focused && 'tile--focused', lifted && 'tile--lifted', near && 'tile--near', arrows && 'tile--moving', (dimmed || model.disconnected) && 'tile--dimmed', model.note && 'tile--noted'].filter(Boolean).join(' ');
 		return (

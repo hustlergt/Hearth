@@ -105,6 +105,7 @@ const TESTS = [
   "node scripts/test-langpack.mjs",
   "node scripts/test-langscan.mjs",
   "node scripts/test-updates.mjs",
+  "node scripts/test-autoupdate.mjs",
   "node scripts/test-installprogress.mjs",
   "node scripts/test-probeinstall.mjs",
   "node scripts/test-probemapper.mjs",

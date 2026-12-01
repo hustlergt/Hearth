@@ -159,6 +159,3 @@ export function clearLaunchZoom (): void {
 	if (z.el && z.el.parentNode) z.el.parentNode.removeChild(z.el);
 	z.el = null;
 }
-
-/** Whether a zoom layer is up (for tests and logs). */
-export function launchZoomOn (): boolean { return cur !== null; }

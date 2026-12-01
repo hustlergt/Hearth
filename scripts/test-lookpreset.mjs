@@ -73,6 +73,7 @@ eq([cl2.look, cl2.tileShape, cl2.sideMargin, cl2.iconStyle], ['classic', 'drop',
 const noBackup = p.applyPref({...tv, lookBackup: null}, 'look', 'ok');
 eq([noBackup.look, noBackup.tileShape], ['classic', 'card'], 'without a backup Classic only switches the look off');
 eq([p.resetLook(tv).look, p.resetLook(tv).tileShape, p.resetLook(tv).lookBackup.values.tileShape], ['tvos', 'card', 'rounded'], 'Reset look goes back to the default, the tvOS look, with Classic\'s defaults underneath');
+eq(l.applyLookPreset(p.resetLook({...tv, controlCenter: 'up'}), 'classic').controlCenter, 'off', 'reset, then Classic: Up does not open the Control Center');
 eq(p.resetLook(mine).look, 'tvos', 'reset from Classic also lands in the tvOS look (the default)');
 eq(s.withDefaultLook(tv).look, 'classic', 'the one-time reset of saved looks (P41f) also means Classic');
 eq(l.applyLookPreset(c0, 'classic'), c0, 'the same preset again changes nothing');
