@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.3.1
+
+- Fixed: a Control Center opened with a colour button no longer appears over the app drawer.
+- Fixed: after *Reset*, the Classic preset no longer keeps Up opening the Control Center.
+- Fixed: the app switcher no longer stretches a made card when an app's own artwork cannot be used.
+- Fixed: theme card pictures that do not fit into the storage are now reported.
+- Settings that cannot be read start in the tvOS look, like a new install.
+- More help texts in Settings, and tidying of the code.
+
 ## 2.3.0
 
 - **Quick Panel** (new): a small panel that opens over whatever is playing, with screen off, picture mode, sound output, sleep timer and turn off TV. Install it under Settings, System, Remote control, then give a remote button the job of opening it under *Map additional keys*. The same row updates it after an Ember update and removes it. Rooted TVs only; the panel's own texts are in English. Tried on one TV (webOS 11).
